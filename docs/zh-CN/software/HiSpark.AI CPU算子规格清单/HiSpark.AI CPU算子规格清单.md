@@ -61,6 +61,8 @@
 
 -   **[ONNX算子规格参考](#ZH-CN_TOPIC_0000002320738138)**  
 
+-   **[端侧训练损失函数规格](#TRAINING_LOSS_SPEC)**
+
 ### TFLite算子规格参考<a name="ZH-CN_TOPIC_0000002320146508" id="ZH-CN_TOPIC_0000002320146508"></a>
 
 -   **[Conv2D](#ZH-CN_TOPIC_0000002326184638)**  
@@ -88,6 +90,8 @@
 -   **[Add](#ZH-CN_TOPIC_0000002454832349)**  
 
 -   **[Sub](#ZH-CN_TOPIC_0000002454792461)**  
+
+-   **[Scale](#TFLITE_SCALE)**
 
 -   **[Gather](#ZH-CN_TOPIC_0000002421683676)**  
 
@@ -226,6 +230,14 @@
 -   **[LogSoftmax](#ZH-CN_TOPIC_0000002026082404)**  
 
 -   **[Maximum](#ZH-CN_TOPIC_0000003060115702)**  
+
+-   **[SpaceToBatchND](#TFLITE_SPACE_TO_BATCH_ND)**
+
+-   **[BatchToSpaceND](#TFLITE_BATCH_TO_SPACE_ND)**
+
+-   **[ZerosLike](#TFLITE_ZEROS_LIKE)**
+
+-   **[SquaredDifference](#TFLITE_SQUARED_DIFFERENCE)**
 
 -   **[Minimum](#ZH-CN_TOPIC_0000003070115702)**  
 
@@ -374,7 +386,7 @@
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为4、batch为1、无bias、无融合激活、stride和dilation均为1的depthwise等价卷积；要求group=input_channel=output_channel，权重为OHWI格式且I=1 |
+| FP32 | 支持 | 输入和输出为静态FP32张量；支持通用Conv2D的输入梯度、filter梯度及可选bias梯度；支持有/无bias、多输入输出通道、1x1/1x3/3x3等静态kernel、SAME/VALID或显式padding、合法stride和dilation；不支持未实现的融合激活；shape、元素数和中间偏移必须在支持范围内。 |
 
 #### Conv3D<a name="ZH-CN_TOPIC_0000003190115702" id="ZH-CN_TOPIC_0000003190115702"></a>
 
@@ -972,6 +984,13 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 </tbody>
 </table>
 
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 输入、forward输出、输出梯度和输入梯度均为FP32静态同shape张量；反向使用forward Sigmoid输出，计算`dx=dout*output*(1-output)`。 |
+| QAS INT8 | 不支持 | - |
+
 #### Reshape<a name="ZH-CN_TOPIC_0000002360102993" id="ZH-CN_TOPIC_0000002360102993"></a>
 
 **功能描述<a name="section37550136507"></a>**
@@ -1116,7 +1135,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
 #### Add<a name="ZH-CN_TOPIC_0000002454832349" id="ZH-CN_TOPIC_0000002454832349"></a>
 
@@ -1196,7 +1215,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
 #### Sub<a name="ZH-CN_TOPIC_0000002454792461" id="ZH-CN_TOPIC_0000002454792461"></a>
 
@@ -1276,7 +1295,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
 #### Gather<a name="ZH-CN_TOPIC_0000002421683676" id="ZH-CN_TOPIC_0000002421683676"></a>
 
@@ -1715,6 +1734,13 @@ Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Spli
 </tr>
 </tbody>
 </table>
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | rank-4 NHWC；支持SAME、VALID和显式padding、合法kernel/stride、global pooling；`count_include_pad=false`时边缘divisor只统计有效输入，true时包含padding；dx shape与输入一致。 |
+| QAS INT8 | 不支持 | - |
 
 #### Tile<a name="ZH-CN_TOPIC_0000002480985174" id="ZH-CN_TOPIC_0000002480985174"></a>
 
@@ -2684,6 +2710,13 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 输入、forward输出、dout和dx为FP32静态同shape张量；输入应大于0；使用forward输出计算`dx=-0.5*dout*output^3`。 |
+| QAS INT8 | 不支持 | - |
+
 #### Sin<a name="ZH-CN_TOPIC_0000002517399795" id="ZH-CN_TOPIC_0000002517399795"></a>
 
 **功能描述<a name="section270785104414"></a>**
@@ -3125,7 +3158,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；要求full-rank归一化参数，不支持slice mask，step非零（正、负步长均支持），不支持空切片 |
+| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正stride和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
 
 #### DepthwiseConv2D<a name="ZH-CN_TOPIC_0000002529736261" id="ZH-CN_TOPIC_0000002529736261"></a>
 
@@ -3632,6 +3665,13 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tr>
 </tbody>
 </table>
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 支持单轴、多轴、全轴、负轴及keep_dims；每个归约窗口的dout平均分配给所有最大值位置，即每个并列最大值获得`dout/tie_count`，其余位置梯度为0；axis必须合法。 |
+| QAS INT8 | 不支持 | - |
 
 #### ReduceMin<a name="ZH-CN_TOPIC_0000002526437776" id="ZH-CN_TOPIC_0000002526437776"></a>
 
@@ -5742,6 +5782,13 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | condition为bool且不求导；x、y和dout为FP32并支持各自广播；condition为true时梯度累加到x，否则累加到y；dx/dy分别沿广播轴归约回原shape；支持scalar/rank-0。 |
+| QAS INT8 | 不支持 | - |
+
 #### ReverseV2<a name="ZH-CN_TOPIC_0000002600000003" id="ZH-CN_TOPIC_0000002600000003"></a>
 
 **功能描述<a name="section270785104417"></a>**
@@ -5859,6 +5906,13 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tr>
 </tbody>
 </table>
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | x/y支持静态shape广播；x>y时梯度给x，x<y时给y，x=y时双方各获得0.5*dout；dx/dy分别反广播归约，支持scalar/rank-0。 |
+| QAS INT8 | 不支持 | - |
 
 #### Minimum<a name="ZH-CN_TOPIC_0000003070115702" id="ZH-CN_TOPIC_0000003070115702"></a>
 
@@ -6418,6 +6472,160 @@ TFLite的转置卷积（反卷积）算子，用于上采样，数据布局为NH
 </tbody>
 </table>
 
+#### SpaceToBatchND<a name="TFLITE_SPACE_TO_BATCH_ND" id="TFLITE_SPACE_TO_BATCH_ND"></a>
+
+**功能描述**
+
+将空间维按`block_shape`分块，并将分块结果重排到batch维。支持TFLite Micro FP32和全量化INT8推理。
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| input | input | tensor (float32/int8) | 输入张量。 | 静态rank-3 `[N,H,W]`或rank-4 `[N,H,W,C]`，布局为NHWC语义。 |
+| block_shape | input/attribute | int32/int64 | 空间维分块大小。 | 支持1D `[BH]`和2D `[BH,BW]`；各元素必须大于0。1D时按`BW=1`处理。 |
+| paddings | input/attribute | int32/int64 | H/W维前后padding。 | 必须非负；padding后的空间尺寸必须能被对应block整除。 |
+| output | output | tensor (float32/int8) | 重排后的输出。 | dtype与input一致；输出元素数与padding后输入一致。 |
+
+输出几何：
+
+```text
+out_N = in_N * BH * BW
+out_H = (pad_top + in_H + pad_bottom) / BH
+out_W = (pad_left + in_W + pad_right) / BW
+out_C = in_C
+```
+
+**推理支持规格**
+
+| 模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 支持rank-3/rank-4、1D/2D block、padding/no-padding。 |
+| Full INT8 | 支持 | 仅支持per-tensor量化；输入输出scale和zero-point必须一致；有效元素只重排，padding填output zero-point。 |
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 反向使用BatchToSpace逆变换；forward padding映射为backward crop；dout必须匹配forward输出shape，dx恢复输入shape。 |
+| QAS INT8 | 不支持 | - |
+
+#### BatchToSpaceND<a name="TFLITE_BATCH_TO_SPACE_ND" id="TFLITE_BATCH_TO_SPACE_ND"></a>
+
+**功能描述**
+
+将batch维中的分块数据重排回空间维，是SpaceToBatchND的逆向空间变换。支持TFLite Micro FP32和全量化INT8推理。
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| input | input | tensor (float32/int8) | 输入张量。 | 静态rank-3 `[N,H,W]`或rank-4 `[N,H,W,C]`，布局为NHWC语义。 |
+| block_shape | input/attribute | int32/int64 | 空间维放大倍数。 | 支持1D/2D；各元素必须大于0；输入batch必须能被block product整除。 |
+| crops | input/attribute | int32/int64 | H/W维前后裁剪。 | 必须非负，且裁剪后空间尺寸必须大于0；1D block时width crop为0。 |
+| output | output | tensor (float32/int8) | 重排后的输出。 | dtype与input一致。 |
+
+输出几何：
+
+```text
+out_N = in_N / (BH * BW)
+out_H = in_H * BH - crop_top - crop_bottom
+out_W = in_W * BW - crop_left - crop_right
+out_C = in_C
+```
+
+**推理支持规格**
+
+| 模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 支持rank-3/rank-4、1D/2D block、crop/no-crop。 |
+| Full INT8 | 支持 | 仅支持per-tensor量化；量化参数相同时直接重排，不同时由INT8 kernel执行requant并饱和到INT8范围。 |
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 反向使用SpaceToBatch变换；forward crop映射为backward padding；dout和dx shape必须与forward几何一致。 |
+| QAS INT8 | 不支持 | - |
+
+#### ZerosLike<a name="TFLITE_ZEROS_LIKE" id="TFLITE_ZEROS_LIKE"></a>
+
+**功能描述**
+
+生成与输入shape相同、每个元素表示实数0的输出张量。
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| input | input | tensor (float32/int8) | 仅提供输出shape和dtype。 | 支持静态scalar/rank-0及其他静态shape。 |
+| output | output | tensor (float32/int8) | 全零输出。 | shape与input一致。 |
+
+**推理支持规格**
+
+| 模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 每个元素写FP32数值0。 |
+| Full INT8 | 支持 | 仅支持per-tensor output quant；每个元素填output zero-point，zero-point必须在INT8范围内。 |
+
+**训练支持规格**
+
+ZerosLike没有可训练参数；可作为训练图中的零值支撑节点参与FP32前向生成，不产生输入梯度或参数梯度。
+
+#### SquaredDifference<a name="TFLITE_SQUARED_DIFFERENCE" id="TFLITE_SQUARED_DIFFERENCE"></a>
+
+**功能描述**
+
+对两个输入逐元素计算平方差：
+
+```text
+output = (x - y)^2
+```
+
+输入支持TFLite广播规则。
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| x | input | tensor (float32) | 第一个输入。 | 静态shape，可与y广播。 |
+| y | input | tensor (float32) | 第二个输入。 | 静态shape，可与x广播。 |
+| output | output | tensor (float32) | 平方差。 | shape为x和y广播后的shape。 |
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | `dx=2*(x-y)*dout`，`dy=-2*(x-y)*dout`；x/y分别按自身广播维反向归约；支持scalar/rank-0、前导/中间/末维广播；不可广播shape转换失败。 |
+| QAS INT8 | 不支持 | - |
+
+#### Scale<a name="TFLITE_SCALE" id="TFLITE_SCALE"></a>
+
+**功能描述**
+
+对输入张量按指定轴执行逐通道或逐参数缩放，并可选加偏置：
+
+```text
+y = x * scale + bias
+```
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| input | input | tensor (float32) | 输入张量。 | 静态非空shape。 |
+| scale | input | tensor (float32) | 缩放参数。 | 元素数量必须与axis覆盖的参数维度一致。 |
+| bias | input | tensor (float32) | 可选偏置参数。 | 若存在，元素数量必须与scale一致。 |
+| axis | attribute | int | scale开始作用的维度。 | 支持合法正轴和负轴。 |
+| output | output | tensor (float32) | 缩放后的输出。 | shape与input一致。 |
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 将输入分解为`[outer, axis_size, inner]`；计算`dX=dout*scale`，并沿outer和inner归约得到`dScale`及可选`dBias`；支持合法正/负axis和静态shape；outer、axis_size、inner及循环索引需防止溢出；当前不支持未实现的融合激活。 |
+| QAS INT8 | 不支持 | - |
+
 ### ONNX算子规格参考<a name="ZH-CN_TOPIC_0000002320738138" id="ZH-CN_TOPIC_0000002320738138"></a>
 
 -   **[Conv](#ZH-CN_TOPIC_0000002326152940)**  
@@ -6792,7 +7000,7 @@ TFLite的转置卷积（反卷积）算子，用于上采样，数据布局为NH
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为4、batch为1、无bias、无融合激活、stride和dilation均为1的depthwise等价卷积；要求group=input_channel=output_channel，权重为OHWI格式且I=1 |
+| FP32 | 支持 | 输入和输出为静态FP32张量；支持通用Conv2D的输入梯度、filter梯度及可选bias梯度；支持有/无bias、多输入输出通道、1x1/1x3/3x3等静态kernel、SAME/VALID或显式padding、合法stride和dilation；不支持未实现的融合激活；shape、元素数和中间偏移必须在支持范围内。 |
 
 #### Conv3D<a name="ZH-CN_TOPIC_0000003190115802" id="ZH-CN_TOPIC_0000003190115802"></a>
 
@@ -7590,7 +7798,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
 #### Add<a name="ZH-CN_TOPIC_0000002454832353" id="ZH-CN_TOPIC_0000002454832353"></a>
 
@@ -7659,7 +7867,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
 #### Sub<a name="ZH-CN_TOPIC_0000002454792465" id="ZH-CN_TOPIC_0000002454792465"></a>
 
@@ -7728,7 +7936,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
 #### Gather<a name="ZH-CN_TOPIC_0000002421843980" id="ZH-CN_TOPIC_0000002421843980"></a>
 
@@ -9600,6 +9808,13 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 输入、dout和dx为FP32静态同shape张量；支持合法负axis归一化、模型epsilon、affine和non-affine；affine时scale和B元素数必须与参数轴匹配，并生成dscale和dB；冻结参数时可不生成对应参数梯度。 |
+| QAS INT8 | 不支持 | - |
+
 #### LpNormalization<a name="ZH-CN_TOPIC_0000002519796953" id="ZH-CN_TOPIC_0000002519796953"></a>
 
 **功能描述<a name="section144144283412"></a>**
@@ -9767,7 +9982,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；要求full-rank归一化参数，不支持slice mask，step非零（正、负步长均支持），不支持空切片 |
+| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正stride和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
 
 #### GlobalMaxPool<a name="ZH-CN_TOPIC_0000002497018654" id="ZH-CN_TOPIC_0000002497018654"></a>
 
@@ -15761,3 +15976,117 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </tr>
 </tbody>
 </table>
+
+## 端侧训练损失函数规格<a name="TRAINING_LOSS_SPEC" id="TRAINING_LOSS_SPEC"></a>
+
+本节介绍MindSpore Lite Micro端侧FP32训练支持的损失函数。通用损失函数与扩展损失函数按统一结构说明输入域、输入输出、归约方式、配置参数和规格约束，便于后续扩展其他训练损失。
+
+### 支持矩阵
+
+| 类型 | 配置名称 | 输入域 | 专用配置参数 |
+|---|---|---|---|
+| 通用损失 | `softmax_cross_entropy` | logits | 无 |
+| 通用损失 | `mean_squared_error` | 数值/概率 | 无 |
+| 通用损失 | `cross_entropy` | 概率或框架约定输入 | 无 |
+| 通用损失 | `nll_loss` | log-probability | 无 |
+| 通用损失 | `probability_nll_loss` | probability | 无 |
+| 通用损失 | `bce_loss` | probability | 当前不支持weight参数 |
+| 通用损失 | `bce_with_logits` | logits | 当前不支持weight和pos_weight参数 |
+| 扩展损失 | `custom_ordinal_weighted_bce` | probability | `pos_weight`、`monotonic_weight` |
+
+>![](public_sys-resources/icon-note.gif) **说明：**
+>配置名称表示converter_lite `[train]` 中的`loss`取值。各通用损失的详细输入约束以对应实现规格为准；不得仅依据PyTorch同名接口推断当前Micro实现支持全部可选参数。
+
+### 通用损失函数
+
+通用损失函数用于常见分类和回归训练。部分配置名称和数学语义与PyTorch等常用训练框架中的同名损失相近，但当前支持范围、归约方式和可选参数以本文档及Micro实现为准。新增通用损失时，应在本节增加独立小节，说明输入域、归约方式和已支持参数。当前`bce_loss`为概率域BCE，`bce_with_logits`为logits域BCE。
+
+### 扩展损失函数
+
+#### Custom Ordinal Weighted BCE<a name="CUSTOM_ORDINAL_WEIGHTED_BCE" id="CUSTOM_ORDINAL_WEIGHTED_BCE"></a>
+
+`custom_ordinal_weighted_bce`是面向有序多标签输出的Micro FP32自定义训练损失。其输入为经过Sigmoid的概率张量。
+
+#### 输入输出
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| predictions | input | tensor (float32) | 形状为`[batch_size, class_num]`，元素为概率值，`class_num>=2`。 |
+| targets | input | tensor (float32) | shape与predictions一致，元素范围为`[0,1]`，并满足`target[i]>=target[i+1]`。 |
+| pos_weight | config/constant | float32 list | 各类别正样本权重，必须显式配置；元素数量等于`class_num`，各值有限且非负。不需要类别加权时配置全1列表。 |
+| loss | output | scalar (float32) | batch和class维上的平均损失。 |
+| gradients | output | tensor (float32) | shape与predictions一致。 |
+
+#### 数学定义
+
+对第 `i` 个输出，先将预测概率限制在 `[epsilon, 1-epsilon]`：
+
+```text
+p_clip = min(max(p, epsilon), 1-epsilon)
+```
+
+加权概率域 BCE：
+
+```text
+L_bce = mean(-w_i * y_i * log(p_clip_i)
+             - (1-y_i) * log(1-p_clip_i))
+```
+
+其中 `w_i` 为 `pos_weight[i]`。
+
+为保持 ordinal 输出单调性，加入相邻输出违反惩罚：
+
+```text
+d_i = max(p_clip[i+1] - p_clip[i], 0)
+L_mono = mean(d_i^2)
+```
+
+总损失：
+
+```text
+L = L_bce + monotonic_weight * L_mono
+```
+
+梯度包含 BCE 梯度和相邻 ordinal penalty 梯度；预测值处于 clipping 边界时，BCE 梯度按实现约定阻断边界外梯度。
+
+#### 配置参数
+
+```ini
+[train]
+train_mode=fp32
+loss=custom_ordinal_weighted_bce
+label_tensor_name=label
+# 二类别且不进行正样本加权的示例
+pos_weight=1.0,1.0
+monotonic_weight=0.1
+optimizer=sgd_with_momentum
+learning_rate=0.001
+momentum=0.9
+batch_size=1
+```
+
+| 参数 | 作用域 | 约束 |
+|---|---|---|
+| `pos_weight` | 仅`custom_ordinal_weighted_bce` | 必填；有限非负浮点列表；元素数量必须等于`class_num`。不需要类别加权时显式配置全1列表 |
+| `monotonic_weight` | 仅`custom_ordinal_weighted_bce` | 可选；有限非负浮点数；默认0 |
+| `label_tensor_name` | 所有训练 loss | 必须指向标签张量 |
+| `learning_rate` | 所有训练 optimizer | 必须大于 0 |
+| `momentum` | 仅 `sgd_with_momentum` | 必须大于等于 0 |
+| `beta1`、`beta2`、`epsilon` | Adam 参数 | `optimizer=adam` 时使用；有默认值 |
+
+如果选择其他 loss 仍填写 `pos_weight` 或 `monotonic_weight`，converter 会直接拒绝配置，不会静默忽略：
+
+```text
+pos_weight and monotonic_weight are only supported by custom_ordinal_weighted_bce in [train].
+```
+
+#### 数值与安全约束
+
+- `predictions`、`targets`、`pos_weight` 必须为有限值；
+- `targets` 必须在 `[0,1]`；
+- `pos_weight` 必须非负；
+- `target` 必须满足逐类别非递增；
+- `epsilon` 必须大于 0 且小于 0.5；
+- batch、class 和中间元素数量必须防止整数溢出；
+- loss 和 gradient 输出必须为有限值；
+- 空指针、非法 shape、权重数量不匹配、NaN/Inf 会返回参数错误。
