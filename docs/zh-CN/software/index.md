@@ -44,7 +44,7 @@ linux环境docker镜像制作参考 <linux环境docker镜像制作参考/linux�
 - [HiSpark.AI 转换工具使用指南](HiSpark.AI 转换工具使用指南/HiSpark.AI 转换工具 使用指南.md)
 - [ATC 离线模型编译工具用户指南](ATC离线模型编译工具用户指南/ATC 离线模型编译工具用户指南.md)
 - [AMCT 模型压缩工具用户指南](AMCT模型压缩工具用户指南/AMCT 模型压缩工具用户指南.md)
-- [HiSpark Studio AI for VS Code使用指南](https://gitcode.com/HiSpark/vscode-hispark-studio/blob/main/docs/zh-CN/HiSparkStudioAIforVSCodeUserGuide/HiSparkStudioAIforVSCodeUserGuide.md)
+- [HiSpark Studio AI for VS Code使用指南](HiSpark Studio AI for VS Code使用指南/HiSpark Studio AI for VS Code使用指南.md)
 
 ## 调优与参考
 
