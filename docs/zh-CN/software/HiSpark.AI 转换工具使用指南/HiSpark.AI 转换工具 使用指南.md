@@ -372,8 +372,8 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     ```
 
     >![](public_sys-resources/icon-notice.gif) **须知：**
-    >-   多模型配置段名称只能重复使用`[model_param]`，不支持`[model_param1]`、`[model_param2]`等编号形式。
-    >-   多模型转换仅支持`[micro_param]`和`[model_param]`配置。`[common_quant_param]`、`[data_preprocess_param]`和`[full_quant_param]`等量化及校准数据集配置在多模型场景不生效，因此多模型不支持FULL_QUANT全量化。
+    >-   每个模型在.cfg中使用一个`[model_param]`配置段，模型按照这些配置段在文件中的出现顺序处理。
+    >-   当前转换器代码没有按模型索引（0、1、2、3）解析`quant_param`配置段。检测到多模型后，`[common_quant_param]`、`[data_preprocess_param]`和`[full_quant_param]`等量化及校准数据集配置不会分别绑定到各模型，因此当前版本不能通过.cfg为多模型分别配置FULL_QUANT量化参数。
 
 6.  执行如下命令生成Micro工程代码（如下命令中使用的目录以及文件均为样例，请以实际为准）**。**
     1.  TFLite模型converter\_lite转换命令：
@@ -1106,7 +1106,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     >-   全量化时配置的calibrate\_size必须与calibrate\_path每个数据集目录元素数量相同。
     >-   多模型时，.cfg中只能使用`[micro_param]`和重复的`[model_param]`。每个`[model_param]`必须包含`fmk`和`modelFile`，可选参数仅支持`inputDataType`、`outputDataType`、`fp16`、`trainModel`、`inputShape`、`inputDataFormat`、`infer`和区分大小写的`NoFusion`。
     >-   多模型不是命令行参数与配置文件的通用合并模式。检测到`[model_param]`后，每个模型仅使用对应配置段的模型级参数，不继承命令行中的`--fmk`、`--modelFile`、输入/输出数据类型及输入格式等参数。
-    >-   多模型不支持FULL_QUANT全量化；`[common_quant_param]`、`[data_preprocess_param]`和`[full_quant_param]`等量化及校准数据集配置不生效。
+    >-   当前转换器没有按模型索引（0、1、2、3）解析`quant_param`配置段。多模型场景下，`[common_quant_param]`、`[data_preprocess_param]`和`[full_quant_param]`等量化及校准数据集配置不会分别绑定到各模型，不能通过.cfg为多模型分别配置FULL_QUANT量化参数。
 
     **表 1**  micro.cfg配置项参数概览
 
