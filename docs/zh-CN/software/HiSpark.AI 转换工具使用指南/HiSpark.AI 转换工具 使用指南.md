@@ -342,38 +342,58 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     使用Adam优化器时，将`optimizer`配置为`adam`，并删除`momentum`。Adam参数`beta1`、`beta2`和`epsilon`
     可以省略，默认值依次为0.9、0.999和1e-8。
 
-    场景五：多模型转换。多模型必须通过.cfg文件配置，使用多个名称严格相同的`[model_param]`配置模型，工具按照各`[model_param]`在文件中的出现顺序转换。每个`[model_param]`必须配置`fmk`和`modelFile`。
+    场景五：多模型转换。以下配置仅为示例，请将`<CONFIG_DIR>`、`<OUTPUT_DIR>`、`<MODEL_0>`、`<MODEL_1>`、`<MODEL_2>`和`<CALIBRATION_DIR>`替换为实际路径和文件名。多模型必须通过.cfg文件配置，使用多个名称相同的`[model_param]`配置模型，工具按照各`[model_param]`在文件中的出现顺序转换。每个`[model_param]`必须配置`fmk`和`modelFile`。
 
     ```
-    # 控制Micro工程配置项
+    # 以下为配置示例，请按实际工程替换占位符
+    # 文件名示例：<CONFIG_DIR>/multi_model.cfg
     [micro_param]
     enable_micro=true
     target=RISCV
     support_parallel=false
-    # 多模型工程输出路径与名称
-    save_path=${HOME}/module/
+    save_path=<OUTPUT_DIR>/
     project_name=multi_model
 
-    # 第一个模型
+    # 第一个模型（模型索引为0）
     [model_param]
     fmk=TFLITE
-    modelFile=${HOME}/module/mnist.tflite
+    modelFile=<MODEL_0>
     inputDataType=FLOAT
     outputDataType=FLOAT
     inputDataFormat=NHWC
 
-    # 第二个模型
+    # 第二个模型（模型索引为1）
     [model_param]
     fmk=ONNX
-    modelFile=${HOME}/module/mnist-7.onnx
+    modelFile=<MODEL_1>
     inputDataType=FLOAT
     outputDataType=FLOAT
     inputDataFormat=NCHW
+
+    # 第三个模型（模型索引为2），使用索引量化段覆盖该模型的量化参数
+    [model_param]
+    fmk=ONNX
+    modelFile=<MODEL_2>
+    inputDataType=FLOAT
+    outputDataType=FLOAT
+    inputDataFormat=NCHW
+    [common_quant_param_2]
+    quant_type=FULL_QUANT
+    bit_num=8
+    [data_preprocess_param_2]
+    calibrate_path=input:<CALIBRATION_DIR>
+    calibrate_size=<CALIBRATION_SIZE>
+    input_type=BIN
+    [full_quant_param_2]
+    activation_quant_method=MAX_MIN
+    bias_correction=true
+    enable_all_ops=true
     ```
 
     >![](public_sys-resources/icon-notice.gif) **须知：**
-    >-   每个模型在.cfg中使用一个`[model_param]`配置段，模型按照这些配置段在文件中的出现顺序处理。
-    >-   当前转换器代码没有按模型索引（0、1、2、3）解析`quant_param`配置段。检测到多模型后，`[common_quant_param]`、`[data_preprocess_param]`和`[full_quant_param]`等量化及校准数据集配置不会分别绑定到各模型，因此当前版本不能通过.cfg为多模型分别配置FULL_QUANT量化参数。
+    >-   每个模型在.cfg中使用一个`[model_param]`配置段，模型按照这些配置段在文件中的出现顺序处理，模型索引从0开始。
+    >-   多模型量化参数默认使用全局的`[common_quant_param]`、`[data_preprocess_param]`、`[full_quant_param]`和`[weight_quant_param]`配置；需要为模型索引为`N`的模型单独配置时，在对应段名称后追加`_N`，例如模型索引为2时使用`[common_quant_param_2]`、`[data_preprocess_param_2]`和`[full_quant_param_2]`。
+    >-   索引量化段紧跟对应的`[model_param]`配置，未配置索引段的模型继续使用全局量化参数。
 
 6.  执行如下命令生成Micro工程代码（如下命令中使用的目录以及文件均为样例，请以实际为准）**。**
     1.  TFLite模型converter\_lite转换命令：
@@ -1106,7 +1126,8 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     >-   全量化时配置的calibrate\_size必须与calibrate\_path每个数据集目录元素数量相同。
     >-   多模型时，.cfg中只能使用`[micro_param]`和重复的`[model_param]`。每个`[model_param]`必须包含`fmk`和`modelFile`，可选参数仅支持`inputDataType`、`outputDataType`、`fp16`、`trainModel`、`inputShape`、`inputDataFormat`、`infer`和区分大小写的`NoFusion`。
     >-   多模型不是命令行参数与配置文件的通用合并模式。检测到`[model_param]`后，每个模型仅使用对应配置段的模型级参数，不继承命令行中的`--fmk`、`--modelFile`、输入/输出数据类型及输入格式等参数。
-    >-   当前转换器没有按模型索引（0、1、2、3）解析`quant_param`配置段。多模型场景下，`[common_quant_param]`、`[data_preprocess_param]`和`[full_quant_param]`等量化及校准数据集配置不会分别绑定到各模型，不能通过.cfg为多模型分别配置FULL_QUANT量化参数。
+    >-   多模型量化参数默认使用全局的`[common_quant_param]`、`[data_preprocess_param]`、`[full_quant_param]`和`[weight_quant_param]`配置；需要为模型索引为`N`的模型单独配置时，在对应段名称后追加`_N`，例如模型索引为2时使用`[common_quant_param_2]`、`[data_preprocess_param_2]`和`[full_quant_param_2]`。
+    >-   索引量化段紧跟对应的`[model_param]`配置，未配置索引段的模型继续使用全局量化参数。
 
     **表 1**  micro.cfg配置项参数概览
 
