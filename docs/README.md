@@ -3,7 +3,7 @@
 | 类别 | 文档 | 文档内容 |
 |------|------|----------|
 | 快速入门 | [HiSpark.AI 快速入门指南](<zh-CN/software/HiSpark.AI 快速入门指南/HiSpark.AI 快速入门指南.md>) | 快速跑通工具链 |
-| | [HiSpark Studio AI for VS Code使用指南](<zh-CN/software/HiSpark Studio AI for VS Code使用指南/HiSpark Studio AI for VS Code使用指南.md>) | IDE 插件操作 |
+| | [HiSpark Studio AI for VS Code使用指南](https://gitcode.com/HiSpark/vscode-hispark-studio/blob/main/docs/zh-CN/HiSparkStudioAIforVSCodeUserGuide/HiSparkStudioAIforVSCodeUserGuide.md) | IDE 插件操作 |
 | 软件接口指南 | [HiSpark.AI API开发指南](<zh-CN/software/HiSpark.AI API开发指南/HiSpark.AI API开发指南.md>) | CPU / NPU 统一AI接口 |
 | CPU 工具链 | [HiSpark.AI 转换工具使用指南](<zh-CN/software/HiSpark.AI 转换工具使用指南/HiSpark.AI 转换工具 使用指南.md>) | CPU 侧模型转换 |
 | | [HiSpark.AI CPU算子规格清单](<zh-CN/software/HiSpark.AI CPU算子规格清单/HiSpark.AI CPU算子规格清单.md>) | CPU 算子支持清单，含推理与训练 |

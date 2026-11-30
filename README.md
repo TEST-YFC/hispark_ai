@@ -39,7 +39,7 @@ HiSpark.AI 提供面向 CPU 与 NPU 平台的统一 AI 接口（`ai.h`），上�
 
 对应组件说明中的 ③，是 HiSpark.AI 提供的 IDE 插件。它以图形化界面覆盖模型编译、量化转换、烧录等操作，对 AI 应用开发体验更为友好。
 
-插件开源、支持从源码构建，仓库见 [vscode-hispark-studio](https://gitcode.com/HiSpark/vscode-hispark-studio)。详细使用说明见文档《[HiSpark Studio AI for VS Code使用指南](https://docs.hisilicon.com/repos/hispark_ai/zh-CN/master/software/HiSpark%20Studio%20AI%20for%20VS%20Code%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html)》。
+插件开源、支持从源码构建，仓库见 [vscode-hispark-studio](https://gitcode.com/HiSpark/vscode-hispark-studio)。详细使用说明见文档《[HiSpark Studio AI for VS Code使用指南](https://gitcode.com/HiSpark/vscode-hispark-studio/blob/main/docs/zh-CN/HiSparkStudioAIforVSCodeUserGuide/HiSparkStudioAIforVSCodeUserGuide.md)》。
 
 ## AI工具链
 包含MindSpore Lite 与 CANN，分别对应组件说明中的 ④、⑤，是 HiSpark.AI 面向 CPU / NPU 平台的两套工具链。
@@ -47,7 +47,7 @@ HiSpark.AI 提供面向 CPU 与 NPU 平台的统一 AI 接口（`ai.h`），上�
 ### MindSpore Lite
 HiSpark.AI解决方案中面向CPU 侧 的AI 框架（支持推理与端侧训练），通过 submodule 引入本仓库：
 
-- **能力**：支持 ONNX、TFLite 模型的轻量化转换、Micro 代码生成与端侧训练，算子支持规格（int8 / fp32）见《[HiSpark.AI 转换工具使用指南](<docs/zh-CN/software/HiSpark.AI 转换工具使用指南/HiSpark.AI 转换工具 使用指南.md>)》"算子规格参考"章节。
+- **能力**：支持 ONNX、TFLite 模型的轻量化转换、Micro 代码生成与端侧训练，算子支持规格（int8 / fp32）见《[HiSpark.AI CPU算子规格清单](<docs/zh-CN/software/HiSpark.AI CPU算子规格清单/HiSpark.AI CPU算子规格清单.md>)》"算子规格参考"章节。
 - **已适配平台**：WS63（KB 级 RAM 嵌入式设备、RISC-V架构），项目介绍见 [WS63项目介绍](https://gitcode.com/HiSpark/fbb_ws63)。
 
 #### 源码编译
