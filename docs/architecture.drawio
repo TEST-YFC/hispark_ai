@@ -14,7 +14,10 @@
           <mxGeometry x="20" y="131" width="640" height="96" as="geometry"/>
         </mxCell>
         <mxCell id="mindspore-lite" value="MindSpore-Lite" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#34a853;strokeWidth=2;fontColor=#202124;fontSize=22;fontStyle=1;verticalAlign=middle;" parent="1" vertex="1">
-          <mxGeometry x="20" y="242" width="310" height="96" as="geometry"/>
+          <mxGeometry x="20" y="242" width="152" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="tflite-micro" value="TFLite&#10;Micro" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#34a853;strokeWidth=2;fontColor=#202124;fontSize=22;fontStyle=1;verticalAlign=middle;" parent="1" vertex="1">
+          <mxGeometry x="177" y="242" width="153" height="96" as="geometry"/>
         </mxCell>
         <mxCell id="cann" value="CANN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ea;strokeColor=#34a853;strokeWidth=2;fontColor=#202124;fontSize=22;fontStyle=1;verticalAlign=middle;" parent="1" vertex="1">
           <mxGeometry x="345" y="242" width="315" height="96" as="geometry"/>
