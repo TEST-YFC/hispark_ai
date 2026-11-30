@@ -332,6 +332,39 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     使用Adam优化器时，将`optimizer`配置为`adam`，并删除`momentum`。Adam参数`beta1`、`beta2`和`epsilon`
     可以省略，默认值依次为0.9、0.999和1e-8。
 
+    场景五：多模型转换。多模型必须通过.cfg文件配置，使用多个名称严格相同的`[model_param]`配置模型，工具按照各`[model_param]`在文件中的出现顺序转换。每个`[model_param]`必须配置`fmk`和`modelFile`。
+
+    ```
+    # 控制Micro工程配置项
+    [micro_param]
+    enable_micro=true
+    target=RISCV
+    support_parallel=false
+    # 多模型工程输出路径与名称
+    save_path=${HOME}/module/
+    project_name=multi_model
+
+    # 第一个模型
+    [model_param]
+    fmk=TFLITE
+    modelFile=${HOME}/module/mnist.tflite
+    inputDataType=FLOAT
+    outputDataType=FLOAT
+    inputDataFormat=NHWC
+
+    # 第二个模型
+    [model_param]
+    fmk=ONNX
+    modelFile=${HOME}/module/mnist-7.onnx
+    inputDataType=FLOAT
+    outputDataType=FLOAT
+    inputDataFormat=NCHW
+    ```
+
+    >![](public_sys-resources/icon-notice.gif) **须知：**
+    >-   每个模型在.cfg中使用一个`[model_param]`配置段，模型按照这些配置段在文件中的出现顺序处理。
+    >-   当前转换器代码没有按模型索引（0、1、2、3）解析`quant_param`配置段。检测到多模型后，`[common_quant_param]`、`[data_preprocess_param]`和`[full_quant_param]`等量化及校准数据集配置不会分别绑定到各模型，因此当前版本不能通过.cfg为多模型分别配置FULL_QUANT量化参数。
+
 6.  执行如下命令生成Micro工程代码（如下命令中使用的目录以及文件均为样例，请以实际为准）**。**
     1.  TFLite模型converter\_lite转换命令：
 
@@ -347,7 +380,16 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
         ./converter_lite --fmk=ONNX --modelFile=mnist-7.onnx --outputFile=mnist --configFile=micro.cfg --inputDataFormat=NCHW --outputDataFormat=NCHW --inputDataType=FLOAT --outputDataType=FLOAT
         ```
 
-    3.  运行成功后的结果显示为：
+    3.  多模型converter\_lite转换命令：
+
+        ```
+        #模型级配置从multi_model.cfg的各[model_param]读取
+        ./converter_lite --configFile=multi_model.cfg
+        ```
+
+        多模型不是命令行参数与配置文件的通用合并模式。检测到`[model_param]`后，每个模型仅使用该配置段中的模型级参数，不继承命令行的`--fmk`、`--modelFile`、`--inputDataType`、`--outputDataType`和`--inputDataFormat`等参数；多模型工程输出路径由`[micro_param]`中的`save_path`和`project_name`确定，不使用`--outputFile`。
+
+    4.  运行成功后的结果显示为：
 
         ```
         CONVERT RESULT SUCCESS:0
@@ -743,9 +785,9 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 </tr>
 <tr id="row1946911511176"><td class="cellrowborder" valign="top" width="30.65%" headers="mcps1.2.6.1.1 "><p id="p44691051370"><a name="p44691051370"></a><a name="p44691051370"></a>--modelFile<MODELFILE></p>
 </td>
-<td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p846935120717"><a name="p846935120717"></a><a name="p846935120717"></a>是</p>
+<td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p846935120717"><a name="p846935120717"></a><a name="p846935120717"></a>单模型：是；多模型：否</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p9469135110713"><a name="p9469135110713"></a><a name="p9469135110713"></a>输入模型的路径。</p>
+<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p9469135110713"><a name="p9469135110713"></a><a name="p9469135110713"></a>单模型输入模型的路径。多模型在.cfg文件的各[model_param]中配置modelFile。</p>
 </td>
 <td class="cellrowborder" valign="top" width="20.73%" headers="mcps1.2.6.1.4 "><p id="p746918516712"><a name="p746918516712"></a><a name="p746918516712"></a>-</p>
 </td>
@@ -754,9 +796,9 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 </tr>
 <tr id="row204696511578"><td class="cellrowborder" valign="top" width="30.65%" headers="mcps1.2.6.1.1 "><p id="p9469135112711"><a name="p9469135112711"></a><a name="p9469135112711"></a>--outputFile<OUTPUTFILE></p>
 </td>
-<td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p84691551272"><a name="p84691551272"></a><a name="p84691551272"></a>是</p>
+<td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p84691551272"><a name="p84691551272"></a><a name="p84691551272"></a>单模型：是；多模型：否</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p1446925111720"><a name="p1446925111720"></a><a name="p1446925111720"></a>转成Micro工程代码的路径。</p>
+<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p1446925111720"><a name="p1446925111720"></a><a name="p1446925111720"></a>单模型转成Micro工程代码的路径。多模型工程输出路径由[micro_param]中的save_path和project_name配置。</p>
 </td>
 <td class="cellrowborder" valign="top" width="20.73%" headers="mcps1.2.6.1.4 "><p id="p946911511975"><a name="p946911511975"></a><a name="p946911511975"></a>-</p>
 </td>
@@ -767,7 +809,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 </td>
 <td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p15470135114711"><a name="p15470135114711"></a><a name="p15470135114711"></a>是</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p204701751570"><a name="p204701751570"></a><a name="p204701751570"></a>设置转换Micro工程的配置项。</p>
+<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p204701751570"><a name="p204701751570"></a><a name="p204701751570"></a>设置转换Micro工程的配置项。多模型时在该文件中重复配置多个[model_param]。</p>
 </td>
 <td class="cellrowborder" valign="top" width="20.73%" headers="mcps1.2.6.1.4 "><p id="p14470115119718"><a name="p14470115119718"></a><a name="p14470115119718"></a>-</p>
 </td>
@@ -1007,7 +1049,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
 -   功能说明
 
-    输入模型的路径。
+    单模型输入模型的路径。多模型时不使用命令行参数`--modelFile`，应在.cfg文件的各`[model_param]`中配置`modelFile`。
 
 -   关联参数
 
@@ -1030,13 +1072,13 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
 -   依赖约束
 
-    无
+    单模型时`--modelFile`应与`--fmk`对应；多模型时每个`[model_param]`必须同时配置`fmk`和`modelFile`。
 
 **--configFile=<CONFIGFILE\><a name="section12138185893618"></a>**
 
 -   功能说明
 
-    设置转换Micro工程的配置项。
+    设置转换Micro工程的配置项。多模型转换时，通过该文件中的多个`[model_param]`配置各模型。
 
 -   关联参数
 
@@ -1052,6 +1094,9 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     >-   如果需要使用全量化，需要配置[表1](#table3808173922715)中除debug\_mode以外的参数。quant\_type需要配置为FULL\_QUANT，bit\_num默认配置为8，bias\_correction默认配置为true，enable\_all\_ops默认配置为false。
     >-   全量化时配置calibrate\_path必须符合“input\_name\_1:input\_1\_dir,input\_name\_2:input\_2\_dir.... ”输入格式，且input\_name\_1、input\_name\_2等的输入数量与名称必须与开源框架AI模型的输入数量和名称相符合。
     >-   全量化时配置的calibrate\_size必须与calibrate\_path每个数据集目录元素数量相同。
+    >-   多模型时，.cfg中只能使用`[micro_param]`和重复的`[model_param]`。每个`[model_param]`必须包含`fmk`和`modelFile`，可选参数仅支持`inputDataType`、`outputDataType`、`fp16`、`trainModel`、`inputShape`、`inputDataFormat`、`infer`和区分大小写的`NoFusion`。
+    >-   多模型不是命令行参数与配置文件的通用合并模式。检测到`[model_param]`后，每个模型仅使用对应配置段的模型级参数，不继承命令行中的`--fmk`、`--modelFile`、输入/输出数据类型及输入格式等参数。
+    >-   当前转换器没有按模型索引（0、1、2、3）解析`quant_param`配置段。多模型场景下，`[common_quant_param]`、`[data_preprocess_param]`和`[full_quant_param]`等量化及校准数据集配置不会分别绑定到各模型，不能通过.cfg为多模型分别配置FULL_QUANT量化参数。
 
     **表 1**  micro.cfg配置项参数概览
 
@@ -1454,7 +1499,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
 -   功能说明
 
-    转成Micro工程代码的路径
+    单模型转成Micro工程代码的路径。多模型工程输出路径由`[micro_param]`中的`save_path`和`project_name`配置。
 
 -   关联参数
 
@@ -1485,7 +1530,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
 -   依赖约束
 
-    无
+    单模型必须配置`--outputFile`。多模型不使用`--outputFile`，必须在`[micro_param]`中配置`save_path`和`project_name`。
 
 ### 逐层量化控制<a name="layer_quant_control"></a>
 

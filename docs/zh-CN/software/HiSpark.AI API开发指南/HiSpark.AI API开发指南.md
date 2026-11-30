@@ -441,7 +441,7 @@ HiSpark.AI API接口调用流程如[接口调用流程图](#fig18338134105017)�
 </tr>
 <tr id="row083118112314"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1025383223"><a name="p1025383223"></a><a name="p1025383223"></a>OH_AI_Status OH_AI_ModelBuild(OH_AI_ModelHandle model, const void *model_data, size_t data_size, const OH_AI_ContextHandle model_context)</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p3390855184214"><a name="p3390855184214"></a><a name="p3390855184214"></a>从内存缓冲区加载并编译模型。</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p3390855184214"><a name="p3390855184214"></a><a name="p3390855184214"></a>从内存缓冲区加载并编译模型；多模型场景默认绑定第一个模型。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p818211358235"><a name="p818211358235"></a><a name="p818211358235"></a>WS63、3066H</p>
 </td>
@@ -455,7 +455,7 @@ HiSpark.AI API接口调用流程如[接口调用流程图](#fig18338134105017)�
 </tr>
 <tr id="row1633019235810"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1667729984"><a name="p1667729984"></a><a name="p1667729984"></a>OH_AI_Status OH_AI_ModelBuildFromName (OH_AI_ModelHandle model, const char * model_name, const OH_AI_ContextHandle model_context )</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p133313237816"><a name="p133313237816"></a><a name="p133313237816"></a>从模型名称加载并编译模型</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p133313237816"><a name="p133313237816"></a><a name="p133313237816"></a>按模型名称绑定并加载指定模型</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p513623294711"><a name="p513623294711"></a><a name="p513623294711"></a>WS63、3066H</p>
 </td>
@@ -862,6 +862,10 @@ OH\_AI\_ModelHandle OH\_AI\_ModelCreate\(\)
 
 模型对象指针。
 
+#### 多模型句柄绑定说明
+
+多模型场景下，每个待使用的模型分别创建一个`OH_AI_ModelHandle`。调用`OH_AI_ModelBuildFromName`时，句柄按`model_name`绑定指定模型；调用`OH_AI_ModelBuild`时，句柄默认绑定模型列表中的第一个模型。模型构建成功后，输入、输出和推理等接口均操作该句柄当前绑定的模型，使用完成后分别调用`OH_AI_ModelDestroy`释放句柄。
+
 #### OH\_AI\_ModelDestroy<a name="ZH-CN_TOPIC_0000002323651018"></a>
 
 【描述】
@@ -991,8 +995,9 @@ OH\_AI\_Status OH\_AI\_ModelBuild\(OH\_AI\_ModelHandle model, const void\* model
 </tbody>
 </table>
 
->![](public_sys-resources/icon-note.gif) **说明：** 
+>![](public_sys-resources/icon-note.gif) **说明：**
 >当前Micro框架仅支持model\_data为NULL、data\_size为0。因此参数model\_data必须传入NULL、参数data\_size必须传入0。
+>多模型场景下，`OH_AI_ModelBuild`默认绑定第一个模型；需要绑定其他模型时，请使用`OH_AI_ModelBuildFromName`并传入对应模型名称。
 
 【返回值】
 
@@ -1078,7 +1083,12 @@ OH\_AI\_Status OH\_AI\_ModelBuildFromName\(OH\_AI\_ModelHandle model, const char
 
 【返回值】
 
-枚举类型的状态码OH\_AI\_Status，若返回“OH\_AI\_Status::OH\_AI\_STATUS\_SUCCESS”则证明成功。
+枚举类型的状态码OH\_AI\_Status，若返回“OH\_AI\_Status::OH\_AI\_STATUS\_SUCCESS”则证明成功。多模型场景下，`model_name`应与模型注册或打包时使用的模型名称一致。例如，模型文件路径为`xxx/lenet5.onnx`时，调用该接口传入的模型名称为`lenet5`。
+
+```c
+OH_AI_ModelHandle model = OH_AI_ModelCreate();
+OH_AI_Status ret = OH_AI_ModelBuildFromName(model, "lenet5", context_handle);
+```
 
 #### OH\_AI\_ModelPredict<a name="ZH-CN_TOPIC_0000002323810846"></a>
 
