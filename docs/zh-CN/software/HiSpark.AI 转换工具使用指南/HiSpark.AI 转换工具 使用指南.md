@@ -71,6 +71,7 @@
 
 | 文档版本 | 发布日期 | 修改说明 |
 | :--- | :--- | :--- |
+| 05 | 2026-11-30 | 更新训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新FP32训练loss支持列表。<br>在“[参数说明](#ZH-CN_TOPIC_0000002319906348)”中更新训练参数，新增custom_ordinal_weighted_bce及pos_weight、monotonic_weight参数。<br>新增多模型量化参数按模型索引配置说明。 |
 | 04 | 2026-11-20 | 新增“[逐层量化控制](#layer_quant_control)”章节：黑名单/白名单逐层量化配置方法、按原始模型算子名与算子类型配置的匹配规则、逐层量化决策报告（CONFIG_UNMATCHED/FUSED_INVALID状态行与严格模式）说明。在“[基础功能参数](#ZH-CN_TOPIC_0000002320066172)”的--configFile参数表中新增skip_quant_node、quant_node、quant_op_type、skip_quant_op_type、layer_decision_report、layer_decision_strict配置项。 |
 | 03 | 2026-07-30 | 新增训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新QAS INT8量化训练配置、FP32训练配置。<br>在“[参数说明](#ZH-CN_TOPIC_0000002319906348)”中更新训练参数，新增MSE loss和Adam优化器参数。 |
 | 02 | 2026-07-03 | 更新“[设置环境变量](#ZH-CN_TOPIC_0000002353775693)、[限制与约束](#ZH-CN_TOPIC_0000002319976756)”。<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新[5](#设置Micro配置项)。<br>新增“[ARM平台编译部署](#ZH-CN_TOPIC_0000002590121500)”小节。<br>在“[输入选项](#ZH-CN_TOPIC_0000002353985081)”中更新[表1](#table3808173922715)。<br>新增“[专题](#ZH-CN_TOPIC_0000002562713759)”章节。 |
