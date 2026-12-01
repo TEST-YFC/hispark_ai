@@ -1420,7 +1420,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p202649510581"><a name="p202649510581"></a><a name="p202649510581"></a>训练使用的loss函数，仅端侧训练时选择。</p>
     </td>
-    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p162641250587"><a name="p162641250587"></a><a name="p162641250587"></a>量化训练支持softmax_cross_entropy；FP32训练支持softmax_cross_entropy、mean_squared_error、cross_entropy、nll_loss、bce_with_logits、bce_loss、custom_ordinal_weighted_bce和probability_nll_loss。custom_ordinal_weighted_bce为概率域有序多标签损失，适用于已经过Sigmoid的概率输出</p>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p162641250587"><a name="p162641250587"></a><a name="p162641250587"></a>FP32训练支持softmax_cross_entropy、mean_squared_error、cross_entropy、nll_loss、bce_with_logits、bce_loss、custom_ordinal_weighted_bce和probability_nll_loss。custom_ordinal_weighted_bce为概率域有序多标签损失，适用于已经过Sigmoid的概率输出</p>
     </td>
     <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p92646505816"><a name="p92646505816"></a><a name="p92646505816"></a>-</p>
     </td>
