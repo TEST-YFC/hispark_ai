@@ -15994,114 +15994,217 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 
 ## 端侧训练损失函数规格<a name="TRAINING_LOSS_SPEC" id="TRAINING_LOSS_SPEC"></a>
 
-本节介绍MindSpore Lite Micro端侧FP32训练支持的损失函数。通用损失函数与扩展损失函数按统一结构说明输入域、输入输出、归约方式、配置参数和规格约束，便于后续扩展其他训练损失。
+本节介绍MindSpore Lite Micro端侧FP32训练支持的损失函数，按通用损失函数和扩展损失函数分别说明计算公式、输入输出和归约方式。
+
+-   通用损失函数：PyTorch中已提供的同名损失，MindSpore Lite Micro提供与其对应的端侧训练实现；
+-   扩展损失函数：PyTorch标准接口中没有直接对应实现的损失，由MindSpore Lite Micro为端侧训练场景扩展提供。
+
+通用损失的部分实现，其归约方式和可选参数为端侧适配的子集，以各小节的输入输出和归约方式为准。
 
 ### 支持矩阵
 
-| 类型 | 配置名称 | 输入域 | 专用配置参数 |
-|---|---|---|---|
-| 通用损失 | `softmax_cross_entropy` | logits | 无 |
-| 通用损失 | `mean_squared_error` | 数值/概率 | 无 |
-| 通用损失 | `cross_entropy` | 概率或框架约定输入 | 无 |
-| 通用损失 | `nll_loss` | log-probability | 无 |
-| 通用损失 | `probability_nll_loss` | probability | 无 |
-| 通用损失 | `bce_loss` | probability | 当前不支持weight参数 |
-| 通用损失 | `bce_with_logits` | logits | 当前不支持weight和pos_weight参数 |
-| 扩展损失 | `custom_ordinal_weighted_bce` | probability | `pos_weight`、`monotonic_weight` |
+| 类型 | 配置名称 | 输入域 |
+|---|---|---|
+| 通用损失 | `softmax_cross_entropy` | logits |
+| 通用损失 | `mean_squared_error` | 数值 |
+| 通用损失 | `cross_entropy` | logits |
+| 通用损失 | `nll_loss` | 对数概率 |
+| 通用损失 | `bce_with_logits` | logits |
+| 通用损失 | `bce_loss` | 概率 |
+| 扩展损失 | `probability_nll_loss` | 概率 |
 
 >![](public_sys-resources/icon-note.gif) **说明：**
->配置名称表示converter_lite `[train]` 中的`loss`取值。各通用损失的详细输入约束以对应实现规格为准；不得仅依据PyTorch同名接口推断当前Micro实现支持全部可选参数。
+>配置名称表示converter_lite `[train]`中的`loss`取值。概率指已经过Sigmoid或Softmax归一化的预测值，取值范围为[0,1]；logits指未经过归一化的原始输出；对数概率指概率取自然对数后的值。概率输入的损失不得配置为logits输入的损失，否则会发生重复归一化语义错误。
 
 ### 通用损失函数
 
-通用损失函数用于常见分类和回归训练。部分配置名称和数学语义与PyTorch等常用训练框架中的同名损失相近，但当前支持范围、归约方式和可选参数以本文档及Micro实现为准。新增通用损失时，应在本节增加独立小节，说明输入域、归约方式和已支持参数。当前`bce_loss`为概率域BCE，`bce_with_logits`为logits域BCE。
+#### SoftmaxCrossEntropy
 
-### 扩展损失函数
+**功能描述**
 
-#### Custom Ordinal Weighted BCE<a name="CUSTOM_ORDINAL_WEIGHTED_BCE" id="CUSTOM_ORDINAL_WEIGHTED_BCE"></a>
+对logits执行Softmax归一化后，按稀疏整数标签计算交叉熵，用于多分类训练。
 
-`custom_ordinal_weighted_bce`是面向有序多标签输出的Micro FP32自定义训练损失。其输入为经过Sigmoid的概率张量。
+**计算公式**
 
-#### 输入输出
+L<sub>i</sub> = log( Σ<sub>j</sub> exp(z<sub>ij</sub> - z<sub>i,max</sub>) ) + z<sub>i,max</sub> - z<sub>i,y<sub>i</sub></sub>
+
+式中：
+-   z<sub>ij</sub>：第i个样本第j类的logit；
+-   z<sub>i,max</sub> = max<sub>j</sub> z<sub>ij</sub>：样本内logit最大值，用于数值稳定；
+-   y<sub>i</sub>：第i个样本的标签类别；
+-   梯度：grad<sub>ij</sub> = softmax(z<sub>i</sub>)<sub>j</sub> - 1[j = y<sub>i</sub>]。
+
+**输入输出**
 
 | 参数 | 输入输出 | 数据类型 | 规格约束 |
 |---|---|---|---|
-| predictions | input | tensor (float32) | 形状为`[batch_size, class_num]`，元素为概率值，`class_num>=2`。 |
-| targets | input | tensor (float32) | shape与predictions一致，元素范围为`[0,1]`，并满足`target[i]>=target[i+1]`。 |
-| pos_weight | config/constant | float32 list | 各类别正样本权重，必须显式配置；元素数量等于`class_num`，各值有限且非负。不需要类别加权时配置全1列表。 |
-| loss | output | scalar (float32) | batch和class维上的平均损失。 |
-| gradients | output | tensor (float32) | shape与predictions一致。 |
+| logits | input | tensor (float32) | 形状为[batch_size, class_num]的静态张量。 |
+| labels | input | tensor (int32) | 形状为[batch_size]，取值范围为[0, class_num)。 |
+| loss | output | tensor (float32) | 形状为[batch_size]，每个样本一个损失值。 |
+| gradients | output | tensor (float32) | 形状与logits一致，等于softmax(z)减去one-hot标签。 |
 
-#### 数学定义
+归约方式：按样本输出损失，不跨batch求平均。
 
-对第 `i` 个输出，先将预测概率限制在 `[epsilon, 1-epsilon]`：
+#### MeanSquaredError
 
-```text
-p_clip = min(max(p, epsilon), 1-epsilon)
-```
+**功能描述**
 
-加权概率域 BCE：
+计算预测值与目标值逐元素平方误差的均值，用于回归训练。
 
-```text
-L_bce = mean(-w_i * y_i * log(p_clip_i)
-             - (1-y_i) * log(1-p_clip_i))
-```
+**计算公式**
 
-其中 `w_i` 为 `pos_weight[i]`。
+L = (1/N) · Σ<sub>i</sub> (x<sub>i</sub> - t<sub>i</sub>)<sup>2</sup>
 
-为保持 ordinal 输出单调性，加入相邻输出违反惩罚：
+式中：
+-   x<sub>i</sub>：第i个预测值；
+-   t<sub>i</sub>：第i个目标值；
+-   N：元素总数；
+-   梯度：grad<sub>i</sub> = 2(x<sub>i</sub> - t<sub>i</sub>)/N。
 
-```text
-d_i = max(p_clip[i+1] - p_clip[i], 0)
-L_mono = mean(d_i^2)
-```
+**输入输出**
 
-总损失：
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| prediction | input | tensor (float32) | 静态非空张量，与target形状一致。 |
+| target | input | tensor (float32) | 静态非空张量。 |
+| loss | output | scalar (float32) | 全部元素的均方误差。 |
+| gradients | output | tensor (float32) | 形状与prediction一致，等于2*(prediction-target)/N。 |
 
-```text
-L = L_bce + monotonic_weight * L_mono
-```
+归约方式：全部元素求均值。
 
-梯度包含 BCE 梯度和相邻 ordinal penalty 梯度；预测值处于 clipping 边界时，BCE 梯度按实现约定阻断边界外梯度。
+#### CrossEntropy
 
-#### 配置参数
+**功能描述**
 
-```ini
-[train]
-train_mode=fp32
-loss=custom_ordinal_weighted_bce
-label_tensor_name=label
-# 二类别且不进行正样本加权的示例
-pos_weight=1.0,1.0
-monotonic_weight=0.1
-optimizer=sgd_with_momentum
-learning_rate=0.001
-momentum=0.9
-batch_size=1
-```
+对logits执行Softmax归一化后，按one-hot或软标签计算交叉熵，用于多分类训练。
 
-| 参数 | 作用域 | 约束 |
-|---|---|---|
-| `pos_weight` | 仅`custom_ordinal_weighted_bce` | 必填；有限非负浮点列表；元素数量必须等于`class_num`。不需要类别加权时显式配置全1列表 |
-| `monotonic_weight` | 仅`custom_ordinal_weighted_bce` | 可选；有限非负浮点数；默认0 |
-| `label_tensor_name` | 所有训练 loss | 必须指向标签张量 |
-| `learning_rate` | 所有训练 optimizer | 必须大于 0 |
-| `momentum` | 仅 `sgd_with_momentum` | 必须大于等于 0 |
-| `beta1`、`beta2`、`epsilon` | Adam 参数 | `optimizer=adam` 时使用；有默认值 |
+**计算公式**
 
-如果选择其他 loss 仍填写 `pos_weight` 或 `monotonic_weight`，converter 会直接拒绝配置，不会静默忽略：
+L<sub>i</sub> = log( Σ<sub>j</sub> exp(z<sub>ij</sub> - z<sub>i,max</sub>) ) + z<sub>i,max</sub> - Σ<sub>j</sub> t<sub>ij</sub> · z<sub>ij</sub>
 
-```text
-pos_weight and monotonic_weight are only supported by custom_ordinal_weighted_bce in [train].
-```
+式中：
+-   z<sub>ij</sub>：第i个样本第j类的logit；
+-   z<sub>i,max</sub> = max<sub>j</sub> z<sub>ij</sub>：样本内logit最大值，用于数值稳定；
+-   t<sub>ij</sub>：第i个样本第j类的标签值，支持one-hot和软标签；
+-   梯度：grad<sub>ij</sub> = softmax(z<sub>i</sub>)<sub>j</sub> - t<sub>ij</sub>。
 
-#### 数值与安全约束
+**输入输出**
 
-- `predictions`、`targets`、`pos_weight` 必须为有限值；
-- `targets` 必须在 `[0,1]`；
-- `pos_weight` 必须非负；
-- `target` 必须满足逐类别非递增；
-- `epsilon` 必须大于 0 且小于 0.5；
-- batch、class 和中间元素数量必须防止整数溢出；
-- loss 和 gradient 输出必须为有限值；
-- 空指针、非法 shape、权重数量不匹配、NaN/Inf 会返回参数错误。
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| logits | input | tensor (float32) | 形状为[batch_size, class_num]的静态张量。 |
+| labels | input | tensor (float32) | 形状与logits一致，按行和为1的标签分布。 |
+| loss | output | tensor (float32) | 形状为[batch_size]。 |
+| gradients | output | tensor (float32) | 形状与logits一致，等于softmax(z)减去labels。 |
+
+归约方式：按样本输出损失，不跨batch求平均。
+
+#### NLLLoss
+
+**功能描述**
+
+对输入的对数概率按稀疏整数标签计算负对数似然，用于多分类训练。输入应已经过LogSoftmax处理。
+
+**计算公式**
+
+L = -(1/T) · Σ<sub>i</sub> w<sub>y<sub>i</sub></sub> · logp<sub>i,y<sub>i</sub></sub>
+
+式中：
+-   logp<sub>ij</sub>：第i个样本第j类的对数概率，输入应已经过LogSoftmax处理；
+-   y<sub>i</sub>：第i个样本的标签类别；
+-   w<sub>y<sub>i</sub></sub>：该类别的权重，未指定时为1；
+-   T：归约总权重，mean归约时T等于权重之和，sum归约时T等于batch_size；
+-   梯度：仅在标签位置非零，grad<sub>i,y<sub>i</sub></sub> = -w<sub>y<sub>i</sub></sub>/T。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| log_probabilities | input | tensor (float32) | 形状为[batch_size, class_num]的静态张量。 |
+| labels | input | tensor (int32) | 形状为[batch_size]，取值范围为[0, class_num)。 |
+| loss | output | scalar (float32) | 归约后的负对数似然。 |
+| gradients | output | tensor (float32) | 形状与输入一致，仅标签位置非零。 |
+
+归约方式：支持mean和sum。
+
+#### BCEWithLogits
+
+**功能描述**
+
+对logits执行Sigmoid后计算二元交叉熵，采用数值稳定公式，用于二分类或多标签训练。
+
+**计算公式**
+
+L = (1/N) · Σ<sub>i</sub> [ max(z<sub>i</sub>, 0) - z<sub>i</sub> · t<sub>i</sub> + log(1 + exp(-|z<sub>i</sub>|)) ]
+
+式中：
+-   z<sub>i</sub>：第i个logit，未经过Sigmoid；
+-   t<sub>i</sub>：第i个目标值，取值范围为[0,1]；
+-   N：元素总数；max与|·|组合保证exp不溢出，与Sigmoid后直接计算二元交叉熵等价；
+-   梯度：grad<sub>i</sub> = (sigmoid(z<sub>i</sub>) - t<sub>i</sub>)/N。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| logits | input | tensor (float32) | 静态非空张量，未经过Sigmoid。 |
+| targets | input | tensor (float32) | 形状与logits一致，取值范围为[0,1]。 |
+| loss | output | scalar (float32) | 全部元素的均值损失。 |
+| gradients | output | tensor (float32) | 形状与logits一致，等于(sigmoid(z)-t)/N。 |
+
+归约方式：全部元素求均值。
+
+#### BCELoss
+
+**功能描述**
+
+对概率输入直接计算二元交叉熵，用于输出已经过Sigmoid的二分类或多标签训练。
+
+**计算公式**
+
+L = -(1/N) · Σ<sub>i</sub> [ t<sub>i</sub> · log(p<sub>i</sub>) + (1 - t<sub>i</sub>) · log(1 - p<sub>i</sub>) ]
+
+式中：
+-   p<sub>i</sub>：第i个概率值，已经过Sigmoid，取值范围为[0,1]，边界处log按-100截断；
+-   t<sub>i</sub>：第i个目标值，取值范围为[0,1]；
+-   N：元素总数；
+-   梯度：grad<sub>i</sub> = (p<sub>i</sub> - t<sub>i</sub>) / [p<sub>i</sub>(1 - p<sub>i</sub>)] / N。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| probabilities | input | tensor (float32) | 静态非空张量，取值范围为[0,1]。 |
+| targets | input | tensor (float32) | 形状与probabilities一致，取值范围为[0,1]。 |
+| loss | output | scalar (float32) | 全部元素的均值损失。 |
+| gradients | output | tensor (float32) | 形状与输入一致，等于(p-t)/(p*(1-p))/N。 |
+
+归约方式：全部元素求均值。
+
+### 扩展损失函数
+
+#### ProbabilityNLLLoss
+
+**功能描述**
+
+对概率输入按稀疏整数标签计算负对数似然。与`nll_loss`不同，该损失直接接受概率而非对数概率，用于多分类训练。
+
+**计算公式**
+
+L<sub>i</sub> = -log(p<sub>i,y<sub>i</sub></sub>)
+
+式中：
+-   p<sub>ij</sub>：第i个样本第j类的概率，已经过Softmax或Sigmoid归一化；p<sub>ij</sub>小于FLT_MIN时按FLT_MIN截断；
+-   y<sub>i</sub>：第i个样本的标签类别；
+-   梯度：仅在标签位置非零，grad<sub>i,y<sub>i</sub></sub> = -1/p<sub>i,y<sub>i</sub></sub>。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| probabilities | input | tensor (float32) | 形状为[batch_size, class_num]，取值范围为[0,1]。 |
+| labels | input | tensor (int32) | 形状为[batch_size]，取值范围为[0, class_num)。 |
+| loss | output | tensor (float32) | 形状为[batch_size]。 |
+| gradients | output | tensor (float32) | 形状与probabilities一致，仅标签位置非零，等于-1/p。 |
+
+归约方式：按样本输出损失，不跨batch求平均。

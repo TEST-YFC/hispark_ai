@@ -71,7 +71,7 @@
 
 | 文档版本 | 发布日期 | 修改说明 |
 | :--- | :--- | :--- |
-| 05 | 2026-11-30 | 更新训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新FP32训练loss支持列表。<br>在“[参数说明](#ZH-CN_TOPIC_0000002319906348)”中更新训练参数，新增custom_ordinal_weighted_bce及pos_weight、monotonic_weight参数。<br>新增多模型量化参数按模型索引配置说明。 |
+| 05 | 2026-11-30 | 更新训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新FP32训练loss支持列表。<br>新增多模型量化参数按模型索引配置说明。 |
 | 04 | 2026-11-20 | 新增“[逐层量化控制](#layer_quant_control)”章节：黑名单/白名单逐层量化配置方法、按原始模型算子名与算子类型配置的匹配规则、逐层量化决策报告（CONFIG_UNMATCHED/FUSED_INVALID状态行与严格模式）说明。在“[基础功能参数](#ZH-CN_TOPIC_0000002320066172)”的--configFile参数表中新增skip_quant_node、quant_node、quant_op_type、skip_quant_op_type、layer_decision_report、layer_decision_strict配置项。 |
 | 03 | 2026-07-30 | 新增训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新QAS INT8量化训练配置、FP32训练配置。<br>在“[参数说明](#ZH-CN_TOPIC_0000002319906348)”中更新训练参数，新增MSE loss和Adam优化器参数。 |
 | 02 | 2026-07-03 | 更新“[设置环境变量](#ZH-CN_TOPIC_0000002353775693)、[限制与约束](#ZH-CN_TOPIC_0000002319976756)”。<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新[5](#设置Micro配置项)。<br>新增“[ARM平台编译部署](#ZH-CN_TOPIC_0000002590121500)”小节。<br>在“[输入选项](#ZH-CN_TOPIC_0000002353985081)”中更新[表1](#table3808173922715)。<br>新增“[专题](#ZH-CN_TOPIC_0000002562713759)”章节。 |
@@ -318,7 +318,7 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     train_mode=fp32
     #支持的FP32训练loss：
     #softmax_cross_entropy、mean_squared_error、cross_entropy、nll_loss、
-    #bce_with_logits、bce_loss、custom_ordinal_weighted_bce、probability_nll_loss
+    #bce_with_logits、bce_loss、probability_nll_loss
     loss=softmax_cross_entropy
     #标签或目标张量名称
     label_tensor_name=label
@@ -330,21 +330,10 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     momentum=0.9
     #当前仅支持批大小为1
     batch_size=1
-
-    #仅当loss=custom_ordinal_weighted_bce时配置以下两个参数
-    #pos_weight为必填参数，数量必须等于模型输出类别数，值必须为有限非负数
-    #不需要类别加权时配置与类别数等长的全1列表
-    #pos_weight=1.0,1.0
-    #monotonic_weight为可选参数，必须为有限非负数，默认0
-    #monotonic_weight=0.1
     ```
 
     使用Adam优化器时，将`optimizer`配置为`adam`，并删除`momentum`。Adam参数`beta1`、`beta2`和`epsilon`
     可以省略，默认值依次为0.9、0.999和1e-8。
-
-    `pos_weight`和`monotonic_weight`仅适用于`custom_ordinal_weighted_bce`。配置其他loss时填写上述参数，转换器将返回参数错误，不会忽略这些配置。
-
-    `custom_ordinal_weighted_bce`为概率域的有序多标签损失，适用于输出已经经过Sigmoid的模型。使用该损失时，目标标签必须满足逐类别非递增的有序关系。
 
     场景五：多模型转换。以下配置仅为示例，请将`<CONFIG_DIR>`、`<OUTPUT_DIR>`、`<MODEL_0>`、`<MODEL_1>`、`<MODEL_2>`和`<CALIBRATION_DIR>`替换为实际路径和文件名。多模型必须通过.cfg文件配置，使用多个名称相同的`[model_param]`配置模型，工具按照各`[model_param]`在文件中的出现顺序转换。每个`[model_param]`必须配置`fmk`和`modelFile`。
 
@@ -1420,22 +1409,10 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p202649510581"><a name="p202649510581"></a><a name="p202649510581"></a>训练使用的loss函数，仅端侧训练时选择。</p>
     </td>
-    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p162641250587"><a name="p162641250587"></a><a name="p162641250587"></a>FP32训练支持softmax_cross_entropy、mean_squared_error、cross_entropy、nll_loss、bce_with_logits、bce_loss、custom_ordinal_weighted_bce和probability_nll_loss。custom_ordinal_weighted_bce为概率域有序多标签损失，适用于已经过Sigmoid的概率输出</p>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p162641250587"><a name="p162641250587"></a><a name="p162641250587"></a>FP32训练支持softmax_cross_entropy、mean_squared_error、cross_entropy、nll_loss、bce_with_logits、bce_loss和probability_nll_loss</p>
     </td>
     <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p92646505816"><a name="p92646505816"></a><a name="p92646505816"></a>-</p>
     </td>
-    </tr>
-    <tr><td class="cellrowborder">pos_weight</td>
-    <td class="cellrowborder">否</td>
-    <td class="cellrowborder">仅用于custom_ordinal_weighted_bce的各类别正样本权重。</td>
-    <td class="cellrowborder">必填；逗号分隔的有限非负浮点数，元素数量必须等于预测张量最后一维class_num；不需要类别加权时配置全1列表；其他loss禁止配置</td>
-    <td class="cellrowborder">-</td>
-    </tr>
-    <tr><td class="cellrowborder">monotonic_weight</td>
-    <td class="cellrowborder">否</td>
-    <td class="cellrowborder">仅用于custom_ordinal_weighted_bce的相邻有序输出单调性惩罚权重。</td>
-    <td class="cellrowborder">可选；有限非负浮点数；其他loss禁止配置</td>
-    <td class="cellrowborder">0</td>
     </tr>
     <tr id="row578145415581"><td class="cellrowborder" valign="top" width="19.55%" headers="mcps1.2.6.1.1 "><p id="p137811954115820"><a name="p137811954115820"></a><a name="p137811954115820"></a>label_tensor_name</p>
     </td>
