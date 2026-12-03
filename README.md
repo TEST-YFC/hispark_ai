@@ -13,10 +13,11 @@ HiSpark.AI 是海思嵌入式 AI 应用开发解决方案，功能覆盖模型�
 | ①   | 统一 API & 适配层（adaptor）         | 提供统一面向CPU与NPU平台的AI 接口，及对应适配层源码                                       | 源码       | 本仓库 src/adaptor                                                                                                                                                         |
 | ②   | Samples                       | 基于统一 AI 接口（ai.h）的应用示例，覆盖 CPU / NPU 平台，演示模型转换、量化、编译、SDK 集成及端侧训练的端到端流程 | 源码       | 本仓库 src/samples                                                                                                                                                         |
 | ③   | HiSpark Studio AI for VS Code | IDE 插件，图形化界面覆盖模型编译、量化转换、烧录等操作，极大提升 AI 应用开发易用性                        | 源码 / 安装包 | 源码：[vscode-hispark-studio](https://gitcode.com/HiSpark/vscode-hispark-studio)；安装包：[VS Code 插件市场](https://marketplace.visualstudio.com/items?itemName=HiSpark.hisparkai) |
-| ④   | MindSpore-Lite                | 用于CPU平台，支持推理与端侧训练，可自动生成推理模块代码并提供 RISC-V 算子库                          | 源码/ 预构建  | 源码：本仓库 submodule；直接获取：[developerTool](https://developers.hisilicon.com/cn/devcenter/tools?tool=HiSpark.AI%20%E7%BB%84%E4%BB%B6)                                                                                |
-| ⑤   | TFLite Micro                  | 用于CPU平台，基于 TensorFlow Lite Micro 适配的推理框架，提供模型代码生成、运行时、算子实现与 WS63 平台适配 | 源码       | [hispark-tflite-micro](https://gitcode.com/HiSpark/hispark-tflite-micro) 仓库                                                                                         |
-| ⑥   | CANN                          | 用于 NPU 平台，昇腾 AI 异构计算架构（ATC 模型编译、AMCT 模型压缩、ACL 推理库）                   | 预构建      | [developerTool](https://developers.hisilicon.com/cn/devcenter/tools?tool=HiSpark.AI%20%E7%BB%84%E4%BB%B6)                                                                                                      |
-| ⑦   | modelzoo                      | 生态组件，汇聚多类别的AI模型样例与AI应用开发参考方案。                                        | 源码       | [fbb-modelzoo](https://gitcode.com/HiSpark/fbb-modelzoo) 仓库                                                                                                         |
+| ④   | fbb CLI                       | HiSpark fbb SDK 统一命令行工具，覆盖 SDK 准备、构建、烧录、串口监视与自动化验证，并提供 fbb ai 端侧 AI 模型流水线 | 源码       | [hs-fbb-cli](https://gitcode.com/HiSpark/hs-fbb-cli) 仓库                                                                                         |
+| ⑤   | MindSpore-Lite                | 用于CPU平台，支持推理与端侧训练，可自动生成推理模块代码并提供 RISC-V 算子库                          | 源码/ 预构建  | 源码：本仓库 submodule；直接获取：[developerTool](https://developers.hisilicon.com/cn/devcenter/tools?tool=HiSpark.AI%20%E7%BB%84%E4%BB%B6)                                                                                |
+| ⑥   | TFLite Micro                  | 用于CPU平台，基于 TensorFlow Lite Micro 适配的推理框架，提供模型代码生成、运行时、算子实现与 WS63 平台适配 | 源码       | [hispark-tflite-micro](https://gitcode.com/HiSpark/hispark-tflite-micro) 仓库                                                                                         |
+| ⑦   | CANN                          | 用于 NPU 平台，昇腾 AI 异构计算架构（ATC 模型编译、AMCT 模型压缩、ACL 推理库）                   | 预构建      | [developerTool](https://developers.hisilicon.com/cn/devcenter/tools?tool=HiSpark.AI%20%E7%BB%84%E4%BB%B6)                                                                                                      |
+| ⑧   | modelzoo                      | 生态组件，汇聚多类别的AI模型样例与AI应用开发参考方案。                                        | 源码       | [fbb-modelzoo](https://gitcode.com/HiSpark/fbb-modelzoo) 仓库                                                                                                         |
 
 
 > 作为整体解决方案的导航，本仓库只放置其中部分组件的源码（见下表）；其余组件不在此仓，获取方式见上表。
@@ -42,8 +43,14 @@ HiSpark.AI 提供面向 CPU 与 NPU 平台的统一 AI 接口（`ai.h`），上�
 
 插件开源、支持从源码构建，仓库见 [vscode-hispark-studio](https://gitcode.com/HiSpark/vscode-hispark-studio)。详细使用说明见文档《[HiSpark Studio AI for VS Code使用指南](https://gitcode.com/HiSpark/vscode-hispark-studio/blob/main/docs/zh-CN/HiSparkStudioAIforVSCodeUserGuide/HiSparkStudioAIforVSCodeUserGuide.md)》。
 
+## fbb CLI
+
+对应组件说明中的 ④，是 HiSpark fbb SDK 的统一命令行工具。它把 SDK 准备、构建、烧录、串口监视与自动化验证收敛为稳定命令接口，并提供 `fbb ai` 子命令覆盖端侧 AI 模型的量化、转换、部署与板端验证。
+
+仓库见 [hs-fbb-cli](https://gitcode.com/HiSpark/hs-fbb-cli)，安装、快速开始与命令说明见仓库内 README。
+
 ## AI工具链
-包含 MindSpore Lite、TFLite Micro 与 CANN，分别对应组件说明中的 ④、⑤、⑥。其中 MindSpore Lite 与 TFLite Micro 面向 CPU 平台，CANN 面向 NPU 平台。
+包含 MindSpore Lite、TFLite Micro 与 CANN，分别对应组件说明中的 ⑤、⑥、⑦。其中 MindSpore Lite 与 TFLite Micro 面向 CPU 平台，CANN 面向 NPU 平台。
 
 ### MindSpore Lite
 HiSpark.AI解决方案中面向CPU 侧 的AI 框架（支持推理与端侧训练），通过 submodule 引入本仓库：
