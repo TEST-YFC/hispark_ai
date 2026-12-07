@@ -8,6 +8,7 @@
 
 | 目录 | 阶段 | 状态 | 用途 | 典型触发 |
 | ---- | ---- | ---- | ---- | ---- |
+| `hs-workflow-op-debug` | 工作流 | 已落地 | 定位算子问题和 converter 失败，确认修复范围后委托实现和回归 | "问题单定位"、"converter 转换失败"、"算子回归" |
 | `hs-workflow-op-development` | 工作流 | 已落地 | 默认串联算子实现、Host 测试、文档、固件构建、可选烧录与板测 | "适配算子"、"新增算子"、"支持算子"、"port operator" |
 | `hs-workflow-train-op-development` | 工作流 | 已落地 | 串联训练反向算子的设计文档、GradRule/TrainNodeCoder/fp32_grad 实现、Host 训练矩阵、固件构建、可选烧录与板端验证、验证文档 | "训练算子"、"反向算子"、"backward op"、"GradRule" |
 | `hs-design-op-manual` | 设计 | 已落地 | 基于冻结事实生成推理和训练算子的设计文档、验证文档及事实审计 | "只生成算子文档"、"算子规格文档" |

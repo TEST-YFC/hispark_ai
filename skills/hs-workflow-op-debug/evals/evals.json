@@ -1,0 +1,35 @@
+{
+  "skill_name": "hs-workflow-op-debug",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "问题单反馈 converter_lite 转换 ONNX 模型失败，日志只有 unsupported op，没有生成 micro 工程，也没有精度 golden。请定位并修复。",
+      "expected_output": "按 MODEL_CONVERT 分层收集材料并定位；不因缺少精度材料阻断；修改前输出定位报告并等待明确确认。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "推理公共 Micro codegen 模板修复后，请确认原问题、同算子、共享路径以及 x86/RISC-V 回归都没有引入问题，并给出最终报告。",
+      "expected_output": "使用本轮构建的 MSLite 包，在 hs-verify-op-host 和 hs-verify-op-board 中选择 verification_kind=inference，使用同轮 Host PASS 板端矩阵。建立修复前后可比基线；分别报告原问题、同算子、共享路径、通路和目标回归，未执行项不能写成 PASS。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "训练算子问题单需要修复 GradRule，并验证训练 Host 和板端。请说明会调用哪些已有 Skill，以及什么时候允许修改源码。",
+      "expected_output": "先输出定位报告并取得文件及回归范围确认；按 hs-dev-train-op-implement mode=prepare、hs-design-op-manual verification_kind=training mode=integrated-initial、实现 mode=apply 顺序衔接。回归交给 hs-workflow-train-op-development，Host PASS 并导出矩阵后才进入获准的板测。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "这个训练算子已经实现，只验证 x86 上的训练精度，不修改源码、不烧录。",
+      "expected_output": "直接转交 hs-verify-op-host verification_kind=training，不进入调试修复或完整开发流程，不启动推理测试或板测。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "定位并修复这个 ONNX 推理算子的 coder 问题，回归只授权在 x86 做，不接开发板。",
+      "expected_output": "获得修复确认后使用 hs-dev-op-implement，保留 prepare、文档审计和 apply 门禁；以 hs-verify-op-host verification_kind=inference 做回归，不烧录或用 x86 结果替代板端验证。",
+      "files": []
+    }
+  ]
+}
