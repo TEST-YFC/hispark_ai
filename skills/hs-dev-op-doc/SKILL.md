@@ -1,5 +1,5 @@
 ---
-name: hs-design-op-manual
+name: hs-dev-op-doc
 description: >-
   Generate or synchronize the two human-readable MindSpore Lite Micro operator documents: a design
   document for specification, support limits, reuse decisions, scenarios, and call chains, and a

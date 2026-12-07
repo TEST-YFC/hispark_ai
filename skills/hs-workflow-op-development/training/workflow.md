@@ -1,12 +1,6 @@
----
-name: hs-workflow-train-op-development
-description: >-
-  编排 HiSpark.AI MindSpore Lite Micro FP32 训练算子的完整开发流程。流程检查前向能力，先写设计文档，再按 GradRule、TrainNodeCoder 和 NNACL fp32_grad 实现；随后构建训练工具包，生成最小训练模型，运行生成 C 的 Host 多步训练验证，按设备条件执行 WS63 板测，并更新独立验证文档。用于训练算子、反向算子、backward op、梯度支持，以及训练实现与测试、文档或上板组合的请求。明确只做某个阶段时，改用对应专项技能。
----
-
 # 训练算子开发工作流
 
-本技能负责阶段顺序、证据检查和失败处理。源码实现交给 `hs-dev-train-op-implement`，阶段调度脚本 `scripts/run_training_workflow.py` 按计划调用各阶段命令；Host 与板端验证分别交给 `hs-verify-op-host`、`hs-verify-op-board` 的训练分支，两份文档交给 `hs-design-op-manual`。
+本技能负责阶段顺序、证据检查和失败处理。源码实现交给 `hs-dev-op-implement kind=training`，阶段调度脚本 `scripts/run_training_workflow.py` 按计划调用各阶段命令；Host 与板端验证分别交给 `hs-verify-op-host`、`hs-verify-op-board` 的训练分支，两份文档交给 `hs-dev-op-doc`。
 
 计划、命令和证据审计由本工作流准备和检查，具体见 [调度脚本说明](references/commands.md)。`design` 命令包含 prepare 和初版文档，`implementation` 命令只执行 apply。前序阶段失败后，仍执行 `final` 更新失败报告。
 
@@ -66,10 +60,10 @@ stage6 放在板端结果之后收尾；初版文档在 stage1 编码前生成�
 
 ## train-stage1：先设计，再实现
 
-1. 调用 `hs-dev-train-op-implement mode=prepare`，按原顺序执行 step0、step1。形成前向前置说明、反向传播说明、调用关系、实现约束和 `train_capability_checklist.json`。
+1. 调用 `hs-dev-op-implement kind=training mode=prepare`，按原顺序执行 step0、step1。形成前向前置说明、反向传播说明、调用关系、实现约束和 `train_capability_checklist.json`。
 2. 调用 `hs-verify-op-host verification_kind=training stage=plan` 制定用例：测试点、预期结果、支持/拒绝边界、梯度经过目标算子的可观测路径、冻结适用性。此时只准备生成器和计划，不声称验证完成。
-3. 调用 `hs-design-op-manual verification_kind=training mode=integrated-initial`，生成并审计设计文档和验证文档初稿。两份文档固定写入 `<opdir>/docs/{op}-operator-design-doc.md` 和 `<opdir>/docs/{op}-operator-verify-doc.md`。设计文档记录规格、反向映射、保活张量、复用决定和实现路径。验证文档记录测试计划，所有未执行项均为 `NOT_RUN`。只有两份文档均通过训练审计，才能修改正式源码；文档审计通过不代表训练验证通过。
-4. 调用 `hs-dev-train-op-implement mode=apply`，按原顺序执行 step2 GradRule → step3 TrainNodeCoder → step4 NNACL fp32_grad 与 CMake → step5 实现检查和增量构建。apply 阶段完成源码检查后，输出 `TRAIN_SOURCE_GATE=PASS`、`TRAIN_IMPLEMENT_GATE=NOT_RUN`。stage2～stage4 补齐构建、转换和生成代码证据后，再回到 step5 收尾并决定最终实现门禁。已有实现满足需求时记录复用证据，无需为了产生 diff 重写代码。
+3. 调用 `hs-dev-op-doc verification_kind=training mode=integrated-initial`，生成并审计设计文档和验证文档初稿。两份文档固定写入 `<opdir>/docs/{op}-operator-design-doc.md` 和 `<opdir>/docs/{op}-operator-verify-doc.md`。设计文档记录规格、反向映射、保活张量、复用决定和实现路径。验证文档记录测试计划，所有未执行项均为 `NOT_RUN`。只有两份文档均通过训练审计，才能修改正式源码；文档审计通过不代表训练验证通过。
+4. 调用 `hs-dev-op-implement kind=training mode=apply`，按原顺序执行 step2 GradRule → step3 TrainNodeCoder → step4 NNACL fp32_grad 与 CMake → step5 实现检查和增量构建。apply 阶段完成源码检查后，输出 `TRAIN_SOURCE_GATE=PASS`、`TRAIN_IMPLEMENT_GATE=NOT_RUN`。stage2～stage4 补齐构建、转换和生成代码证据后，再回到 step5 收尾并决定最终实现门禁。已有实现满足需求时记录复用证据，无需为了产生 diff 重写代码。
 5. 数值失败导致规格、用例或实现范围变化时，先更新设计和计划再修复。普通实现修复保留原参考结果，重新构建并重跑受影响用例。
 
 权重冻结的开发边界读取实现技能中的冻结说明。配置解析、梯度选择、内存规划或可选梯度接口不存在时，不能假设 coder 单独支持冻结；需要该能力的任务记录阻塞并说明框架改动范围。未要求冻结的普通任务可以继续，但报告必须写出未验证的能力。
@@ -114,7 +108,7 @@ Host 通过后调用 `hs-verify-op-board verification_kind=training`。输入必
 
 ## train-stage6：文档与最终报告
 
-调用 `hs-design-op-manual verification_kind=training mode=integrated-final`，失败或阻塞时也同步真实结果。设计与验证文档分开保存；实际运行结果只写验证文档。报告列出：
+调用 `hs-dev-op-doc verification_kind=training mode=integrated-final`，失败或阻塞时也同步真实结果。设计与验证文档分开保存；实际运行结果只写验证文档。报告列出：
 
 ```text
 FORWARD_PREREQUISITE=<PASS|FAIL|NOT_RUN>

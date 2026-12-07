@@ -12,13 +12,13 @@ import sys
 import tempfile
 
 # Share exactly the Host path identity policy; do not maintain another mapper.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hs-verify-op-host/scripts/training"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "hs-verify-op-host/scripts/training"))
 try:
     from aggregate_training_results import resolve_evidence_path
 finally:
     sys.path.pop(0)
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] /
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] /
                        "hs-verify-op-board/scripts/training"))
 try:
     from compare_training_board import ATOL, RTOL, check_expected_against_golden
@@ -218,7 +218,7 @@ def check_host_aggregate(root: Path, run_id: str, run_dir: Path, expected_cases=
     if expected_cases is not None and ids != case_ids(expected_cases):
         raise IntegrityError("aggregate expected case coverage/order mismatch")
 
-    aggregate_dir = Path(__file__).parents[2] / "hs-verify-op-host" / "scripts" / "training"
+    aggregate_dir = Path(__file__).parents[3] / "hs-verify-op-host" / "scripts" / "training"
     sys.path.insert(0, str(aggregate_dir))
     try:
         from aggregate_training_results import aggregate_case
@@ -342,7 +342,7 @@ def replay_board_report(root, facts, report):
         raise IntegrityError(f"board reference contradicts locked golden: {exc}") from exc
     raw = checked_record(root, {"path": report.get("raw_log"), "sha256": report.get("raw_log_sha256")})
     observed = by_hash("observed_sha256") if report.get("observed_sha256") else None
-    comparator = Path(__file__).resolve().parents[2] / "hs-verify-op-board/scripts/training/compare_training_board.py"
+    comparator = Path(__file__).resolve().parents[3] / "hs-verify-op-board/scripts/training/compare_training_board.py"
     with tempfile.TemporaryDirectory(prefix="training-board-replay-") as tmp:
         output = Path(tmp) / "compare.json"
         command = [sys.executable, str(comparator), "--expected", str(expected),
@@ -491,7 +491,7 @@ def main(argv=None):
     parser.add_argument("--verify", required=True)
     parser.add_argument(
         "--audit-script", type=Path,
-        default=Path(__file__).parents[2] / "hs-design-op-manual" / "scripts" / "training" / "audit_manual_inputs.py",
+        default=Path(__file__).parents[3] / "hs-dev-op-doc" / "scripts" / "training" / "audit_manual_inputs.py",
     )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--board-policy", choices=("AUTO_ALL", "HOST_ONLY"), default="AUTO_ALL")

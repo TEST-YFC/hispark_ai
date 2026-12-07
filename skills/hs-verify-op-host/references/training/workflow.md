@@ -137,7 +137,7 @@ benchmark 位置参数按当前模板核对：
 
 ## 6. 权重冻结用例
 
-先读取 `hs-dev-train-op-implement` 的权重冻结说明并检查当前源码。`frozen_node`、参数选择或可选梯度接口不存在时，明确记录能力缺失：普通非冻结用例可以继续，要求冻结的用例不能记通过；不在验证阶段顺手改框架。
+先读取 `hs-dev-op-implement kind=training` 的权重冻结说明并检查当前源码。`frozen_node`、参数选择或可选梯度接口不存在时，明确记录能力缺失：普通非冻结用例可以继续，要求冻结的用例不能记通过；不在验证阶段顺手改框架。
 
 源码支持后，使用同一模型/初值生成未冻结与冻结对照，模型必须有依赖目标 dX 的可训练上游。核对配置节点名在优化后仍对应预期节点；错误名称和共享参数策略按实际解析行为设计，不假设全部被拒绝。
 
@@ -153,6 +153,6 @@ benchmark 位置参数按当前模板核对：
 
 ## 7. 与文档结果同步
 
-聚合报告使用 `schema_version=1`、`verification_kind=training`、`run_id`、`status` 和完整 `cases`。每行保留 case_id、kind、test_point、status、reason，以及单 case summary 的相对路径和 SHA256。详细字段见 `hs-design-op-manual/references/training/facts-schema.md`。
+聚合报告使用 `schema_version=1`、`verification_kind=training`、`run_id`、`status` 和完整 `cases`。每行保留 case_id、kind、test_point、status、reason，以及单 case summary 的相对路径和 SHA256。详细字段见 `hs-dev-op-doc/references/training/facts-schema.md`。
 
 必需来源/结构检查至少记录 `package_source_freshness`、`target_backward_path`、`training_graph_and_memory`、`inference_isolation`，每项写状态、原因及实际证据。`inference_isolation` 只核对 inference-only 生成物没有训练 artifact 泄漏；它不表示 `INFERENCE_NUMERICAL`，也不满足 `TRAIN_MODEL_GENERATE`、`TRAIN_CONVERT_GATE` 或 `TRAIN_HOST_VERIFY_GATE`。没有真实 inference 输入、输出、golden 和数值比较时，单独记录 `INFERENCE_NUMERICAL=NOT_RUN`。缺少前置时也生成本轮完整矩阵，未执行 case 为 NOT_RUN，已失败 case 保留 FAIL；不得因不能运行而省略验证文档。

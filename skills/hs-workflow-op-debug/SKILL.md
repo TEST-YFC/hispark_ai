@@ -6,8 +6,7 @@ description: >-
   Use this workflow whenever a user provides an issue ticket, a manual converter
   command, model conversion failure, generated Micro project compilation failure,
   operator accuracy regression, or asks to locate and fix an operator problem.
-  It delegates inference and training fixes to hs-dev-op-implement and
-  hs-dev-train-op-implement respectively, and routes regression to the existing
+  It delegates inference and training fixes to the inference and training branches of hs-dev-op-implement, and routes regression to the existing
   host, board and training workflows.
   Do not modify source before presenting a diagnosis and
   receiving explicit confirmation of the files and regression scope.
@@ -25,10 +24,10 @@ description: >-
 | 根因/任务 | 修复或验证入口 |
 |---|---|
 | 推理算子 parser、primitive、infer、kernel、coder、注册 | [hs-dev-op-implement](../hs-dev-op-implement/SKILL.md)；随后按回归策略调用推理 Host/板端验证 |
-| 训练 GradRule、TrainNodeCoder、训练 kernel 或参数更新 | [hs-dev-train-op-implement](../hs-dev-train-op-implement/SKILL.md)；随后由 [hs-workflow-train-op-development](../hs-workflow-train-op-development/SKILL.md) 承接回归 |
+| 训练 GradRule、TrainNodeCoder、训练 kernel 或参数更新 | [hs-dev-op-implement](../hs-dev-op-implement/SKILL.md)（`kind=training`）；随后由 [hs-workflow-op-development](../hs-workflow-op-development/SKILL.md)（`kind=training`） 承接回归 |
 | converter/codegen 公共模板、公共内存或生成组件 | 按根因选择对应的推理或训练实现 Skill，执行最小源码修改；分别回归受影响的推理和训练通路 |
 | 只做 MSLite 源码构建、ONNX 模型转换或 Micro RISC-V 静态库构建 | 转交 [hs-workflow-mslite-env-setup](../hs-workflow-mslite-env-setup/SKILL.md)；它不替代训练工具包或回归验证 |
-| 只做源码实现、没有问题定位和完整验证 | 转交 `hs-dev-op-implement` 或 `hs-dev-train-op-implement`，沿用对应的独立源码模式，不扩大范围 |
+| 只做源码实现、没有问题定位和完整验证 | 转交 `hs-dev-op-implement` 或 `hs-dev-op-implement kind=training`，沿用对应的独立源码模式，不扩大范围 |
 | 只做推理测试 | 转交 [hs-verify-op-host](../hs-verify-op-host/SKILL.md) 或 [hs-verify-op-board](../hs-verify-op-board/SKILL.md)，传入 `verification_kind=inference`，不进入修复流程 |
 | 只做训练验证 | 转交 `hs-verify-op-host` 或 `hs-verify-op-board`，传入 `verification_kind=training`；板端须使用匹配的训练 Host PASS 导出矩阵，不进入修复流程 |
 
@@ -108,9 +107,9 @@ git merge-base --is-ancestor <fix_commit> HEAD
 
 ### stage4：调用实现 Skill 修复
 
-按根因调用 `hs-dev-op-implement mode=prepare` 或 `hs-dev-train-op-implement mode=prepare`，完成源码入口、影响面和实现约束检查。
+按根因调用 `hs-dev-op-implement mode=prepare` 或 `hs-dev-op-implement kind=training mode=prepare`，完成源码入口、影响面和实现约束检查。
 
-两次调用之间，按实现分支的既有 pre-source 门禁，交由 [hs-design-op-manual](../hs-design-op-manual/SKILL.md) 以 `mode=integrated-initial` 及对应的 `verification_kind` 生成并审计初版设计和验证文档。仅在 stage3 确认和下游 pre-source 条件均满足后，才用同一个实现 Skill 的 `mode=apply`；缺少门禁材料时停止，不用独立源码模式绕过审计，也不把生成产物当正式修复。
+两次调用之间，按实现分支的既有 pre-source 门禁，交由 [hs-dev-op-doc](../hs-dev-op-doc/SKILL.md) 以 `mode=integrated-initial` 及对应的 `verification_kind` 生成并审计初版设计和验证文档。仅在 stage3 确认和下游 pre-source 条件均满足后，才用同一个实现 Skill 的 `mode=apply`；缺少门禁材料时停止，不用独立源码模式绕过审计，也不把生成产物当正式修复。
 
 修复原则：最小且根因匹配；公共 codegen/runtime 只有在证明是公共契约缺陷时才能修改；禁止通过关闭 `-Werror`、降级告警、放宽阈值、特判单模型或替换 golden 伪造通过。修改后保存精确 diff、文件清单和源码审查结果。
 
@@ -126,7 +125,7 @@ git merge-base --is-ancestor <fix_commit> HEAD
 - `CROSS_PATH_REGRESSION`：适用的 FP32、INT8、训练通路；
 - `TARGET_REGRESSION`：适用的 x86、RISC-V/板端目标。
 
-按回归策略中的下游路由交接：推理 Host 回归调用 `hs-verify-op-host`；板端适用、已授权且已有匹配的 Host PASS 证据时，调用 `hs-verify-op-board`。两者均使用 `verification_kind=inference` 及本轮构建且指纹匹配的 MSLite 包。训练修复回归调用 `hs-workflow-train-op-development` 的对应回归阶段，保留已确认的 Host/板端范围，不重做源码修复。硬件操作不得超出 stage3 确认范围。
+按回归策略中的下游路由交接：推理 Host 回归调用 `hs-verify-op-host`；板端适用、已授权且已有匹配的 Host PASS 证据时，调用 `hs-verify-op-board`。两者均使用 `verification_kind=inference` 及本轮构建且指纹匹配的 MSLite 包。训练修复回归调用 `hs-workflow-op-development kind=training` 的对应回归阶段，保留已确认的 Host/板端范围，不重做源码修复。硬件操作不得超出 stage3 确认范围。
 
 不要在本 Skill 内复制测试 harness。保留同一批模型、输入、golden、阈值和 CaseID；修复前后使用不同批次但可比的指纹。
 

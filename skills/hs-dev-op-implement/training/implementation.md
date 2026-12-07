@@ -1,16 +1,6 @@
----
-name: hs-dev-train-op-implement
-description: >-
-  Implement or repair FP32 backward operator support in the MindSpore Lite Micro TrainingGraph pipeline for HiSpark.AI.
-  This skill checks forward prerequisites and training-framework capabilities, then handles GradRule, TrainNodeCoder,
-  NNACL fp32_grad, generated training C inspection, and implementation gates. Use it only when the user explicitly names
-  hs-dev-train-op-implement, requests training/backward source work, or hs-workflow-train-op-development routes a training
-  implementation defect. Generic inference operator work belongs to hs-dev-op-implement.
----
-
 # MindSpore Lite Micro 训练算子实现
 
-本技能负责训练反向源码和源码集成检查。完整训练交付由 `hs-workflow-train-op-development` 编排，训练数值由 `hs-verify-op-host` 的 training 模式验证。权重冻结是否可用，须先检查当前框架。
+本技能负责训练反向源码和源码集成检查。完整训练交付由 `hs-workflow-op-development kind=training` 编排，训练数值由 `hs-verify-op-host` 的 training 模式验证。权重冻结是否可用，须先检查当前框架。
 
 普通推理 parser、primitive、populate、infer-shape、forward kernel 或 forward coder 的缺失能力应转交 `hs-dev-op-implement` 处理。
 
@@ -35,7 +25,7 @@ description: >-
 | 编写 GradRule、TrainNodeCoder、NNACL fp32_grad | Host 训练数值矩阵和参考值确认 | `hs-verify-op-host` training |
 | 检查冻结链路的 parser、选择器、可选梯度地址、memory、导出和 kernel 能力 | 修改 TrainingGraph、scheduler、memory planning 等公共框架 | 用户确认后的框架变更方案 |
 | 检查 generated training C、源码收集和实现质量 | 固件构建、烧录、串口和板端确认 | 上层工作流及对应 build/flash/board skill |
-| 输出实现交接结果 | 正式设计/验证文档发布 | `hs-design-op-manual` 或训练文档阶段 |
+| 输出实现交接结果 | 正式设计/验证文档发布 | `hs-dev-op-doc` 或训练文档阶段 |
 
 普通单输出 backward 算子不得修改公共 TrainingGraph、调度器或内存规划。若需求依赖多 loss、多 forward
 output 保活、动态 shape/rank、新 workspace lifetime、算子特有 alias，或影响推理分配/codegen，必须先停止并
@@ -233,7 +223,7 @@ weight_freezing=<AVAILABLE|MISSING|NOT_RUN|NOT_REQUESTED>
 changed_files=<list>
 train_capability_checklist=<absolute path>
 opdir=<absolute path>
-next_owner=<hs-verify-op-host training|hs-workflow-train-op-development|user>
+next_owner=<hs-verify-op-host training|hs-workflow-op-development kind=training|user>
 ```
 
 ## 资源索引
