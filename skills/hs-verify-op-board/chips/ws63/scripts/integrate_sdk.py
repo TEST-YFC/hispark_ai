@@ -353,6 +353,9 @@ if {target_literal} in target:
         "training_config_sha256": None, "target": args.target,
         "sdk_root": str(sdk_root), "sdk_src": str(sdk), "variant": variant,
         "sample": str(sample), "model_lib_dir": str(variant_dir),
+        "build_script": str(sdk / "build.py"),
+        "sample_files": {path.relative_to(sample).as_posix(): digest(path)
+                         for path in sorted(sample.rglob("*")) if path.is_file()},
         "environment": environment, "installed": installed,
         "jobs": args.jobs,
         "archives": {name: digest(variant_dir / name) for name in ("libmicro_runtime.a", "libnet.a")},

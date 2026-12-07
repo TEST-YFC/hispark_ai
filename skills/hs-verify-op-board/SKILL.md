@@ -26,6 +26,11 @@ description: >-
 
 ## 板端前置
 
+固件环境、编译、烧录分别读取并遵循 [hibot-skills 上游](https://gitcode.com/HiSpark/hibot-skills/tree/master/skills)
+的 `hs-dev-env-prep`、`hs-dev-build`、`hs-dev-flash`。未加载时直接读取其上游规范，不复制 Skill，不直接调用烧录底层工具。
+`chips/ws63/scripts/build_firmware.py` 和 `chips/ws63/scripts/flash_firmware.py` 只负责把具备完整训练回执的用例交给同一个 fbb CLI，
+不做环境安装、Micro 交叉编译、固件内容检查或 UART 判定。没有兼容回执的旧流程继续按原构建、内容检查、烧录交接执行。
+
 SDK 写入前必须核对用户给出的固件 SDK 路径和芯片身份，不能把 skills 目录直接当作 SDK。复用 `scripts/probe_serial_ports.py` 保存端口探测结果；没有设备时记录 `NOT_RUN`，不能把 Host 执行说成上板通过。
 
 - **推理路径**：固件构建和烧录分别调用 `hs-dev-build`、`hs-dev-flash`，串口采集使用已安装的串口技能或工作流指定工具。

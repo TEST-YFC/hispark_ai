@@ -46,6 +46,8 @@ https://gitcode.com/HiSpark/hibot-skills/tree/master/skills
 
 安装后分别按名称加载 `hs-dev-env-prep`、`hs-dev-build`、`hs-dev-flash`，确认各自的 `SKILL.md` 可读。
 它们无需与本工作流或彼此安装在同一父目录。
+当前环境未加载时，先从上述 hibot 上游读取对应的 `SKILL.md` 及所需参考，按其公开的 fbb 契约执行。
+本仓不拷贝这些 Skill 或烧录后端；Host-only 不加载这三个固件依赖。
 
 必须通过当前环境提供的实际位置或资源读取方式检查，并保留各 Skill 的 `references/`、
 `scripts/` 等配套资源；不能只下载一个 `SKILL.md` 作为已安装判据。

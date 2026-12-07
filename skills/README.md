@@ -21,6 +21,18 @@
 
 > "规划中" 表示该 skill 目录暂为占位（仅含 `.gitkeep`），内容待补充。
 
+## hibot 外部依赖
+
+固件阶段按正式 Skill 名称调用 [hibot-skills 上游](https://gitcode.com/HiSpark/hibot-skills/tree/master/skills) 的能力，本仓不存放副本：
+
+| Skill | 用途 |
+| ---- | ---- |
+| `hs-dev-env-prep` | 准备 fbb、芯片 SDK 和工具链 |
+| `hs-dev-build` | 固件编译（`fbb build`） |
+| `hs-dev-flash` | 固件烧录（`fbb flash`） |
+
+优先按名称加载当前环境可用的 Skill；未加载时，到上游读取该 Skill 的 `SKILL.md`，不依赖本仓相邻目录。若无法获取相应 Skill 或其必需工具，记录受影响的阶段及阻塞原因，不另找一套构建或烧录实现。x86 推理和训练 Host 验证不依赖这三项固件能力。
+
 ## 目录约定
 
 单个 skill 子目录的典型结构：
