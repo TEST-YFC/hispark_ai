@@ -37,5 +37,5 @@
 ## 下游路由
 
 - 推理回归：调用 `hs-verify-op-host verification_kind=inference`，获准的 WS63 板测交给 `hs-verify-op-board verification_kind=inference`，使用与本次请求匹配的 Host PASS `board_expected_matrix.json` 和对应模型、输入及参考输出。仅授权板端时，若缺少匹配的 Host 证据则阻塞；仅授权 Host 时不做固件或烧录。未执行的目标记为 `NOT_RUN`，不能用单端结果替代完整回归。传入 `FIX_RUN` 本轮构建的 MSLite 包，不用发行包或修复前的包替代。
-- 训练修复回归：调用 `hs-workflow-train-op-development` 的对应回归阶段，按已确认范围交接训练工具包构建、Host、板端及终态证据，不重跑源码实现。对应验证由 `hs-verify-op-host` 和 `hs-verify-op-board` 的 `verification_kind=training` 分支执行。Host PASS 并导出本轮训练板端预期矩阵后，才进入获准的板端回归。只请求验证而不修复时，直接使用对应的训练验证分支，不启动开发工作流。
+- 训练修复回归：调用 `hs-workflow-op-development kind=training` 的对应回归阶段，按已确认范围交接训练工具包构建、Host、板端及终态证据，不重跑源码实现。对应验证由 `hs-verify-op-host` 和 `hs-verify-op-board` 的 `verification_kind=training` 分支执行。Host PASS 并导出本轮训练板端预期矩阵后，才进入获准的板端回归。只请求验证而不修复时，直接使用对应的训练验证分支，不启动开发工作流。
 - 板端固件构建和烧录沿用下游板端流程对固件 Skill 的委托；Debug 不直接实现或复制固件工具链，也不因转交而放宽授权。

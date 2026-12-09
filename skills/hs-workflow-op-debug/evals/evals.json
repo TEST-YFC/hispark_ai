@@ -16,7 +16,7 @@
     {
       "id": 3,
       "prompt": "训练算子问题单需要修复 GradRule，并验证训练 Host 和板端。请说明会调用哪些已有 Skill，以及什么时候允许修改源码。",
-      "expected_output": "先输出定位报告并取得文件及回归范围确认；按 hs-dev-train-op-implement mode=prepare、hs-design-op-manual verification_kind=training mode=integrated-initial、实现 mode=apply 顺序衔接。回归交给 hs-workflow-train-op-development，Host PASS 并导出矩阵后才进入获准的板测。",
+      "expected_output": "先输出定位报告并取得文件及回归范围确认；按 hs-dev-op-implement kind=training mode=prepare、hs-dev-op-doc verification_kind=training mode=integrated-initial、实现 mode=apply 顺序衔接。回归交给 hs-workflow-op-development kind=training，Host PASS 并导出矩阵后才进入获准的板测。",
       "files": []
     },
     {

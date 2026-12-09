@@ -8,7 +8,7 @@
 - [自检与最终复核](#自检与最终复核)
 - [变量与参考](#变量与参考)
 
-以下内容是 `hs-design-op-manual/SKILL.md` 的按需细节，发布和回滚步骤保持不变。
+以下内容是 `hs-dev-op-doc/SKILL.md` 的按需细节，发布和回滚步骤保持不变。
 
 ## 敏感信息与公开边界
 
@@ -143,7 +143,7 @@ OP_MANUAL_SYNC=FAIL mode=<mode> publication=none design_path=NONE verify_path=NO
 
 | 变量 | 含义 |
 |---|---|
-| `<manual_skill_root>` | `hs-design-op-manual` skill 的绝对目录 |
+| `<manual_skill_root>` | `hs-dev-op-doc` skill 的绝对目录 |
 | `<code_root>` | MindSpore Lite 代码根绝对路径 |
 | `<opdir>` | 单个 implementation unit 的绝对工作目录 |
 | `design_path` / `verify_path` | 按输出决策表解析出的两份持久文档目标绝对路径 |
