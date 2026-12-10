@@ -16005,7 +16005,6 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 
 | 类型 | 配置名称 | 输入域 |
 |---|---|---|
-| 通用损失 | `softmax_cross_entropy` | logits |
 | 通用损失 | `mean_squared_error` | 数值 |
 | 通用损失 | `cross_entropy` | logits |
 | 通用损失 | `nll_loss` | 对数概率 |
@@ -16017,33 +16016,6 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 >配置名称表示converter_lite `[train]`中的`loss`取值。概率指已经过Sigmoid或Softmax归一化的预测值，取值范围为[0,1]；logits指未经过归一化的原始输出；对数概率指概率取自然对数后的值。概率输入的损失不得配置为logits输入的损失，否则会发生重复归一化语义错误。
 
 ### 通用损失函数
-
-#### SoftmaxCrossEntropy
-
-**功能描述**
-
-对logits执行Softmax归一化后，按稀疏整数标签计算交叉熵，用于多分类训练。
-
-**计算公式**
-
-L<sub>i</sub> = log( Σ<sub>j</sub> exp(z<sub>ij</sub> - z<sub>i,max</sub>) ) + z<sub>i,max</sub> - z<sub>i,y<sub>i</sub></sub>
-
-式中：
--   z<sub>ij</sub>：第i个样本第j类的logit；
--   z<sub>i,max</sub> = max<sub>j</sub> z<sub>ij</sub>：样本内logit最大值，用于数值稳定；
--   y<sub>i</sub>：第i个样本的标签类别；
--   梯度：grad<sub>ij</sub> = softmax(z<sub>i</sub>)<sub>j</sub> - 1[j = y<sub>i</sub>]。
-
-**输入输出**
-
-| 参数 | 输入输出 | 数据类型 | 规格约束 |
-|---|---|---|---|
-| logits | input | tensor (float32) | 形状为[batch_size, class_num]的静态张量。 |
-| labels | input | tensor (int32) | 形状为[batch_size]，取值范围为[0, class_num)。 |
-| loss | output | tensor (float32) | 形状为[batch_size]，每个样本一个损失值。 |
-| gradients | output | tensor (float32) | 形状与logits一致，等于softmax(z)减去one-hot标签。 |
-
-归约方式：按样本输出损失，不跨batch求平均。
 
 #### MeanSquaredError
 
