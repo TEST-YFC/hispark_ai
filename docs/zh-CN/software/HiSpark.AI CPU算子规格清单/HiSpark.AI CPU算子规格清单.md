@@ -3159,7 +3159,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正stride和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
+| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正负stride（负stride表示逆序取元素）和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
 
 #### DepthwiseConv2D<a name="ZH-CN_TOPIC_0000002529736261" id="ZH-CN_TOPIC_0000002529736261"></a>
 
@@ -3940,7 +3940,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 仅支持输入和输出均为FP32的恒等Cast；输入和输出必须为静态非空张量且形状一致。反向仅传递数据输入梯度，梯度张量按元素复制；不产生可训练参数梯度。 |
+| FP32 | 支持 | 输入/输出必须为静态非空张量且形状一致。FP32到FP32的恒等Cast：反向仅传递数据输入梯度，梯度张量按元素复制，不产生可训练参数梯度。FP32到INT32或UINT8的Cast作为训练loss的唯一预测输入（终端节点）时按梯度屏障处理：对外输出保持INT32/UINT8类型不变（TFLite语义：INT32向零截断，UINT8饱和、负值置0），loss使用Cast输出转换得到的FP32数据计算，不产生可训练参数梯度，Cast之前的权重不更新；要求Cast上游存在未冻结的可训练参数，否则转换报错。嵌套离散Cast的场景暂不支持训练。 |
 
 #### Quantize<a name="ZH-CN_TOPIC_0000002557589767" id="ZH-CN_TOPIC_0000002557589767"></a>
 
@@ -9990,7 +9990,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正stride和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
+| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正负stride（负stride表示逆序取元素）和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
 
 #### GlobalMaxPool<a name="ZH-CN_TOPIC_0000002497018654" id="ZH-CN_TOPIC_0000002497018654"></a>
 
@@ -11279,7 +11279,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 仅支持输入和输出均为FP32的恒等Cast；输入和输出必须为静态非空张量且形状一致。反向仅传递数据输入梯度，梯度张量按元素复制；不产生可训练参数梯度。 |
+| FP32 | 支持 | 输入/输出必须为静态非空张量且形状一致。FP32到FP32的恒等Cast：反向仅传递数据输入梯度，梯度张量按元素复制，不产生可训练参数梯度。FP32到INT32或UINT8的Cast作为训练loss的唯一预测输入（终端节点）时按梯度屏障处理：对外输出保持INT32/UINT8类型不变（ONNX语义：INT32向零截断，UINT8负值按256回绕），loss使用Cast输出转换得到的FP32数据计算，不产生可训练参数梯度，Cast之前的权重不更新；要求Cast上游存在未冻结的可训练参数，否则转换报错。嵌套离散Cast的场景暂不支持训练。 |
 
 #### PRelu<a name="ZH-CN_TOPIC_0000002568693026" id="ZH-CN_TOPIC_0000002568693026"></a>
 
@@ -12883,7 +12883,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 **参数说明<a name="section15195134816462"></a>**
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
->仅支持float类型，暂不支持int8类型。
+>输入仅支持float类型，暂不支持原生int8输入模型；float32模型可通过全量化（FULL_QUANT）生成int8数据通路，仅支持Micro推理代码生成，采用per-tensor量化，偏置B保持FP32。
 
 **表 1**  GRU参数概览
 
@@ -12953,7 +12953,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </td>
 <td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p11741531119"><a name="p11741531119"></a><a name="p11741531119"></a>确定每个批数据中时序长度。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p14212322135813"><a name="p14212322135813"></a><a name="p14212322135813"></a>暂不支持配置</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p14212322135813"><a name="p14212322135813"></a><a name="p14212322135813"></a>可选输入，int32一维张量，元素个数等于batch，支持同一batch内不同序列长度；未提供时按完整序列长度计算</p>
 </td>
 </tr>
 <tr id="row54041919451"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p1955815503116"><a name="p1955815503116"></a><a name="p1955815503116"></a>initial_h</p>
@@ -13028,9 +13028,9 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </td>
 <td class="cellrowborder" valign="top" width="14.96850314968503%" headers="mcps1.2.6.1.3 "><p id="p19151163511479"><a name="p19151163511479"></a><a name="p19151163511479"></a>float</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p4151635144712"><a name="p4151635144712"></a><a name="p4151635144712"></a>梯度裁剪阈值。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p4151635144712"><a name="p4151635144712"></a><a name="p4151635144712"></a>重置门、更新门和候选隐藏状态激活函数输入的裁剪阈值。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p58086713473"><a name="p58086713473"></a><a name="p58086713473"></a>暂不支持配置</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p58086713473"><a name="p58086713473"></a><a name="p58086713473"></a>可选属性；大于0时裁剪各门和候选隐藏状态激活输入，小于等于0不裁剪</p>
 </td>
 </tr>
 <tr id="row848595061211"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p122585121956"><a name="p122585121956"></a><a name="p122585121956"></a>direction</p>
