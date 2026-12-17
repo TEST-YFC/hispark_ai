@@ -1,12 +1,14 @@
-# 前言<a name="ZH-CN_TOPIC_0000004000115901" id="ZH-CN_TOPIC_0000004000115901"></a>
+# HiSpark.AI CPU算子规格清单
+
+## 前言<a name="ZH-CN_TOPIC_0000004000115901" id="ZH-CN_TOPIC_0000004000115901"></a>
 
 **概述<a name="section4000115901" id="section4000115901"></a>**
 
-本文档介绍HiSpark系列MCU上，基于MindSpore Lite Enterprise Micro v106版本所支持的算子规格，按TFLite、ONNX两个框架分别列出各算子的功能描述、参数说明（含数据类型、配置范围及规格约束）以及训练支持规格，便于用户在模型转换和训练前快速查询算子的支持情况。
+本文档介绍HiSpark系列MCU上，基于MindSpore Lite Enterprise Micro v107版本所支持的算子规格，按TFLite、ONNX两个框架分别列出各算子的功能描述、参数说明（含数据类型、配置范围及规格约束）以及训练支持规格，便于用户在模型转换和训练前快速查询算子的支持情况。
 
 **读者对象<a name="section4000115902" id="section4000115902"></a>**
 
-本文档适用于使用MindSpore Lite Enterprise Micro v106工具进行AI模型端侧部署的人员，本文档适用于以下工程师：
+本文档适用于使用MindSpore Lite Enterprise Micro v107工具进行AI模型端侧部署的人员，本文档适用于以下工程师：
 
 -   技术支持工程师
 -   软件工程师
@@ -36,9 +38,16 @@
 
 | 文档版本 | 发布日期 | 修改说明 |
 | :--- | :--- | :--- |
-| 01 | 2026-09-03 | 第一次正式版本发布。 |
+| 08 | 2026-11-30 | 新增Onnx/TFLite算子规格：<br>新增“[SpaceToBatchND](#TFLITE_SPACE_TO_BATCH_ND)、[BatchToSpaceND](#TFLITE_BATCH_TO_SPACE_ND)、[ZerosLike](#TFLITE_ZEROS_LIKE)、[SquaredDifference](#TFLITE_SQUARED_DIFFERENCE)、[Scale](#TFLITE_SCALE)”。<br>新增“[端侧训练损失函数规格](#TRAINING_LOSS_SPEC)”章节。 |
+| 07 | 2026-08-30 | 新增Onnx/TFLite算子规格：<br>新增“[ConvTranspose](#ZH-CN_TOPIC_0000002026082902)、[TransposeConv](#ZH-CN_TOPIC_0000002026082901)”。<br>新增“[BitShift](#ZH-CN_TOPIC_0000003090100001)、[Tan](#ZH-CN_TOPIC_0000003100115802)、[ReduceSumSquare](#ZH-CN_TOPIC_0000003090100002)、[RNN](#ZH-CN_TOPIC_0000002026082903)”。<br>新增“[Conv3D](#ZH-CN_TOPIC_0000003190115802)、[Conv3D](#ZH-CN_TOPIC_0000003190115702)”。<br>新增“[GatherND](#ZH-CN_TOPIC_0000003200115802)、[GatherNd](#ZH-CN_TOPIC_0000002026082401)”。<br>新增“[Scatter](#ZH-CN_TOPIC_0000003150115802)、[ScatterElements](#ZH-CN_TOPIC_0000003160115802)、[ScatterND](#ZH-CN_TOPIC_0000003170115802)、[ScatterND](#ZH-CN_TOPIC_0000003150115702)”。<br>新增“[QLinearMatMul](#ZH-CN_TOPIC_0000003130115802)、[QLinearConv](#ZH-CN_TOPIC_0000003140115802)、[Selu](#ZH-CN_TOPIC_0000003180115802)”。<br>新增“[Constant](#ZH-CN_TOPIC_0000003110115802)、[ConstantOfShape](#ZH-CN_TOPIC_0000003120115802)”。<br>新增“[Max](#ZH-CN_TOPIC_0000003060115802)、[Maximum](#ZH-CN_TOPIC_0000003060115702)、[Min](#ZH-CN_TOPIC_0000003070115802)、[Minimum](#ZH-CN_TOPIC_0000003070115702)、[Sum](#ZH-CN_TOPIC_0000003080115802)、[ReduceProd](#ZH-CN_TOPIC_0000003090115802)、[ReduceProd](#ZH-CN_TOPIC_0000003090115702)”。<br>新增“[OneHot](#ZH-CN_TOPIC_0000002026082105)、[OneHot](#ZH-CN_TOPIC_0000002026082104)、[Unique](#ZH-CN_TOPIC_0000002026082108)、[Unique](#ZH-CN_TOPIC_0000002026082107)、[Where](#ZH-CN_TOPIC_0000002026082102)、[ConvInteger](#ZH-CN_TOPIC_0000002026082103)”。<br>新增“[LogSoftmax](#ZH-CN_TOPIC_0000002026082405)、[LogSoftmax](#ZH-CN_TOPIC_0000002026082404)、[Hardmax](#ZH-CN_TOPIC_0000002026082101)、[Softsign](#ZH-CN_TOPIC_0000002026082402)、[Softplus](#ZH-CN_TOPIC_0000002026082403)、[ThresholdedRelu](#ZH-CN_TOPIC_0000002026082106)”。 |
+| 06 | 2026-07-30 | 新增Onnx/TFLite算子规格：<br>新增“[Erf](#ZH-CN_TOPIC_0000002026072801)、[HardSigmoid](#ZH-CN_TOPIC_0000002026072802)、[Celu](#ZH-CN_TOPIC_0000002026072803)”。<br>新增"[Shape](#ZH-CN_TOPIC_0000003030115802)、[Shape](#ZH-CN_TOPIC_0000003030115702)"。<br>新增"[MatMulInteger](#ZH-CN_TOPIC_0000003040115702)"。<br>新增"[TopK](#ZH-CN_TOPIC_0000003050115802)、[TopK](#ZH-CN_TOPIC_0000003050115702)"。<br>新增"[Gelu](#ZH-CN_TOPIC_0000002661401191)、[Gelu](#ZH-CN_TOPIC_0000002661401194)、[Trilu](#ZH-CN_TOPIC_0000002661401195)、[Pack](#ZH-CN_TOPIC_0000002661401192)、[Unpack](#ZH-CN_TOPIC_0000002661401193)"。<br>新增"[Fill](#ZH-CN_TOPIC_0000002800000001)、[Neg](#ZH-CN_TOPIC_0000002900000001)、[Pow](#ZH-CN_TOPIC_0000002476598365)、[Neg](#ZH-CN_TOPIC_0000002900000002)、[Pow](#ZH-CN_TOPIC_0000002476598371)"。<br>新增"[Select](#ZH-CN_TOPIC_0000002600000001)、[SelectV2](#ZH-CN_TOPIC_0000002600000002)、[ReverseV2](#ZH-CN_TOPIC_0000002600000003)、[Mod](#ZH-CN_TOPIC_0000002600000004)、[ReduceL1](#ZH-CN_TOPIC_0000002600000005)、[ReduceL2](#ZH-CN_TOPIC_0000002600000006)"。<br>新增QAS INT8和FP32训练支持规格。 |
+| 05 | 2026-07-03 | 更新“[算子规格参考](#ZH-CN_TOPIC_0000002354161329)”。 |
+| 04 | 2026-06-01 | 新增Onnx/TFLite算子规格：<br>更新“[PRelu](#ZH-CN_TOPIC_0000002568693026)、[PRelu](#ZH-CN_TOPIC_0000002599172631)、[CumSum](#ZH-CN_TOPIC_0000002599292569)、[ReverseSequence](#ZH-CN_TOPIC_0000002599187919)、[CumSum](#ZH-CN_TOPIC_0000002568533372)、[ReverseSequence](#ZH-CN_TOPIC_0000002599187805)、[Einsum](#ZH-CN_TOPIC_0000002599307751)”。<br>更新“[Relu6](#ZH-CN_TOPIC_0000002574010852)、[LeakyRelu](#ZH-CN_TOPIC_0000002604689955)、[HardSwish](#ZH-CN_TOPIC_0000002574309498)、[LeakyRelu](#ZH-CN_TOPIC_0000002574170496)、[HardSwish](#ZH-CN_TOPIC_0000002574469146)、[Swish](#ZH-CN_TOPIC_0000002605108551)”。<br>更新“[LogicalAnd](#ZH-CN_TOPIC_0000002574976868)、[Equal](#ZH-CN_TOPIC_0000002605336325)、[GreaterEqual](#ZH-CN_TOPIC_0000002574817236)、[Greater](#ZH-CN_TOPIC_0000002605456261)、[LessEqual](#ZH-CN_TOPIC_0000002574976872)、[Less](#ZH-CN_TOPIC_0000002605336331)、[NotEqual](#ZH-CN_TOPIC_0000002574817240)、[LogicalNot](#ZH-CN_TOPIC_0000002605456267)、[LogicalOr](#ZH-CN_TOPIC_0000002574976878)、[And](#ZH-CN_TOPIC_0000002574578826) 、[GreaterOrEqual](#ZH-CN_TOPIC_0000002605377849)、[Greater](#ZH-CN_TOPIC_0000002574738452)、[LessOrEqual](#ZH-CN_TOPIC_0000002574578828)、[Less](#ZH-CN_TOPIC_0000002605257909)、[Not](#ZH-CN_TOPIC_0000002605377851)、[Or](#ZH-CN_TOPIC_0000002574738488)、[Xor](#ZH-CN_TOPIC_0000002574578874)”。<br>更新“[Dropout](#ZH-CN_TOPIC_0000002659215655) [Identity](#ZH-CN_TOPIC_0000002628696446) [GatherElements](#ZH-CN_TOPIC_0000002659095703) [ReduceLogSum](#ZH-CN_TOPIC_0000002628856352) [ReduceLogSumExp](#ZH-CN_TOPIC_0000002659215657) [Expand](#ZH-CN_TOPIC_0000002628696448) [Elu](#ZH-CN_TOPIC_0000002660394575) [Elu](#ZH-CN_TOPIC_0000002660274969)”。<br>更新“[DepthToSpace](#ZH-CN_TOPIC_0000002629955352) [SpaceToDepth](#ZH-CN_TOPIC_0000002660274511) [GRU](#ZH-CN_TOPIC_0000002631448488) [DepthToSpace](#ZH-CN_TOPIC_0000002660395017) [SpaceToDepth](#ZH-CN_TOPIC_0000002630115702)”。 |
+| 03 | 2026-03-24 | 新增Onnx/TFLite算子规格：<br>更新“[ArgMax](#ZH-CN_TOPIC_0000002510106182)、[ArgMin](#ZH-CN_TOPIC_0000002541586163)、[ArgMax](#ZH-CN_TOPIC_0000002509946184)、[ArgMin](#ZH-CN_TOPIC_0000002541666173)”。<br>更新“[Div](#ZH-CN_TOPIC_0000002516261490)、[Clip](#ZH-CN_TOPIC_0000002552815891)、[Cast](#ZH-CN_TOPIC_0000002526464964)、[Div](#ZH-CN_TOPIC_0000002516421386)、[Cast](#ZH-CN_TOPIC_0000002557544885)”。<br>更新“[ReduceMax](#ZH-CN_TOPIC_0000002557401349)、[ReduceMin](#ZH-CN_TOPIC_0000002526441430)、[ReduceSum](#ZH-CN_TOPIC_0000002557481311)、[ReduceMean](#ZH-CN_TOPIC_0000002526281478)、[ReduceMax](#ZH-CN_TOPIC_0000002526421590)、[Sum](#ZH-CN_TOPIC_0000002557400507)、[Mean](#ZH-CN_TOPIC_0000002557400907)”。<br>更新“[Quantize](#ZH-CN_TOPIC_0000002557589767)、[Dequantize](#ZH-CN_TOPIC_0000002526509914)”。<br>更新“[Conv优化](#ZH-CN_TOPIC_0000002531633886)”。 |
+| 02 | 2025-12-18 | 新增Onnx/TFLite算子规格：<br>更新“[Squeeze](#ZH-CN_TOPIC_0000002482800962)、[Unsqueeze](#ZH-CN_TOPIC_0000002482804754)、[Flatten](#ZH-CN_TOPIC_0000002515124725)、[Squeeze](#ZH-CN_TOPIC_0000002515130287)、[ExpandDims](#ZH-CN_TOPIC_0000002482930280)、[Slice](#ZH-CN_TOPIC_0000002528453623) [Slice](#ZH-CN_TOPIC_0000002528693597)”。<br>更新“[Abs](#ZH-CN_TOPIC_0000002485239888)、[Ceil](#ZH-CN_TOPIC_0000002517399797)、[Cos](#ZH-CN_TOPIC_0000002517479775)、[Exp](#ZH-CN_TOPIC_0000002485399854)、[Floor](#ZH-CN_TOPIC_0000002485239890)、[Log](#ZH-CN_TOPIC_0000002517399799)、[Round](#ZH-CN_TOPIC_0000002517479777)、[Sin](#ZH-CN_TOPIC_0000002485399856)、[Sqrt](#ZH-CN_TOPIC_0000002485239892)、[Abs](#ZH-CN_TOPIC_0000002485399132)、[Ceil](#ZH-CN_TOPIC_0000002517479769)、[Cos](#ZH-CN_TOPIC_0000002485399848)、[Exp](#ZH-CN_TOPIC_0000002485239884)、[Floor](#ZH-CN_TOPIC_0000002517399793)、[Log](#ZH-CN_TOPIC_0000002517479771)、[Round](#ZH-CN_TOPIC_0000002485399850)、[Rsqrt](#ZH-CN_TOPIC_0000002485239886)、[Sin](#ZH-CN_TOPIC_0000002517399795)、[Sqrt](#ZH-CN_TOPIC_0000002517479773)、[Square](#ZH-CN_TOPIC_0000002485399852)”。<br>更新“[BatchNormalization](#ZH-CN_TOPIC_0000002487717084)、[LayerNormalization](#ZH-CN_TOPIC_0000002519876961)、[LpNormalization](#ZH-CN_TOPIC_0000002519796953)、[L2Normalization](#ZH-CN_TOPIC_0000002487557124)”<br>更新“[GlobalMaxPool](#ZH-CN_TOPIC_0000002497018654)、[GlobalAveragePool](#ZH-CN_TOPIC_0000002496698634)”。<br>更新“[DepthwiseConv2D](#ZH-CN_TOPIC_0000002529736261)、[Transpose](#ZH-CN_TOPIC_0000002498475622)、[Transpose](#ZH-CN_TOPIC_0000002498635600)”。 |
+| 01 | 2025-10-30 | 第一次正式版本发布。 |
 
-# 算子规格参考<a name="ZH-CN_TOPIC_0000002354161329" id="ZH-CN_TOPIC_0000002354161329"></a>
+## 算子规格参考<a name="ZH-CN_TOPIC_0000002354161329" id="ZH-CN_TOPIC_0000002354161329"></a>
 
 本章主要介绍（MindSpore Lite）所支持的算子规格限制，目前主要支持ONNX格式以及TFLite格式的模型，并且支持算子的数据类型主要为int8以及fp32。
 
@@ -53,7 +62,9 @@
 
 -   **[ONNX算子规格参考](#ZH-CN_TOPIC_0000002320738138)**  
 
-## TFLite算子规格参考<a name="ZH-CN_TOPIC_0000002320146508" id="ZH-CN_TOPIC_0000002320146508"></a>
+-   **[端侧训练损失函数规格](#TRAINING_LOSS_SPEC)**
+
+### TFLite算子规格参考<a name="ZH-CN_TOPIC_0000002320146508" id="ZH-CN_TOPIC_0000002320146508"></a>
 
 -   **[Conv2D](#ZH-CN_TOPIC_0000002326184638)**  
 
@@ -80,6 +91,8 @@
 -   **[Add](#ZH-CN_TOPIC_0000002454832349)**  
 
 -   **[Sub](#ZH-CN_TOPIC_0000002454792461)**  
+
+-   **[Scale](#TFLITE_SCALE)**
 
 -   **[Gather](#ZH-CN_TOPIC_0000002421683676)**  
 
@@ -219,13 +232,21 @@
 
 -   **[Maximum](#ZH-CN_TOPIC_0000003060115702)**  
 
+-   **[SpaceToBatchND](#TFLITE_SPACE_TO_BATCH_ND)**
+
+-   **[BatchToSpaceND](#TFLITE_BATCH_TO_SPACE_ND)**
+
+-   **[ZerosLike](#TFLITE_ZEROS_LIKE)**
+
+-   **[SquaredDifference](#TFLITE_SQUARED_DIFFERENCE)**
+
 -   **[Minimum](#ZH-CN_TOPIC_0000003070115702)**  
 
 -   **[ReduceProd](#ZH-CN_TOPIC_0000003090115702)**  
 
 -   **[TransposeConv](#ZH-CN_TOPIC_0000002026082901)**  
 
-### Conv2D<a name="ZH-CN_TOPIC_0000002326184638" id="ZH-CN_TOPIC_0000002326184638"></a>
+#### Conv2D<a name="ZH-CN_TOPIC_0000002326184638" id="ZH-CN_TOPIC_0000002326184638"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -365,10 +386,10 @@
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 支持INT8输入/权重/输出、INT32 bias、rank为4、group为1、3x3卷积、无融合激活或融合ReLU；权重为OHWI格式，支持per-tensor或per-output-channel量化 |
-| FP32 | 支持 | 支持rank为4、batch为1、无bias、无融合激活、stride和dilation均为1的depthwise等价卷积；要求group=input_channel=output_channel，权重为OHWI格式且I=1 |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 输入和输出为静态FP32张量；支持通用Conv2D的输入梯度、filter梯度及可选bias梯度；支持有/无bias、多输入输出通道、1x1/1x3/3x3等静态kernel、SAME/VALID或显式padding、合法stride和dilation；不支持未实现的融合激活；shape、元素数和中间偏移必须在支持范围内。 |
 
-### Conv3D<a name="ZH-CN_TOPIC_0000003190115702" id="ZH-CN_TOPIC_0000003190115702"></a>
+#### Conv3D<a name="ZH-CN_TOPIC_0000003190115702" id="ZH-CN_TOPIC_0000003190115702"></a>
 
 **功能描述<a name="section3190115702a"></a>**
 
@@ -407,7 +428,14 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 全量化int8通路 | float32模型 + FULL_QUANT | 转换后使用int8输入/权重/输出和int32偏置执行。 |
 | 不支持规格命中 | dilation factor不为1或fused_activation_function不为NONE | 转换期报错，不生成模型。 |
 
-### MaxPool2D<a name="ZH-CN_TOPIC_0000002360102989" id="ZH-CN_TOPIC_0000002360102989"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 输入x为[N, D, H, W, C]，权重w为[KD, KH, KW, IC, OC]；padding支持SAME或VALID；stride_d、stride_h和stride_w均大于或等于1；dilation_d_factor、dilation_h_factor和dilation_w_factor仅支持1；bias可选；fused_activation_function仅支持NONE |
+
+#### MaxPool2D<a name="ZH-CN_TOPIC_0000002360102989" id="ZH-CN_TOPIC_0000002360102989"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -525,10 +553,10 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 仅支持MaxPool，输入和输出均为INT8 NHWC四维张量，且必须携带量化参数 |
-| FP32 | 不支持 | - |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 仅支持单输入、单输出的二维MaxPool，输入、输出及梯度均为FP32四维张量，且所有维度均为正数；池化仅改变空间维度，输出的batch和channel与输入保持一致；输入必须为非常量张量；非global模式下kernel和stride的H、W必须为正数；不支持动态Shape、MaxPool1D和MaxPool3D |
 
-### FullyConnected<a name="ZH-CN_TOPIC_0000002326344486" id="ZH-CN_TOPIC_0000002326344486"></a>
+#### FullyConnected<a name="ZH-CN_TOPIC_0000002326344486" id="ZH-CN_TOPIC_0000002326344486"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -646,10 +674,10 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 支持INT8输入/权重/输出，rank为2，A不转置、B转置、无融合激活；可选INT32 bias，权重支持per-tensor或per-output-channel量化 |
+| QAS INT8 | 不支持 | - |
 | FP32 | 支持 | 支持rank为2、2个或3个输入、A不转置、B可转置；融合激活仅支持无融合激活或ReLU，bias元素数量必须等于输出通道数 |
 
-### BatchMatmul<a name="ZH-CN_TOPIC_0000002421627894" id="ZH-CN_TOPIC_0000002421627894"></a>
+#### BatchMatmul<a name="ZH-CN_TOPIC_0000002421627894" id="ZH-CN_TOPIC_0000002421627894"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -744,7 +772,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 </tbody>
 </table>
 
-### Softmax<a name="ZH-CN_TOPIC_0000002360223141" id="ZH-CN_TOPIC_0000002360223141"></a>
+#### Softmax<a name="ZH-CN_TOPIC_0000002360223141" id="ZH-CN_TOPIC_0000002360223141"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -806,7 +834,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 </tbody>
 </table>
 
-### Relu<a name="ZH-CN_TOPIC_0000002326184642" id="ZH-CN_TOPIC_0000002326184642"></a>
+#### Relu<a name="ZH-CN_TOPIC_0000002326184642" id="ZH-CN_TOPIC_0000002326184642"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -858,10 +886,10 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | Activation训练反向仅支持ReLU，输入和输出均为INT8且必须携带量化参数 |
-| FP32 | 支持 | Activation训练反向仅支持ReLU |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | - |
 
-### Tanh<a name="ZH-CN_TOPIC_0000002474804265" id="ZH-CN_TOPIC_0000002474804265"></a>
+#### Tanh<a name="ZH-CN_TOPIC_0000002474804265" id="ZH-CN_TOPIC_0000002474804265"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -909,7 +937,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 </tbody>
 </table>
 
-### Logistic \(Sigmoid\)<a name="ZH-CN_TOPIC_0000002441404462" id="ZH-CN_TOPIC_0000002441404462"></a>
+#### Logistic \(Sigmoid\)<a name="ZH-CN_TOPIC_0000002441404462" id="ZH-CN_TOPIC_0000002441404462"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -957,7 +985,14 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 </tbody>
 </table>
 
-### Reshape<a name="ZH-CN_TOPIC_0000002360102993" id="ZH-CN_TOPIC_0000002360102993"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 输入、forward输出、输出梯度和输入梯度均为FP32静态同shape张量；反向使用forward Sigmoid输出，计算`dx=dout*output*(1-output)`。 |
+| QAS INT8 | 不支持 | - |
+
+#### Reshape<a name="ZH-CN_TOPIC_0000002360102993" id="ZH-CN_TOPIC_0000002360102993"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -1020,10 +1055,10 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 输入和输出元素数量必须一致，且输入和输出为INT8或INT32 |
-| FP32 | 支持 | 输入和输出元素数量必须一致，且为FP32静态非空张量 |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | shape属性为int32离线常量；Squeeze、ExpandDims和Flatten统一降级为RESHAPE；输出最多为4维，且元素数与输入相等 |
 
-### Mul<a name="ZH-CN_TOPIC_0000002421789214" id="ZH-CN_TOPIC_0000002421789214"></a>
+#### Mul<a name="ZH-CN_TOPIC_0000002421789214" id="ZH-CN_TOPIC_0000002421789214"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -1101,9 +1136,9 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
-### Add<a name="ZH-CN_TOPIC_0000002454832349" id="ZH-CN_TOPIC_0000002454832349"></a>
+#### Add<a name="ZH-CN_TOPIC_0000002454832349" id="ZH-CN_TOPIC_0000002454832349"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -1181,9 +1216,9 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
-### Sub<a name="ZH-CN_TOPIC_0000002454792461" id="ZH-CN_TOPIC_0000002454792461"></a>
+#### Sub<a name="ZH-CN_TOPIC_0000002454792461" id="ZH-CN_TOPIC_0000002454792461"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -1261,9 +1296,9 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
-### Gather<a name="ZH-CN_TOPIC_0000002421683676" id="ZH-CN_TOPIC_0000002421683676"></a>
+#### Gather<a name="ZH-CN_TOPIC_0000002421683676" id="ZH-CN_TOPIC_0000002421683676"></a>
 
 **功能描述<a name="section129901354195417"></a>**
 
@@ -1344,7 +1379,14 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 </tbody>
 </table>
 
-### Split<a name="ZH-CN_TOPIC_0000002455529089" id="ZH-CN_TOPIC_0000002455529089"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | axis支持负值；data为1～4维且各维为正数；indices支持int32离线常量，允许重复索引和负索引，索引越界在训练运行时报错，不支持int64；输出维数等于data维数减1再加indices维数 |
+
+#### Split<a name="ZH-CN_TOPIC_0000002455529089" id="ZH-CN_TOPIC_0000002455529089"></a>
 
 Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Split表示均匀划分，tfl.SplitV自定义非均匀划分。
 
@@ -1352,7 +1394,7 @@ Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Spli
 
 -   **[SplitV](#ZH-CN_TOPIC_0000002515004717)**  
 
-#### Split<a name="ZH-CN_TOPIC_0000002482924716" id="ZH-CN_TOPIC_0000002482924716"></a>
+##### Split<a name="ZH-CN_TOPIC_0000002482924716" id="ZH-CN_TOPIC_0000002482924716"></a>
 
 **功能描述<a name="section129901354195417"></a>**
 
@@ -1422,7 +1464,7 @@ Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Spli
 </tbody>
 </table>
 
-#### SplitV<a name="ZH-CN_TOPIC_0000002515004717" id="ZH-CN_TOPIC_0000002515004717"></a>
+##### SplitV<a name="ZH-CN_TOPIC_0000002515004717" id="ZH-CN_TOPIC_0000002515004717"></a>
 
 **功能描述<a name="section171987343553"></a>**
 
@@ -1503,7 +1545,7 @@ Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Spli
 </tbody>
 </table>
 
-### Concatenation<a name="ZH-CN_TOPIC_0000002421843540" id="ZH-CN_TOPIC_0000002421843540"></a>
+#### Concatenation<a name="ZH-CN_TOPIC_0000002421843540" id="ZH-CN_TOPIC_0000002421843540"></a>
 
 **功能描述<a name="section171987343553"></a>**
 
@@ -1578,9 +1620,9 @@ Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Spli
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 仅支持2个输入和1个输出；输入和输出rank必须相同且非空，非axis维度一致，axis维度等于两个输入对应维度之和 |
+| FP32 | 支持 | 仅支持2个输入和1个输出，输入和输出数据类型均为FP32；输入和输出rank必须相同且为1~4，所有维度为正数；axis支持负值归一化，归一化后必须在有效范围内；非axis维度一致，输出axis维度等于两个输入axis维度之和；不支持动态Shape |
 
-### AveragePool2D<a name="ZH-CN_TOPIC_0000002455282373" id="ZH-CN_TOPIC_0000002455282373"></a>
+#### AveragePool2D<a name="ZH-CN_TOPIC_0000002455282373" id="ZH-CN_TOPIC_0000002455282373"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -1694,7 +1736,14 @@ Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Spli
 </tbody>
 </table>
 
-### Tile<a name="ZH-CN_TOPIC_0000002480985174" id="ZH-CN_TOPIC_0000002480985174"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | rank-4 NHWC；支持SAME、VALID和显式padding、合法kernel/stride、global pooling；`count_include_pad=false`时边缘divisor只统计有效输入，true时包含padding；dx shape与输入一致。 |
+| QAS INT8 | 不支持 | - |
+
+#### Tile<a name="ZH-CN_TOPIC_0000002480985174" id="ZH-CN_TOPIC_0000002480985174"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -1753,7 +1802,7 @@ Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Spli
 </tbody>
 </table>
 
-### Pad<a name="ZH-CN_TOPIC_0000002480985538" id="ZH-CN_TOPIC_0000002480985538"></a>
+#### Pad<a name="ZH-CN_TOPIC_0000002480985538" id="ZH-CN_TOPIC_0000002480985538"></a>
 
 Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，其中tfl.Pad表示零填充，tfl.Padv2表示自定义常量填充，tfl.Mirror\_Pad表示镜像反射填充。
 
@@ -1763,7 +1812,7 @@ Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，�
 
 -   **[Mirror\_Pad](#ZH-CN_TOPIC_0000002480886588)**  
 
-#### Pad<a name="ZH-CN_TOPIC_0000002513166431" id="ZH-CN_TOPIC_0000002513166431"></a>
+##### Pad<a name="ZH-CN_TOPIC_0000002513166431" id="ZH-CN_TOPIC_0000002513166431"></a>
 
 **功能描述<a name="section69069544112"></a>**
 
@@ -1822,7 +1871,7 @@ Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，�
 </tbody>
 </table>
 
-#### PadV2<a name="ZH-CN_TOPIC_0000002513006453" id="ZH-CN_TOPIC_0000002513006453"></a>
+##### PadV2<a name="ZH-CN_TOPIC_0000002513006453" id="ZH-CN_TOPIC_0000002513006453"></a>
 
 **功能描述<a name="section69069544112"></a>**
 
@@ -1892,7 +1941,7 @@ Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，�
 </tbody>
 </table>
 
-#### Mirror\_Pad<a name="ZH-CN_TOPIC_0000002480886588" id="ZH-CN_TOPIC_0000002480886588"></a>
+##### Mirror\_Pad<a name="ZH-CN_TOPIC_0000002480886588" id="ZH-CN_TOPIC_0000002480886588"></a>
 
 **功能描述<a name="section69069544112"></a>**
 
@@ -1969,7 +2018,7 @@ Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，�
 | QAS INT8 | 不支持 | - |
 | FP32 | 不支持 | - |
 
-### Resize<a name="ZH-CN_TOPIC_0000002513105415" id="ZH-CN_TOPIC_0000002513105415"></a>
+#### Resize<a name="ZH-CN_TOPIC_0000002513105415" id="ZH-CN_TOPIC_0000002513105415"></a>
 
 Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_Neighbor等api，其中tfl.Pad表示零填充，tfl.Resize\_Bilinear表示双线性插值缩放，tfl.Resize\_Nearest\_Neighbor表示最近邻插值缩放。
 
@@ -1977,7 +2026,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 
 -   **[Resize\_Nearest\_Neighbor](#ZH-CN_TOPIC_0000002513166433)**  
 
-#### Resize\_Bilinear<a name="ZH-CN_TOPIC_0000002481046548" id="ZH-CN_TOPIC_0000002481046548"></a>
+##### Resize\_Bilinear<a name="ZH-CN_TOPIC_0000002481046548" id="ZH-CN_TOPIC_0000002481046548"></a>
 
 **功能描述<a name="section69069544112"></a>**
 
@@ -2041,7 +2090,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </td>
 <td class="cellrowborder" valign="top" width="30.556944305569438%" headers="mcps1.2.6.1.4 "><p id="p123531648164412"><a name="p123531648164412"></a><a name="p123531648164412"></a>缩放填充模式，是否对齐输入输出的角落像素。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p187252223"><a name="p187252223"></a><a name="p187252223"></a>配置范围：true、false，与half_pixel_centers必须配置一个且仅一个配置为true</p>
+<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p187252223"><a name="p187252223"></a><a name="p187252223"></a>配置范围：true、false；align_corners与half_pixel_centers不能同时为true，两者均为false时表示asymmetric坐标配置</p>
 </td>
 </tr>
 <tr id="row116462211215"><td class="cellrowborder" valign="top" width="19.068093190680933%" headers="mcps1.2.6.1.1 "><p id="p86471027120"><a name="p86471027120"></a><a name="p86471027120"></a>half_pixel_centers</p>
@@ -2058,7 +2107,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-#### Resize\_Nearest\_Neighbor<a name="ZH-CN_TOPIC_0000002513166433" id="ZH-CN_TOPIC_0000002513166433"></a>
+##### Resize\_Nearest\_Neighbor<a name="ZH-CN_TOPIC_0000002513166433" id="ZH-CN_TOPIC_0000002513166433"></a>
 
 **功能描述<a name="section69069544112"></a>**
 
@@ -2122,7 +2171,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </td>
 <td class="cellrowborder" valign="top" width="30.556944305569438%" headers="mcps1.2.6.1.4 "><p id="p123531648164412"><a name="p123531648164412"></a><a name="p123531648164412"></a>缩放填充模式，是否对齐输入输出的角落像素。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p143521048174416"><a name="p143521048174416"></a><a name="p143521048174416"></a>配置范围：true、false，与half_pixel_centers必须配置一个且仅一个配置为true</p>
+<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p143521048174416"><a name="p143521048174416"></a><a name="p143521048174416"></a>配置范围：true、false；align_corners与half_pixel_centers不能同时为true，两者均为false时表示asymmetric坐标配置</p>
 </td>
 </tr>
 <tr id="row116462211215"><td class="cellrowborder" valign="top" width="19.068093190680933%" headers="mcps1.2.6.1.1 "><p id="p86471027120"><a name="p86471027120"></a><a name="p86471027120"></a>half_pixel_centers</p>
@@ -2139,7 +2188,14 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Squeeze<a name="ZH-CN_TOPIC_0000002515130287" id="ZH-CN_TOPIC_0000002515130287"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 支持静态rank-4 NHWC；TFLite asymmetric坐标配置由两个坐标属性均为false的组合表达 |
+
+#### Squeeze<a name="ZH-CN_TOPIC_0000002515130287" id="ZH-CN_TOPIC_0000002515130287"></a>
 
 **功能描述<a name="section69069544112"></a>**
 
@@ -2202,10 +2258,10 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 输入和输出元素数量必须一致，且输入和输出为INT8或INT32 |
-| FP32 | 支持 | 输入和输出元素数量必须一致，且为FP32静态非空张量 |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 仅支持1个数据输入和1个输出，输入和输出均为FP32静态非空张量，且元素总数相等；支持axis为空、正axis和负axis，指定axis对应的输入维度必须为1；不支持动态Shape |
 
-### ExpandDims<a name="ZH-CN_TOPIC_0000002482930280" id="ZH-CN_TOPIC_0000002482930280"></a>
+#### ExpandDims<a name="ZH-CN_TOPIC_0000002482930280" id="ZH-CN_TOPIC_0000002482930280"></a>
 
 **功能描述<a name="section69069544112"></a>**
 
@@ -2264,7 +2320,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Abs<a name="ZH-CN_TOPIC_0000002485399132" id="ZH-CN_TOPIC_0000002485399132"></a>
+#### Abs<a name="ZH-CN_TOPIC_0000002485399132" id="ZH-CN_TOPIC_0000002485399132"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2319,7 +2375,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 | QAS INT8 | 不支持 | - |
 | FP32 | 支持 | 要求使用FP32静态非空张量 |
 
-### Ceil<a name="ZH-CN_TOPIC_0000002517479769" id="ZH-CN_TOPIC_0000002517479769"></a>
+#### Ceil<a name="ZH-CN_TOPIC_0000002517479769" id="ZH-CN_TOPIC_0000002517479769"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2367,7 +2423,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Cos<a name="ZH-CN_TOPIC_0000002485399848" id="ZH-CN_TOPIC_0000002485399848"></a>
+#### Cos<a name="ZH-CN_TOPIC_0000002485399848" id="ZH-CN_TOPIC_0000002485399848"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2415,7 +2471,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Exp<a name="ZH-CN_TOPIC_0000002485239884" id="ZH-CN_TOPIC_0000002485239884"></a>
+#### Exp<a name="ZH-CN_TOPIC_0000002485239884" id="ZH-CN_TOPIC_0000002485239884"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2463,7 +2519,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Floor<a name="ZH-CN_TOPIC_0000002517399793" id="ZH-CN_TOPIC_0000002517399793"></a>
+#### Floor<a name="ZH-CN_TOPIC_0000002517399793" id="ZH-CN_TOPIC_0000002517399793"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2511,7 +2567,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Log<a name="ZH-CN_TOPIC_0000002517479771" id="ZH-CN_TOPIC_0000002517479771"></a>
+#### Log<a name="ZH-CN_TOPIC_0000002517479771" id="ZH-CN_TOPIC_0000002517479771"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2559,7 +2615,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Round<a name="ZH-CN_TOPIC_0000002485399850" id="ZH-CN_TOPIC_0000002485399850"></a>
+#### Round<a name="ZH-CN_TOPIC_0000002485399850" id="ZH-CN_TOPIC_0000002485399850"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2607,7 +2663,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Rsqrt<a name="ZH-CN_TOPIC_0000002485239886" id="ZH-CN_TOPIC_0000002485239886"></a>
+#### Rsqrt<a name="ZH-CN_TOPIC_0000002485239886" id="ZH-CN_TOPIC_0000002485239886"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2655,7 +2711,14 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Sin<a name="ZH-CN_TOPIC_0000002517399795" id="ZH-CN_TOPIC_0000002517399795"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 输入、forward输出、dout和dx为FP32静态同shape张量；输入应大于0；使用forward输出计算`dx=-0.5*dout*output^3`。 |
+| QAS INT8 | 不支持 | - |
+
+#### Sin<a name="ZH-CN_TOPIC_0000002517399795" id="ZH-CN_TOPIC_0000002517399795"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2703,7 +2766,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Sqrt<a name="ZH-CN_TOPIC_0000002517479773" id="ZH-CN_TOPIC_0000002517479773"></a>
+#### Sqrt<a name="ZH-CN_TOPIC_0000002517479773" id="ZH-CN_TOPIC_0000002517479773"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2751,7 +2814,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Square<a name="ZH-CN_TOPIC_0000002485399852" id="ZH-CN_TOPIC_0000002485399852"></a>
+#### Square<a name="ZH-CN_TOPIC_0000002485399852" id="ZH-CN_TOPIC_0000002485399852"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2799,7 +2862,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### L2Normalization<a name="ZH-CN_TOPIC_0000002487557124" id="ZH-CN_TOPIC_0000002487557124"></a>
+#### L2Normalization<a name="ZH-CN_TOPIC_0000002487557124" id="ZH-CN_TOPIC_0000002487557124"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2858,7 +2921,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </tbody>
 </table>
 
-### Slice<a name="ZH-CN_TOPIC_0000002528693597" id="ZH-CN_TOPIC_0000002528693597"></a>
+#### Slice<a name="ZH-CN_TOPIC_0000002528693597" id="ZH-CN_TOPIC_0000002528693597"></a>
 
 Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中tfl.slice为连续提取子张量，tfl.strided\_slice可以通过指定步长、掩码等方式更灵活地进行提取。
 
@@ -2866,7 +2929,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 
 -   **[StridedSlice](#ZH-CN_TOPIC_0000002496933624)**  
 
-#### Slice<a name="ZH-CN_TOPIC_0000002528458741" id="ZH-CN_TOPIC_0000002528458741"></a>
+##### Slice<a name="ZH-CN_TOPIC_0000002528458741" id="ZH-CN_TOPIC_0000002528458741"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -2936,7 +2999,14 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-#### StridedSlice<a name="ZH-CN_TOPIC_0000002496933624" id="ZH-CN_TOPIC_0000002496933624"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | begin和size必须为int32或int64类型的离线常量，且每轴对应一个值；begin必须大于或等于0；size小于0时按“取到末尾”折叠；切片必须非空且不越界，size必须与输出Shape逐轴一致 |
+
+##### StridedSlice<a name="ZH-CN_TOPIC_0000002496933624" id="ZH-CN_TOPIC_0000002496933624"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3089,9 +3159,9 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；要求full-rank归一化参数，不支持slice mask，stride必须为正，不支持空切片 |
+| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正负stride（负stride表示逆序取元素）和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
 
-### DepthwiseConv2D<a name="ZH-CN_TOPIC_0000002529736261" id="ZH-CN_TOPIC_0000002529736261"></a>
+#### DepthwiseConv2D<a name="ZH-CN_TOPIC_0000002529736261" id="ZH-CN_TOPIC_0000002529736261"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3238,7 +3308,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Transpose<a name="ZH-CN_TOPIC_0000002498475622" id="ZH-CN_TOPIC_0000002498475622"></a>
+#### Transpose<a name="ZH-CN_TOPIC_0000002498475622" id="ZH-CN_TOPIC_0000002498475622"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3301,10 +3371,10 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | perm必须是合法的int32常量全排列；输入和输出为INT8或INT32，元素数量和rank必须一致 |
-| FP32 | 支持 | perm必须是合法的int32常量全排列；输入和输出为FP32静态非空张量，rank为1～19 |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 输入和输出必须为FP32静态非空张量，元素数量及rank一致，rank为1～16；perm必须是长度等于rank的int32离线常量，且为[0, rank)的合法全排列。反向仅计算数据输入梯度，按perm的逆排列对输出梯度进行转置；perm不参与求导。 |
 
-### ArgMax<a name="ZH-CN_TOPIC_0000002509946184" id="ZH-CN_TOPIC_0000002509946184"></a>
+#### ArgMax<a name="ZH-CN_TOPIC_0000002509946184" id="ZH-CN_TOPIC_0000002509946184"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3377,7 +3447,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### ArgMin<a name="ZH-CN_TOPIC_0000002541666173" id="ZH-CN_TOPIC_0000002541666173"></a>
+#### ArgMin<a name="ZH-CN_TOPIC_0000002541666173" id="ZH-CN_TOPIC_0000002541666173"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3450,7 +3520,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Div<a name="ZH-CN_TOPIC_0000002516421386" id="ZH-CN_TOPIC_0000002516421386"></a>
+#### Div<a name="ZH-CN_TOPIC_0000002516421386" id="ZH-CN_TOPIC_0000002516421386"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3525,9 +3595,9 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持广播兼容shape，rank不超过10；不支持融合激活 |
+| FP32 | 支持 | 前向输入为2个、输出为1个，输入和输出数据类型均为FP32；支持静态Shape和标准右对齐广播，输出rank不超过4，所有维度必须为正数；输入rank不得大于输出rank，且每一维满足输入维度为1或等于输出维度；反向需保留两个输入，支持同时生成两个输入梯度；仅支持无融合激活（NONE），不支持动态Shape |
 
-### ReduceMax<a name="ZH-CN_TOPIC_0000002526421590" id="ZH-CN_TOPIC_0000002526421590"></a>
+#### ReduceMax<a name="ZH-CN_TOPIC_0000002526421590" id="ZH-CN_TOPIC_0000002526421590"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3597,7 +3667,14 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### ReduceMin<a name="ZH-CN_TOPIC_0000002526437776" id="ZH-CN_TOPIC_0000002526437776"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 支持单轴、多轴、全轴、负轴及keep_dims；每个归约窗口的dout平均分配给所有最大值位置，即每个并列最大值获得`dout/tie_count`，其余位置梯度为0；axis必须合法。 |
+| QAS INT8 | 不支持 | - |
+
+#### ReduceMin<a name="ZH-CN_TOPIC_0000002526437776" id="ZH-CN_TOPIC_0000002526437776"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3667,7 +3744,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Sum<a name="ZH-CN_TOPIC_0000002557400507" id="ZH-CN_TOPIC_0000002557400507"></a>
+#### Sum<a name="ZH-CN_TOPIC_0000002557400507" id="ZH-CN_TOPIC_0000002557400507"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3737,7 +3814,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Mean<a name="ZH-CN_TOPIC_0000002557400907" id="ZH-CN_TOPIC_0000002557400907"></a>
+#### Mean<a name="ZH-CN_TOPIC_0000002557400907" id="ZH-CN_TOPIC_0000002557400907"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3807,7 +3884,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Cast<a name="ZH-CN_TOPIC_0000002557544885" id="ZH-CN_TOPIC_0000002557544885"></a>
+#### Cast<a name="ZH-CN_TOPIC_0000002557544885" id="ZH-CN_TOPIC_0000002557544885"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3858,7 +3935,14 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Quantize<a name="ZH-CN_TOPIC_0000002557589767" id="ZH-CN_TOPIC_0000002557589767"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 输入/输出必须为静态非空张量且形状一致。FP32到FP32的恒等Cast：反向仅传递数据输入梯度，梯度张量按元素复制，不产生可训练参数梯度。FP32到INT32或UINT8的Cast作为训练loss的唯一预测输入（终端节点）时按梯度屏障处理：对外输出保持INT32/UINT8类型不变（TFLite语义：INT32向零截断，UINT8饱和、负值置0），loss使用Cast输出转换得到的FP32数据计算，不产生可训练参数梯度，Cast之前的权重不更新；要求Cast上游存在未冻结的可训练参数，否则转换报错。嵌套离散Cast的场景暂不支持训练。 |
+
+#### Quantize<a name="ZH-CN_TOPIC_0000002557589767" id="ZH-CN_TOPIC_0000002557589767"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3909,7 +3993,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Dequantize<a name="ZH-CN_TOPIC_0000002526509914" id="ZH-CN_TOPIC_0000002526509914"></a>
+#### Dequantize<a name="ZH-CN_TOPIC_0000002526509914" id="ZH-CN_TOPIC_0000002526509914"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -3960,7 +4044,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### PRelu<a name="ZH-CN_TOPIC_0000002599172631" id="ZH-CN_TOPIC_0000002599172631"></a>
+#### PRelu<a name="ZH-CN_TOPIC_0000002599172631" id="ZH-CN_TOPIC_0000002599172631"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -4022,7 +4106,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >在量化过程中，PReLU算子的第二输入保留FP32格式，以保证负半轴计算精度。
 
-### CumSum<a name="ZH-CN_TOPIC_0000002599292569" id="ZH-CN_TOPIC_0000002599292569"></a>
+#### CumSum<a name="ZH-CN_TOPIC_0000002599292569" id="ZH-CN_TOPIC_0000002599292569"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -4103,7 +4187,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### ReverseSequence<a name="ZH-CN_TOPIC_0000002599187919" id="ZH-CN_TOPIC_0000002599187919"></a>
+#### ReverseSequence<a name="ZH-CN_TOPIC_0000002599187919" id="ZH-CN_TOPIC_0000002599187919"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -4182,7 +4266,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Relu6<a name="ZH-CN_TOPIC_0000002574010852" id="ZH-CN_TOPIC_0000002574010852"></a>
+#### Relu6<a name="ZH-CN_TOPIC_0000002574010852" id="ZH-CN_TOPIC_0000002574010852"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4230,7 +4314,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### LeakyRelu<a name="ZH-CN_TOPIC_0000002604689955" id="ZH-CN_TOPIC_0000002604689955"></a>
+#### LeakyRelu<a name="ZH-CN_TOPIC_0000002604689955" id="ZH-CN_TOPIC_0000002604689955"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4289,7 +4373,14 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### HardSwish<a name="ZH-CN_TOPIC_0000002574309498" id="ZH-CN_TOPIC_0000002574309498"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | alpha为常量 |
+
+#### HardSwish<a name="ZH-CN_TOPIC_0000002574309498" id="ZH-CN_TOPIC_0000002574309498"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -4337,7 +4428,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### LogicalAnd<a name="ZH-CN_TOPIC_0000002574976868" id="ZH-CN_TOPIC_0000002574976868"></a>
+#### LogicalAnd<a name="ZH-CN_TOPIC_0000002574976868" id="ZH-CN_TOPIC_0000002574976868"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4400,7 +4491,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Equal<a name="ZH-CN_TOPIC_0000002605336325" id="ZH-CN_TOPIC_0000002605336325"></a>
+#### Equal<a name="ZH-CN_TOPIC_0000002605336325" id="ZH-CN_TOPIC_0000002605336325"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4462,7 +4553,14 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### GreaterEqual<a name="ZH-CN_TOPIC_0000002574817236" id="ZH-CN_TOPIC_0000002574817236"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 不可微；梯度不经Equal回传，其上游仅当存在其他可微路径时才参与训练 |
+
+#### GreaterEqual<a name="ZH-CN_TOPIC_0000002574817236" id="ZH-CN_TOPIC_0000002574817236"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4524,7 +4622,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Greater<a name="ZH-CN_TOPIC_0000002605456261" id="ZH-CN_TOPIC_0000002605456261"></a>
+#### Greater<a name="ZH-CN_TOPIC_0000002605456261" id="ZH-CN_TOPIC_0000002605456261"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4586,7 +4684,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### LessEqual<a name="ZH-CN_TOPIC_0000002574976872" id="ZH-CN_TOPIC_0000002574976872"></a>
+#### LessEqual<a name="ZH-CN_TOPIC_0000002574976872" id="ZH-CN_TOPIC_0000002574976872"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4648,7 +4746,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Less<a name="ZH-CN_TOPIC_0000002605336331" id="ZH-CN_TOPIC_0000002605336331"></a>
+#### Less<a name="ZH-CN_TOPIC_0000002605336331" id="ZH-CN_TOPIC_0000002605336331"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4710,7 +4808,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### NotEqual<a name="ZH-CN_TOPIC_0000002574817240" id="ZH-CN_TOPIC_0000002574817240"></a>
+#### NotEqual<a name="ZH-CN_TOPIC_0000002574817240" id="ZH-CN_TOPIC_0000002574817240"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4772,7 +4870,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### LogicalNot<a name="ZH-CN_TOPIC_0000002605456267" id="ZH-CN_TOPIC_0000002605456267"></a>
+#### LogicalNot<a name="ZH-CN_TOPIC_0000002605456267" id="ZH-CN_TOPIC_0000002605456267"></a>
 
 **功能描述<a name="section270785104414"></a>**
 
@@ -4823,7 +4921,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### LogicalOr<a name="ZH-CN_TOPIC_0000002574976878" id="ZH-CN_TOPIC_0000002574976878"></a>
+#### LogicalOr<a name="ZH-CN_TOPIC_0000002574976878" id="ZH-CN_TOPIC_0000002574976878"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4886,7 +4984,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Elu<a name="ZH-CN_TOPIC_0000002660274969" id="ZH-CN_TOPIC_0000002660274969"></a>
+#### Elu<a name="ZH-CN_TOPIC_0000002660274969" id="ZH-CN_TOPIC_0000002660274969"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4934,7 +5032,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### DepthToSpace<a name="ZH-CN_TOPIC_0000002660395017" id="ZH-CN_TOPIC_0000002660395017"></a>
+#### DepthToSpace<a name="ZH-CN_TOPIC_0000002660395017" id="ZH-CN_TOPIC_0000002660395017"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -4993,7 +5091,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### SpaceToDepth<a name="ZH-CN_TOPIC_0000002630115702" id="ZH-CN_TOPIC_0000002630115702"></a>
+#### SpaceToDepth<a name="ZH-CN_TOPIC_0000002630115702" id="ZH-CN_TOPIC_0000002630115702"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -5052,7 +5150,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Fill<a name="ZH-CN_TOPIC_0000002800000001" id="ZH-CN_TOPIC_0000002800000001"></a>
+#### Fill<a name="ZH-CN_TOPIC_0000002800000001" id="ZH-CN_TOPIC_0000002800000001"></a>
 
 **功能描述<a name="section_fill_func_desc"></a>**
 
@@ -5110,7 +5208,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Shape<a name="ZH-CN_TOPIC_0000003030115702" id="ZH-CN_TOPIC_0000003030115702"></a>
+#### Shape<a name="ZH-CN_TOPIC_0000003030115702" id="ZH-CN_TOPIC_0000003030115702"></a>
 
 **功能描述<a name="section3030115702a"></a>**
 
@@ -5141,7 +5239,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </td>
 <td class="cellrowborder" valign="top" width="31.39%" headers="mcps1.2.6.1.4 "><p id="p3030115702r1d"><a name="p3030115702r1d"></a><a name="p3030115702r1d"></a>输入张量，维度不限制。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.11%" headers="mcps1.2.6.1.5 "><p id="p3030115702r1e"><a name="p3030115702r1e"></a><a name="p3030115702r1e"></a>-</p>
+<td class="cellrowborder" valign="top" width="26.11%" headers="mcps1.2.6.1.5 "><p id="p3030115702r1e"><a name="p3030115702r1e"></a><a name="p3030115702r1e"></a>数据类型仅支持float16、float32、int8、uint8、int32、bool</p>
 </td>
 </tr>
 <tr id="row3030115702r2"><td class="cellrowborder" valign="top" width="17.68%" headers="mcps1.2.6.1.1 "><p id="p3030115702r2a"><a name="p3030115702r2a"></a><a name="p3030115702r2a"></a>output</p>
@@ -5158,7 +5256,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Neg<a name="ZH-CN_TOPIC_0000002900000001" id="ZH-CN_TOPIC_0000002900000001"></a>
+#### Neg<a name="ZH-CN_TOPIC_0000002900000001" id="ZH-CN_TOPIC_0000002900000001"></a>
 
 **功能描述<a name="section_neg_tflite_desc"></a>**
 
@@ -5206,7 +5304,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Pow<a name="ZH-CN_TOPIC_0000002476598365" id="ZH-CN_TOPIC_0000002476598365"></a>
+#### Pow<a name="ZH-CN_TOPIC_0000002476598365" id="ZH-CN_TOPIC_0000002476598365"></a>
 
 **功能描述<a name="section_pow_func"></a>**
 
@@ -5269,7 +5367,14 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### TopK<a name="ZH-CN_TOPIC_0000003050115702" id="ZH-CN_TOPIC_0000003050115702"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 支持静态、非空张量，广播对齐后的rank不超过4，并按trailing broadcast对齐 |
+
+#### TopK<a name="ZH-CN_TOPIC_0000003050115702" id="ZH-CN_TOPIC_0000003050115702"></a>
 
 **功能描述<a name="section3050115702a"></a>**
 
@@ -5339,7 +5444,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Gelu<a name="ZH-CN_TOPIC_0000002661401191" id="ZH-CN_TOPIC_0000002661401191"></a>
+#### Gelu<a name="ZH-CN_TOPIC_0000002661401191" id="ZH-CN_TOPIC_0000002661401191"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -5398,7 +5503,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tbody>
 </table>
 
-### Pack<a name="ZH-CN_TOPIC_0000002661401192" id="ZH-CN_TOPIC_0000002661401192"></a>
+#### Pack<a name="ZH-CN_TOPIC_0000002661401192" id="ZH-CN_TOPIC_0000002661401192"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -5468,7 +5573,7 @@ Pack算子用于沿着指定的新轴（axis）将一组形状相同的输入张
 </tbody>
 </table>
 
-### Unpack<a name="ZH-CN_TOPIC_0000002661401193" id="ZH-CN_TOPIC_0000002661401193"></a>
+#### Unpack<a name="ZH-CN_TOPIC_0000002661401193" id="ZH-CN_TOPIC_0000002661401193"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -5538,7 +5643,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### Select<a name="ZH-CN_TOPIC_0000002600000001" id="ZH-CN_TOPIC_0000002600000001"></a>
+#### Select<a name="ZH-CN_TOPIC_0000002600000001" id="ZH-CN_TOPIC_0000002600000001"></a>
 
 **功能描述<a name="section270785104415"></a>**
 
@@ -5608,7 +5713,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### SelectV2<a name="ZH-CN_TOPIC_0000002600000002" id="ZH-CN_TOPIC_0000002600000002"></a>
+#### SelectV2<a name="ZH-CN_TOPIC_0000002600000002" id="ZH-CN_TOPIC_0000002600000002"></a>
 
 **功能描述<a name="section270785104416"></a>**
 
@@ -5678,7 +5783,14 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### ReverseV2<a name="ZH-CN_TOPIC_0000002600000003" id="ZH-CN_TOPIC_0000002600000003"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | condition为bool且不求导；x、y和dout为FP32并支持各自广播；condition为true时梯度累加到x，否则累加到y；dx/dy分别沿广播轴归约回原shape；支持scalar/rank-0。 |
+| QAS INT8 | 不支持 | - |
+
+#### ReverseV2<a name="ZH-CN_TOPIC_0000002600000003" id="ZH-CN_TOPIC_0000002600000003"></a>
 
 **功能描述<a name="section270785104417"></a>**
 
@@ -5737,7 +5849,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### Maximum<a name="ZH-CN_TOPIC_0000003060115702" id="ZH-CN_TOPIC_0000003060115702"></a>
+#### Maximum<a name="ZH-CN_TOPIC_0000003060115702" id="ZH-CN_TOPIC_0000003060115702"></a>
 
 **功能描述<a name="section3100000011"></a>**
 
@@ -5796,7 +5908,14 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### Minimum<a name="ZH-CN_TOPIC_0000003070115702" id="ZH-CN_TOPIC_0000003070115702"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | x/y支持静态shape广播；x>y时梯度给x，x<y时给y，x=y时双方各获得0.5*dout；dx/dy分别反广播归约，支持scalar/rank-0。 |
+| QAS INT8 | 不支持 | - |
+
+#### Minimum<a name="ZH-CN_TOPIC_0000003070115702" id="ZH-CN_TOPIC_0000003070115702"></a>
 
 **功能描述<a name="section3100000021"></a>**
 
@@ -5855,7 +5974,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### ReduceProd<a name="ZH-CN_TOPIC_0000003090115702" id="ZH-CN_TOPIC_0000003090115702"></a>
+#### ReduceProd<a name="ZH-CN_TOPIC_0000003090115702" id="ZH-CN_TOPIC_0000003090115702"></a>
 
 **功能描述<a name="section3100000031"></a>**
 
@@ -5925,7 +6044,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### OneHot<a name="ZH-CN_TOPIC_0000002026082104" id="ZH-CN_TOPIC_0000002026082104"></a>
+#### OneHot<a name="ZH-CN_TOPIC_0000002026082104" id="ZH-CN_TOPIC_0000002026082104"></a>
 
 **功能描述<a name="section2026082104a"></a>**
 
@@ -6017,7 +6136,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### Unique<a name="ZH-CN_TOPIC_0000002026082107" id="ZH-CN_TOPIC_0000002026082107"></a>
+#### Unique<a name="ZH-CN_TOPIC_0000002026082107" id="ZH-CN_TOPIC_0000002026082107"></a>
 
 **功能描述<a name="section2026082107a"></a>**
 
@@ -6090,7 +6209,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### GatherNd<a name="ZH-CN_TOPIC_0000002026082401" id="ZH-CN_TOPIC_0000002026082401"></a>
+#### GatherNd<a name="ZH-CN_TOPIC_0000002026082401" id="ZH-CN_TOPIC_0000002026082401"></a>
 
 **功能描述<a name="section2026082401a"></a>**
 
@@ -6164,7 +6283,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 | 全量化int8通路 | float32模型 + FULL_QUANT | params/output使用INT8通路，indices保持INT32或INT64，不参与量化。 |
 | 不支持规格命中 | indices为负数、越界、D大于rank(params)、shape非静态或中间计算溢出INT32 | 转换期或运行期报错，不生成有效结果。 |
 
-### ScatterND<a name="ZH-CN_TOPIC_0000003150115702" id="ZH-CN_TOPIC_0000003150115702"></a>
+#### ScatterND<a name="ZH-CN_TOPIC_0000003150115702" id="ZH-CN_TOPIC_0000003150115702"></a>
 
 **功能描述<a name="section3150115702a"></a>**
 
@@ -6186,7 +6305,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 >![](public_sys-resources/icon-note.gif) **说明：**
 >TFLite ScatterND没有data输入，输出以0初始化；重复索引按TFLite语义累加。索引小于0或超出对应输出维度范围时运行失败。INT8通路使用per-tensor量化参数。
 
-### LogSoftmax<a name="ZH-CN_TOPIC_0000002026082404" id="ZH-CN_TOPIC_0000002026082404"></a>
+#### LogSoftmax<a name="ZH-CN_TOPIC_0000002026082404" id="ZH-CN_TOPIC_0000002026082404"></a>
 
 **功能描述<a name="section2026082404a"></a>**
 
@@ -6237,7 +6356,14 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 </tbody>
 </table>
 
-### TransposeConv<a name="ZH-CN_TOPIC_0000002026082901" id="ZH-CN_TOPIC_0000002026082901"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 仅支持1个输入和1个输出，输入、输出及梯度均为FP32静态非空张量，rank为1～4且所有维度均为正数；按照TFLite规格仅沿最后一维计算。不支持动态Shape |
+
+#### TransposeConv<a name="ZH-CN_TOPIC_0000002026082901" id="ZH-CN_TOPIC_0000002026082901"></a>
 
 **功能描述<a name="section2026082901a"></a>**
 
@@ -6354,7 +6480,161 @@ TFLite的转置卷积（反卷积）算子，用于上采样，数据布局为NH
 </tbody>
 </table>
 
-## ONNX算子规格参考<a name="ZH-CN_TOPIC_0000002320738138" id="ZH-CN_TOPIC_0000002320738138"></a>
+#### SpaceToBatchND<a name="TFLITE_SPACE_TO_BATCH_ND" id="TFLITE_SPACE_TO_BATCH_ND"></a>
+
+**功能描述**
+
+将空间维按`block_shape`分块，并将分块结果重排到batch维。支持TFLite Micro FP32和全量化INT8推理。
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| input | input | tensor (float32/int8) | 输入张量。 | 静态rank-3 `[N,H,W]`或rank-4 `[N,H,W,C]`，布局为NHWC语义。 |
+| block_shape | input/attribute | int32/int64 | 空间维分块大小。 | 支持1D `[BH]`和2D `[BH,BW]`；各元素必须大于0。1D时按`BW=1`处理。 |
+| paddings | input/attribute | int32/int64 | H/W维前后padding。 | 必须非负；padding后的空间尺寸必须能被对应block整除。 |
+| output | output | tensor (float32/int8) | 重排后的输出。 | dtype与input一致；输出元素数与padding后输入一致。 |
+
+输出几何：
+
+```text
+out_N = in_N * BH * BW
+out_H = (pad_top + in_H + pad_bottom) / BH
+out_W = (pad_left + in_W + pad_right) / BW
+out_C = in_C
+```
+
+**推理支持规格**
+
+| 模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 支持rank-3/rank-4、1D/2D block、padding/no-padding。 |
+| Full INT8 | 支持 | 仅支持per-tensor量化；输入输出scale和zero-point必须一致；有效元素只重排，padding填output zero-point。 |
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 反向使用BatchToSpace逆变换；forward padding映射为backward crop；dout必须匹配forward输出shape，dx恢复输入shape。 |
+| QAS INT8 | 不支持 | - |
+
+#### BatchToSpaceND<a name="TFLITE_BATCH_TO_SPACE_ND" id="TFLITE_BATCH_TO_SPACE_ND"></a>
+
+**功能描述**
+
+将batch维中的分块数据重排回空间维，是SpaceToBatchND的逆向空间变换。支持TFLite Micro FP32和全量化INT8推理。
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| input | input | tensor (float32/int8) | 输入张量。 | 静态rank-3 `[N,H,W]`或rank-4 `[N,H,W,C]`，布局为NHWC语义。 |
+| block_shape | input/attribute | int32/int64 | 空间维放大倍数。 | 支持1D/2D；各元素必须大于0；输入batch必须能被block product整除。 |
+| crops | input/attribute | int32/int64 | H/W维前后裁剪。 | 必须非负，且裁剪后空间尺寸必须大于0；1D block时width crop为0。 |
+| output | output | tensor (float32/int8) | 重排后的输出。 | dtype与input一致。 |
+
+输出几何：
+
+```text
+out_N = in_N / (BH * BW)
+out_H = in_H * BH - crop_top - crop_bottom
+out_W = in_W * BW - crop_left - crop_right
+out_C = in_C
+```
+
+**推理支持规格**
+
+| 模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 支持rank-3/rank-4、1D/2D block、crop/no-crop。 |
+| Full INT8 | 支持 | 仅支持per-tensor量化；量化参数相同时直接重排，不同时由INT8 kernel执行requant并饱和到INT8范围。 |
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 反向使用SpaceToBatch变换；forward crop映射为backward padding；dout和dx shape必须与forward几何一致。 |
+| QAS INT8 | 不支持 | - |
+
+#### ZerosLike<a name="TFLITE_ZEROS_LIKE" id="TFLITE_ZEROS_LIKE"></a>
+
+**功能描述**
+
+生成与输入shape相同、每个元素表示实数0的输出张量。
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| input | input | tensor (float32/int8) | 仅提供输出shape和dtype。 | 支持静态scalar/rank-0及其他静态shape。 |
+| output | output | tensor (float32/int8) | 全零输出。 | shape与input一致。 |
+
+**推理支持规格**
+
+| 模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 每个元素写FP32数值0。 |
+| Full INT8 | 支持 | 仅支持per-tensor output quant；每个元素填output zero-point，zero-point必须在INT8范围内。 |
+
+**训练支持规格**
+
+ZerosLike没有可训练参数；可作为训练图中的零值支撑节点参与FP32前向生成，不产生输入梯度或参数梯度。
+
+#### SquaredDifference<a name="TFLITE_SQUARED_DIFFERENCE" id="TFLITE_SQUARED_DIFFERENCE"></a>
+
+**功能描述**
+
+对两个输入逐元素计算平方差：
+
+```text
+output = (x - y)^2
+```
+
+输入支持TFLite广播规则。
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| x | input | tensor (float32) | 第一个输入。 | 静态shape，可与y广播。 |
+| y | input | tensor (float32) | 第二个输入。 | 静态shape，可与x广播。 |
+| output | output | tensor (float32) | 平方差。 | shape为x和y广播后的shape。 |
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | `dx=2*(x-y)*dout`，`dy=-2*(x-y)*dout`；x/y分别按自身广播维反向归约；支持scalar/rank-0、前导/中间/末维广播；不可广播shape转换失败。 |
+| QAS INT8 | 不支持 | - |
+
+#### Scale<a name="TFLITE_SCALE" id="TFLITE_SCALE"></a>
+
+**功能描述**
+
+对输入张量按指定轴执行逐通道或逐参数缩放，并可选加偏置：
+
+```text
+y = x * scale + bias
+```
+
+**参数说明**
+
+| 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
+|---|---|---|---|---|
+| input | input | tensor (float32) | 输入张量。 | 静态非空shape。 |
+| scale | input | tensor (float32) | 缩放参数。 | 元素数量必须与axis覆盖的参数维度一致。 |
+| bias | input | tensor (float32) | 可选偏置参数。 | 若存在，元素数量必须与scale一致。 |
+| axis | attribute | int | scale开始作用的维度。 | 支持合法正轴和负轴。 |
+| output | output | tensor (float32) | 缩放后的输出。 | shape与input一致。 |
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 将输入分解为`[outer, axis_size, inner]`；计算`dX=dout*scale`，并沿outer和inner归约得到`dScale`及可选`dBias`；支持合法正/负axis和静态shape；outer、axis_size、inner及循环索引需防止溢出；当前不支持未实现的融合激活。 |
+| QAS INT8 | 不支持 | - |
+
+### ONNX算子规格参考<a name="ZH-CN_TOPIC_0000002320738138" id="ZH-CN_TOPIC_0000002320738138"></a>
 
 -   **[Conv](#ZH-CN_TOPIC_0000002326152940)**  
 
@@ -6587,7 +6867,7 @@ TFLite的转置卷积（反卷积）算子，用于上采样，数据布局为NH
 
 -   **[RNN](#ZH-CN_TOPIC_0000002026082903)**  
 
-### Conv<a name="ZH-CN_TOPIC_0000002326152940" id="ZH-CN_TOPIC_0000002326152940"></a>
+#### Conv<a name="ZH-CN_TOPIC_0000002326152940" id="ZH-CN_TOPIC_0000002326152940"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -6727,10 +7007,10 @@ TFLite的转置卷积（反卷积）算子，用于上采样，数据布局为NH
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 支持INT8输入/权重/输出、INT32 bias、rank为4、group为1、3x3卷积、无融合激活或融合ReLU；权重为OHWI格式，支持per-tensor或per-output-channel量化 |
-| FP32 | 支持 | 支持rank为4、batch为1、无bias、无融合激活、stride和dilation均为1的depthwise等价卷积；要求group=input_channel=output_channel，权重为OHWI格式且I=1 |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 输入和输出为静态FP32张量；支持通用Conv2D的输入梯度、filter梯度及可选bias梯度；支持有/无bias、多输入输出通道、1x1/1x3/3x3等静态kernel、SAME/VALID或显式padding、合法stride和dilation；不支持未实现的融合激活；shape、元素数和中间偏移必须在支持范围内。 |
 
-### Conv3D<a name="ZH-CN_TOPIC_0000003190115802" id="ZH-CN_TOPIC_0000003190115802"></a>
+#### Conv3D<a name="ZH-CN_TOPIC_0000003190115802" id="ZH-CN_TOPIC_0000003190115802"></a>
 
 **功能描述<a name="section3190115802a"></a>**
 
@@ -6771,7 +7051,14 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 全量化int8通路 | float32模型 + FULL_QUANT | 转换后使用int8数据通路执行，requant按乘法量化因子q=round(acc * mult) + zp计算。 |
 | 不支持规格命中 | group大于1、dilations不等于[1, 1, 1]、auto_pad不等于NOTSET | 转换期报错，不生成模型。 |
 
-### MaxPool<a name="ZH-CN_TOPIC_0000002325993104" id="ZH-CN_TOPIC_0000002325993104"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 输入x为[N, C, D, H, W]，权重w为[OC, C, KD, KH, KW]；D、H、W方向的stride均大于或等于1；pads按[d1, h1, w1, d2, h2, w2]配置且均大于或等于0；auto_pad仅支持NOTSET，group仅支持1，dilation仅支持1；bias可选；不支持融合激活 |
+
+#### MaxPool<a name="ZH-CN_TOPIC_0000002325993104" id="ZH-CN_TOPIC_0000002325993104"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -6903,10 +7190,10 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 仅支持MaxPool，输入和输出均为INT8 NHWC四维张量，且必须携带量化参数 |
-| FP32 | 不支持 | - |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 仅支持单输入、单输出的二维MaxPool，输入、输出及梯度均为FP32四维张量，且所有维度均为正数；池化仅改变空间维度，输出的batch和channel与输入保持一致；输入必须为非常量张量；非global模式下kernel和stride的H、W必须为正数；不支持动态Shape、MaxPool1D和MaxPool3D |
 
-### Gemm<a name="ZH-CN_TOPIC_0000002360071441" id="ZH-CN_TOPIC_0000002360071441"></a>
+#### Gemm<a name="ZH-CN_TOPIC_0000002360071441" id="ZH-CN_TOPIC_0000002360071441"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -7024,10 +7311,10 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 支持INT8输入/权重/输出，rank为2，A不转置、B转置、无融合激活；可选INT32 bias，权重支持per-tensor或per-output-channel量化 |
+| QAS INT8 | 不支持 | - |
 | FP32 | 支持 | 支持rank为2、2个或3个输入、A不转置、B可转置；融合激活仅支持无融合激活或ReLU，bias元素数量必须等于输出通道数 |
 
-### Matmul<a name="ZH-CN_TOPIC_0000002455345333" id="ZH-CN_TOPIC_0000002455345333"></a>
+#### Matmul<a name="ZH-CN_TOPIC_0000002455345333" id="ZH-CN_TOPIC_0000002455345333"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -7093,10 +7380,10 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 支持INT8输入/权重/输出，rank为2，A不转置、B转置、无融合激活；可选INT32 bias，权重支持per-tensor或per-output-channel量化 |
+| QAS INT8 | 不支持 | - |
 | FP32 | 支持 | 支持rank为2、2个或3个输入、A不转置、B可转置；融合激活仅支持无融合激活或ReLU，bias元素数量必须等于输出通道数 |
 
-### Softmax<a name="ZH-CN_TOPIC_0000002360191597" id="ZH-CN_TOPIC_0000002360191597"></a>
+#### Softmax<a name="ZH-CN_TOPIC_0000002360191597" id="ZH-CN_TOPIC_0000002360191597"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -7158,7 +7445,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Relu<a name="ZH-CN_TOPIC_0000002326152944" id="ZH-CN_TOPIC_0000002326152944"></a>
+#### Relu<a name="ZH-CN_TOPIC_0000002326152944" id="ZH-CN_TOPIC_0000002326152944"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -7210,10 +7497,10 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | Activation训练反向仅支持ReLU，输入和输出均为INT8且必须携带量化参数 |
-| FP32 | 支持 | Activation训练反向仅支持ReLU |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | - |
 
-### Tan<a name="ZH-CN_TOPIC_0000003100115802" id="ZH-CN_TOPIC_0000003100115802"></a>
+#### Tan<a name="ZH-CN_TOPIC_0000003100115802" id="ZH-CN_TOPIC_0000003100115802"></a>
 
 **功能描述<a name="section3100115801"></a>**
 
@@ -7279,7 +7566,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 - 极点位置为 π/2 + kπ 。由于 tan'(x) = 1 / cos²(x) ，输入越接近极点，微小的输入误差越可能造成很大的输出误差。
 - 在全量化INT8路径中，输入量化误差可能将值推向或跨过极点，输出重新量化还可能发生饱和。因此，要求极点附近精度或输入范围未知时，建议使用FP32；INT8仅适合明确远离极点的受控输入范围。
 
-### Tanh<a name="ZH-CN_TOPIC_0000002474764481" id="ZH-CN_TOPIC_0000002474764481"></a>
+#### Tanh<a name="ZH-CN_TOPIC_0000002474764481" id="ZH-CN_TOPIC_0000002474764481"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -7327,7 +7614,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Sigmoid<a name="ZH-CN_TOPIC_0000002441564330" id="ZH-CN_TOPIC_0000002441564330"></a>
+#### Sigmoid<a name="ZH-CN_TOPIC_0000002441564330" id="ZH-CN_TOPIC_0000002441564330"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -7375,7 +7662,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Reshape<a name="ZH-CN_TOPIC_0000002325993108" id="ZH-CN_TOPIC_0000002325993108"></a>
+#### Reshape<a name="ZH-CN_TOPIC_0000002325993108" id="ZH-CN_TOPIC_0000002325993108"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -7449,10 +7736,10 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 输入和输出元素数量必须一致，且输入和输出为INT8或INT32 |
-| FP32 | 支持 | 输入和输出元素数量必须一致，且为FP32静态非空张量 |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | shape属性为int64离线常量；输出最多为4维，且元素数与输入相等 |
 
-### Mul<a name="ZH-CN_TOPIC_0000002455226053" id="ZH-CN_TOPIC_0000002455226053"></a>
+#### Mul<a name="ZH-CN_TOPIC_0000002455226053" id="ZH-CN_TOPIC_0000002455226053"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -7519,9 +7806,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
-### Add<a name="ZH-CN_TOPIC_0000002454832353" id="ZH-CN_TOPIC_0000002454832353"></a>
+#### Add<a name="ZH-CN_TOPIC_0000002454832353" id="ZH-CN_TOPIC_0000002454832353"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -7588,9 +7875,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
-### Sub<a name="ZH-CN_TOPIC_0000002454792465" id="ZH-CN_TOPIC_0000002454792465"></a>
+#### Sub<a name="ZH-CN_TOPIC_0000002454792465" id="ZH-CN_TOPIC_0000002454792465"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -7657,9 +7944,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 不支持广播，两个输入和输出的shape必须完全一致；融合激活仅支持无融合激活或ReLU |
+| FP32 | 支持 | 支持静态shape和TFLite/ONNX右对齐广播；两个输入可分别广播，反向将输出梯度沿各自广播轴归约回原shape；支持scalar/rank-0；不可广播shape转换失败；融合激活仅支持无融合激活或ReLU。 |
 
-### Gather<a name="ZH-CN_TOPIC_0000002421843980" id="ZH-CN_TOPIC_0000002421843980"></a>
+#### Gather<a name="ZH-CN_TOPIC_0000002421843980" id="ZH-CN_TOPIC_0000002421843980"></a>
 
 **功能描述<a name="section129901354195417"></a>**
 
@@ -7729,7 +8016,14 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Split<a name="ZH-CN_TOPIC_0000002421393470" id="ZH-CN_TOPIC_0000002421393470"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | data各维必须为正数；indices为int32离线常量，int64类型由parser自动转换为int32，允许重复索引和负索引，索引越界在训练运行时报错；axis取值范围为[-rank, rank-1]，负值在转换时归一化；输出维数等于data维数减1再加indices维数，gather轴使用indices的Shape |
+
+#### Split<a name="ZH-CN_TOPIC_0000002421393470" id="ZH-CN_TOPIC_0000002421393470"></a>
 
 **功能描述<a name="section129901354195417"></a>**
 
@@ -7810,7 +8104,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Concat<a name="ZH-CN_TOPIC_0000002421233606" id="ZH-CN_TOPIC_0000002421233606"></a>
+#### Concat<a name="ZH-CN_TOPIC_0000002421233606" id="ZH-CN_TOPIC_0000002421233606"></a>
 
 **功能描述<a name="section171987343553"></a>**
 
@@ -7874,9 +8168,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 仅支持2个输入和1个输出；输入和输出rank必须相同且非空，非axis维度一致，axis维度等于两个输入对应维度之和 |
+| FP32 | 支持 | 仅支持2个输入和1个输出，输入和输出数据类型均为FP32；输入和输出rank必须相同且为1~4，所有维度为正数；axis支持负值归一化，归一化后必须在有效范围内；非axis维度一致，输出axis维度等于两个输入axis维度之和；不支持动态Shape |
 
-### AveragePool<a name="ZH-CN_TOPIC_0000002455402925" id="ZH-CN_TOPIC_0000002455402925"></a>
+#### AveragePool<a name="ZH-CN_TOPIC_0000002455402925" id="ZH-CN_TOPIC_0000002455402925"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -8002,7 +8296,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### InstanceNormalization<a name="ZH-CN_TOPIC_0000002453072106" id="ZH-CN_TOPIC_0000002453072106"></a>
+#### InstanceNormalization<a name="ZH-CN_TOPIC_0000002453072106" id="ZH-CN_TOPIC_0000002453072106"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -8086,7 +8380,14 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### LSTM<a name="ZH-CN_TOPIC_0000002486111849" id="ZH-CN_TOPIC_0000002486111849"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | input、scale、B和output均为FP32；input和output必须为静态正维的3D或4D张量且形状一致，scale和B的元素数必须等于通道数；epsilon必须大于0。反向必须计算输入梯度；scale和B为可训练参数时分别计算其梯度。 |
+
+#### LSTM<a name="ZH-CN_TOPIC_0000002486111849" id="ZH-CN_TOPIC_0000002486111849"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -8095,7 +8396,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 **参数说明<a name="section15195134816462"></a>**
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
->仅支持float类型，暂不支持int8类型。
+>以下张量形状按ONNX LSTM的`layout=0`定义。`seq_length`表示序列长度，`batch_size`表示一个批次中的序列数量，`input_size`表示每个时间步的输入特征数，`hidden_size`表示隐藏状态特征数，`num_directions`表示方向数。单向时`num_directions=1`，双向时`num_directions=2`。
 
 **表 1**  LSTM参数概览
 
@@ -8118,9 +8419,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p17480935121"><a name="p17480935121"></a><a name="p17480935121"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p74809310127"><a name="p74809310127"></a><a name="p74809310127"></a>输入时序数据，维度为3D，格式为NCW。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p74809310127"><a name="p74809310127"></a><a name="p74809310127"></a>输入序列张量。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p64168815415"><a name="p64168815415"></a><a name="p64168815415"></a>规格约束：作为在线变量</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p64168815415"><a name="p64168815415"></a><a name="p64168815415"></a>形状为[seq_length, batch_size, input_size]；seq_length、batch_size和input_size均大于0；仅支持静态Shape和layout=0；规格约束：作为在线变量</p>
 </td>
 </tr>
 <tr id="row15423221105011"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p173274161212"><a name="p173274161212"></a><a name="p173274161212"></a>W</p>
@@ -8129,9 +8430,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p128033051319"><a name="p128033051319"></a><a name="p128033051319"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1932818111219"><a name="p1932818111219"></a><a name="p1932818111219"></a>门的权重张量，维度为3D，格式为NCW。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1932818111219"><a name="p1932818111219"></a><a name="p1932818111219"></a>输入权重张量。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p13647141201617"><a name="p13647141201617"></a><a name="p13647141201617"></a>规格约束：离线常量</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p13647141201617"><a name="p13647141201617"></a><a name="p13647141201617"></a>形状为[num_directions, 4×hidden_size, input_size]；当前仅支持num_directions=1；门维按I/O/F/C顺序排列，其中I表示输入门，O表示输出门，F表示遗忘门，C表示细胞候选门；规格约束：离线常量</p>
 </td>
 </tr>
 <tr id="row1742542125016"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p1512710595112"><a name="p1512710595112"></a><a name="p1512710595112"></a>R</p>
@@ -8140,9 +8441,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p7282153014134"><a name="p7282153014134"></a><a name="p7282153014134"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p161271459131112"><a name="p161271459131112"></a><a name="p161271459131112"></a>循环权重张量，维度为3D，格式为NCW。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p161271459131112"><a name="p161271459131112"></a><a name="p161271459131112"></a>循环权重张量。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p145531546141511"><a name="p145531546141511"></a><a name="p145531546141511"></a>规格约束：离线常量</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p145531546141511"><a name="p145531546141511"></a><a name="p145531546141511"></a>形状为[num_directions, 4×hidden_size, hidden_size]；当前仅支持num_directions=1；门维顺序与W一致；规格约束：离线常量</p>
 </td>
 </tr>
 <tr id="row3150335124713"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p1717255617118"><a name="p1717255617118"></a><a name="p1717255617118"></a>B</p>
@@ -8151,20 +8452,20 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p228403041310"><a name="p228403041310"></a><a name="p228403041310"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1217255681116"><a name="p1217255681116"></a><a name="p1217255681116"></a>输入门偏置张量，维度为2D，格式为ND。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1217255681116"><a name="p1217255681116"></a><a name="p1217255681116"></a>偏置张量，包括输入权重偏置和循环权重偏置。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1012716593152"><a name="p1012716593152"></a><a name="p1012716593152"></a>规格约束：离线常量</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1012716593152"><a name="p1012716593152"></a><a name="p1012716593152"></a>形状为[num_directions, 8×hidden_size]；前4×hidden_size个元素为输入侧偏置，后4×hidden_size个元素为循环侧偏置；门维顺序与W、R一致；规格约束：离线常量</p>
 </td>
 </tr>
 <tr id="row8258131210520"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p1174453181112"><a name="p1174453181112"></a><a name="p1174453181112"></a>sequence_lens</p>
 </td>
 <td class="cellrowborder" valign="top" width="16.75832416758324%" headers="mcps1.2.6.1.2 "><p id="p1856182719134"><a name="p1856182719134"></a><a name="p1856182719134"></a>input</p>
 </td>
-<td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p1728619308134"><a name="p1728619308134"></a><a name="p1728619308134"></a>tensor</p>
+<td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p1728619308134"><a name="p1728619308134"></a><a name="p1728619308134"></a>tensor (int32)</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p11741531119"><a name="p11741531119"></a><a name="p11741531119"></a>确定每个批数据中时序长度。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p11741531119"><a name="p11741531119"></a><a name="p11741531119"></a>每个batch样本的有效序列长度。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p14212322135813"><a name="p14212322135813"></a><a name="p14212322135813"></a>暂不支持配置</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p14212322135813"><a name="p14212322135813"></a><a name="p14212322135813"></a>标准形状为[batch_size]；当前不支持配置</p>
 </td>
 </tr>
 <tr id="row54041919451"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p1955815503116"><a name="p1955815503116"></a><a name="p1955815503116"></a>initial_h</p>
@@ -8173,9 +8474,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p1528816306136"><a name="p1528816306136"></a><a name="p1528816306136"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p115591850141116"><a name="p115591850141116"></a><a name="p115591850141116"></a>隐藏层初始值，维度为3D，格式为NCW。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p115591850141116"><a name="p115591850141116"></a><a name="p115591850141116"></a>初始隐藏状态。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p95910116584"><a name="p95910116584"></a><a name="p95910116584"></a>规格约束：作为在线变量</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p95910116584"><a name="p95910116584"></a><a name="p95910116584"></a>形状为[num_directions, batch_size, hidden_size]；当前单向场景下为[1, batch_size, hidden_size]；规格约束：作为在线变量</p>
 </td>
 </tr>
 <tr id="row74161017452"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p6603747181216"><a name="p6603747181216"></a><a name="p6603747181216"></a>initial_c</p>
@@ -8184,9 +8485,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p3290193010133"><a name="p3290193010133"></a><a name="p3290193010133"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p15604104711211"><a name="p15604104711211"></a><a name="p15604104711211"></a>细胞层初始值，维度为3D，格式为NCW。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p15604104711211"><a name="p15604104711211"></a><a name="p15604104711211"></a>初始细胞状态。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1458181116586"><a name="p1458181116586"></a><a name="p1458181116586"></a>规格约束：作为在线变量</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1458181116586"><a name="p1458181116586"></a><a name="p1458181116586"></a>形状为[num_directions, batch_size, hidden_size]；当前单向场景下为[1, batch_size, hidden_size]；规格约束：作为在线变量</p>
 </td>
 </tr>
 <tr id="row32806151753"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p948565041213"><a name="p948565041213"></a><a name="p948565041213"></a>P</p>
@@ -8195,9 +8496,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p18292143010131"><a name="p18292143010131"></a><a name="p18292143010131"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p348516504121"><a name="p348516504121"></a><a name="p348516504121"></a>窥视孔权重向量。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p348516504121"><a name="p348516504121"></a><a name="p348516504121"></a>窥视孔权重，分别用于输入门、输出门和遗忘门。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p65421353144519"><a name="p65421353144519"></a><a name="p65421353144519"></a>暂不支持配置</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p65421353144519"><a name="p65421353144519"></a><a name="p65421353144519"></a>标准形状为[num_directions, 3×hidden_size]；当前不支持配置</p>
 </td>
 </tr>
 <tr id="row1747910320121"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p39589539121"><a name="p39589539121"></a><a name="p39589539121"></a>Y</p>
@@ -8206,9 +8507,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p1929412304133"><a name="p1929412304133"></a><a name="p1929412304133"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1995935341212"><a name="p1995935341212"></a><a name="p1995935341212"></a>隐藏层所有中间输出值张量拼接后的向量，维度为4D，格式为NCHW。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1995935341212"><a name="p1995935341212"></a><a name="p1995935341212"></a>所有时间步的隐藏状态序列。</p>
 </td>
-<td class="cellrowborder" align="left" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p6883163513716"><a name="p6883163513716"></a><a name="p6883163513716"></a>规格约束：作为在线输出变量</p>
+<td class="cellrowborder" align="left" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p6883163513716"><a name="p6883163513716"></a><a name="p6883163513716"></a>形状为[seq_length, num_directions, batch_size, hidden_size]；当前单向场景下为[seq_length, 1, batch_size, hidden_size]；规格约束：作为在线输出变量</p>
 </td>
 </tr>
 <tr id="row133273120124"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p16121151191316"><a name="p16121151191316"></a><a name="p16121151191316"></a>Y_h</p>
@@ -8217,9 +8518,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p0296143011135"><a name="p0296143011135"></a><a name="p0296143011135"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p6121411161316"><a name="p6121411161316"></a><a name="p6121411161316"></a>隐藏层输出向量，维度为3D，格式为NCW。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p6121411161316"><a name="p6121411161316"></a><a name="p6121411161316"></a>最后一个时间步的隐藏状态。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1558163514172"><a name="p1558163514172"></a><a name="p1558163514172"></a>规格约束：作为在线输出变量</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1558163514172"><a name="p1558163514172"></a><a name="p1558163514172"></a>形状为[num_directions, batch_size, hidden_size]；当前单向场景下为[1, batch_size, hidden_size]；规格约束：作为在线输出变量</p>
 </td>
 </tr>
 <tr id="row121271459101119"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p18729439018"><a name="p18729439018"></a><a name="p18729439018"></a>Y_c</p>
@@ -8228,9 +8529,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p187213431103"><a name="p187213431103"></a><a name="p187213431103"></a>tensor</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1677592812"><a name="p1677592812"></a><a name="p1677592812"></a>细胞层输出向量，维度为3D，格式为NCW。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1677592812"><a name="p1677592812"></a><a name="p1677592812"></a>最后一个时间步的细胞状态。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1228211105468"><a name="p1228211105468"></a><a name="p1228211105468"></a>规格约束：作为在线输出变量</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1228211105468"><a name="p1228211105468"></a><a name="p1228211105468"></a>形状为[num_directions, batch_size, hidden_size]；当前单向场景下为[1, batch_size, hidden_size]；规格约束：作为在线输出变量</p>
 </td>
 </tr>
 <tr id="row18172056141112"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p12286124112430"><a name="p12286124112430"></a><a name="p12286124112430"></a>activation_alpha</p>
@@ -8239,9 +8540,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p1551719012441"><a name="p1551719012441"></a><a name="p1551719012441"></a>list(float)</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p18141820435"><a name="p18141820435"></a><a name="p18141820435"></a>对LSTM激活函数结果做放缩（默认0.01）。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p18141820435"><a name="p18141820435"></a><a name="p18141820435"></a>激活函数的缩放参数。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p19495356105713"><a name="p19495356105713"></a><a name="p19495356105713"></a>-</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p19495356105713"><a name="p19495356105713"></a><a name="p19495356105713"></a>当前不支持配置</p>
 </td>
 </tr>
 <tr id="row5174753191116"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p1833217289114"><a name="p1833217289114"></a><a name="p1833217289114"></a>activation_beta</p>
@@ -8250,9 +8551,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p733262818115"><a name="p733262818115"></a><a name="p733262818115"></a>list(float)</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1889316380591"><a name="p1889316380591"></a><a name="p1889316380591"></a>对LSTM激活函数结果做偏置（默认0.01）。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1889316380591"><a name="p1889316380591"></a><a name="p1889316380591"></a>激活函数的偏置参数。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1493456185711"><a name="p1493456185711"></a><a name="p1493456185711"></a>-</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p1493456185711"><a name="p1493456185711"></a><a name="p1493456185711"></a>当前不支持配置</p>
 </td>
 </tr>
 <tr id="row5558115019118"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p814484714519"><a name="p814484714519"></a><a name="p814484714519"></a>activations</p>
@@ -8261,7 +8562,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p17144134765111"><a name="p17144134765111"></a><a name="p17144134765111"></a>list(string)</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p11441547135118"><a name="p11441547135118"></a><a name="p11441547135118"></a>LSTM激活函数类型。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p11441547135118"><a name="p11441547135118"></a><a name="p11441547135118"></a>各门使用的激活函数。</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p13184196144711"><a name="p13184196144711"></a><a name="p13184196144711"></a>暂不支持配置</p>
 </td>
@@ -8272,7 +8573,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p19151163511479"><a name="p19151163511479"></a><a name="p19151163511479"></a>float</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p4151635144712"><a name="p4151635144712"></a><a name="p4151635144712"></a>梯度裁剪阈值。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p4151635144712"><a name="p4151635144712"></a><a name="p4151635144712"></a>对门激活前的中间计算结果进行裁剪的阈值。</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p58086713473"><a name="p58086713473"></a><a name="p58086713473"></a>暂不支持配置</p>
 </td>
@@ -8283,9 +8584,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p09887301258"><a name="p09887301258"></a><a name="p09887301258"></a>string</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1025881214516"><a name="p1025881214516"></a><a name="p1025881214516"></a>指定LSTM处理输入数据的方式（默认'forward'）。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p1025881214516"><a name="p1025881214516"></a><a name="p1025881214516"></a>LSTM的计算方向。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p21042917473"><a name="p21042917473"></a><a name="p21042917473"></a>暂不支持配置</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p21042917473"><a name="p21042917473"></a><a name="p21042917473"></a>仅支持forward；不支持reverse和bidirectional</p>
 </td>
 </tr>
 <tr id="row1295885371216"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p5405319458"><a name="p5405319458"></a><a name="p5405319458"></a>hidden_size</p>
@@ -8294,9 +8595,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p440551918512"><a name="p440551918512"></a><a name="p440551918512"></a>int</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p540511193519"><a name="p540511193519"></a><a name="p540511193519"></a>隐藏层大小。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p540511193519"><a name="p540511193519"></a><a name="p540511193519"></a>隐藏状态的特征数。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p5682102735713"><a name="p5682102735713"></a><a name="p5682102735713"></a>-</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p5682102735713"><a name="p5682102735713"></a><a name="p5682102735713"></a>必须大于0</p>
 </td>
 </tr>
 <tr id="row14121211111319"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p44171317051"><a name="p44171317051"></a><a name="p44171317051"></a>input_forget</p>
@@ -8305,9 +8606,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p1316111980"><a name="p1316111980"></a><a name="p1316111980"></a>int</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p84171017153"><a name="p84171017153"></a><a name="p84171017153"></a>是否对输入和遗忘门进行耦合（默认0）。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p84171017153"><a name="p84171017153"></a><a name="p84171017153"></a>是否耦合输入门和遗忘门。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p62042515101"><a name="p62042515101"></a><a name="p62042515101"></a>暂不支持配置</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p62042515101"><a name="p62042515101"></a><a name="p62042515101"></a>仅支持0，不支持输入门和遗忘门耦合</p>
 </td>
 </tr>
 <tr id="row168911912143417"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p12281171514519"><a name="p12281171514519"></a><a name="p12281171514519"></a>layout</p>
@@ -8316,15 +8617,24 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </td>
 <td class="cellrowborder" valign="top" width="14.948505149485051%" headers="mcps1.2.6.1.3 "><p id="p114594511107"><a name="p114594511107"></a><a name="p114594511107"></a>int</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p328171514518"><a name="p328171514518"></a><a name="p328171514518"></a>确定输入数据的排布格式，取值范围0或1（默认0）。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p328171514518"><a name="p328171514518"></a><a name="p328171514518"></a>输入序列的布局方式。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p136612151473"><a name="p136612151473"></a><a name="p136612151473"></a>暂不支持配置</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p136612151473"><a name="p136612151473"></a><a name="p136612151473"></a>仅支持0，即X的逻辑形状为[seq_length, batch_size, input_size]；不支持layout=1</p>
 </td>
 </tr>
 </tbody>
 </table>
 
-### Tile<a name="ZH-CN_TOPIC_0000002513105051" id="ZH-CN_TOPIC_0000002513105051"></a>
+>![](public_sys-resources/icon-note.gif) **说明：** LSTM推理需要同时保留并输出`Y`、`Y_h`和`Y_c`，不支持仅选择其中部分输出。
+
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 仅支持静态、非空FP32张量，以及单层、单向、forward LSTM；seq_length、batch_size、input_size和hidden_size均必须大于0。训练输入X的逻辑形状为[seq_length, batch_size, input_size]；initial_h和initial_c的逻辑形状均为[1, batch_size, hidden_size]；W、R和偏置张量B的形状分别为[1, 4×hidden_size, input_size]、[1, 4×hidden_size, hidden_size]和[1, 8×hidden_size]，门维按I/O/F/C顺序排列。仅支持direction=forward、layout=0和input_forget=0；Y、Y_h、Y_c中的任意一个或多个均可作为反向传播的梯度来源，至少需要一个输出连接到损失路径。 |
+
+#### Tile<a name="ZH-CN_TOPIC_0000002513105051" id="ZH-CN_TOPIC_0000002513105051"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -8383,7 +8693,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Pad<a name="ZH-CN_TOPIC_0000002480825566" id="ZH-CN_TOPIC_0000002480825566"></a>
+#### Pad<a name="ZH-CN_TOPIC_0000002480825566" id="ZH-CN_TOPIC_0000002480825566"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -8483,7 +8793,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | QAS INT8 | 不支持 | - |
 | FP32 | 支持 | 仅支持CONSTANT模式；rank为1～6，要求normalized paddings、非负padding和正静态shape，输出shape必须等于输入shape加padding |
 
-### Resize<a name="ZH-CN_TOPIC_0000002512945433" id="ZH-CN_TOPIC_0000002512945433"></a>
+#### Resize<a name="ZH-CN_TOPIC_0000002512945433" id="ZH-CN_TOPIC_0000002512945433"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -8667,7 +8977,14 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Squeeze<a name="ZH-CN_TOPIC_0000002482800962" id="ZH-CN_TOPIC_0000002482800962"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 支持本实现锁定的linear或nearest分支 |
+
+#### Squeeze<a name="ZH-CN_TOPIC_0000002482800962" id="ZH-CN_TOPIC_0000002482800962"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -8730,10 +9047,10 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 输入和输出元素数量必须一致，且输入和输出为INT8或INT32 |
-| FP32 | 支持 | 输入和输出元素数量必须一致，且为FP32静态非空张量 |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 仅支持1个数据输入和1个输出，输入和输出均为FP32静态非空张量，且元素总数相等；支持axis为空、正axis和负axis，指定axis对应的输入维度必须为1；不支持动态Shape |
 
-### Unsqueeze<a name="ZH-CN_TOPIC_0000002482804754" id="ZH-CN_TOPIC_0000002482804754"></a>
+#### Unsqueeze<a name="ZH-CN_TOPIC_0000002482804754" id="ZH-CN_TOPIC_0000002482804754"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -8796,10 +9113,10 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 输入和输出元素数量必须一致，且输入和输出为INT8或INT32 |
-| FP32 | 支持 | 输入和输出元素数量必须一致，且为FP32静态非空张量 |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 仅支持1个数据输入和1个输出，输入和输出均为FP32静态非空张量，且元素总数相等；支持单个或多个axis及负axis，axis归一化后按升序插入维度；axis数量不超过4，输出rank不超过16；不支持动态Shape |
 
-### Flatten<a name="ZH-CN_TOPIC_0000002515124725" id="ZH-CN_TOPIC_0000002515124725"></a>
+#### Flatten<a name="ZH-CN_TOPIC_0000002515124725" id="ZH-CN_TOPIC_0000002515124725"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -8862,10 +9179,10 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | 输入和输出元素数量必须一致，且输入和输出为INT8或INT32 |
+| QAS INT8 | 不支持 | - |
 | FP32 | 支持 | 输入和输出元素数量必须一致，且为FP32静态非空张量 |
 
-### Abs<a name="ZH-CN_TOPIC_0000002485239888" id="ZH-CN_TOPIC_0000002485239888"></a>
+#### Abs<a name="ZH-CN_TOPIC_0000002485239888" id="ZH-CN_TOPIC_0000002485239888"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -8920,7 +9237,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | QAS INT8 | 不支持 | - |
 | FP32 | 支持 | 要求使用FP32静态非空张量 |
 
-### Ceil<a name="ZH-CN_TOPIC_0000002517399797" id="ZH-CN_TOPIC_0000002517399797"></a>
+#### Ceil<a name="ZH-CN_TOPIC_0000002517399797" id="ZH-CN_TOPIC_0000002517399797"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -8968,7 +9285,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Cos<a name="ZH-CN_TOPIC_0000002517479775" id="ZH-CN_TOPIC_0000002517479775"></a>
+#### Cos<a name="ZH-CN_TOPIC_0000002517479775" id="ZH-CN_TOPIC_0000002517479775"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9016,7 +9333,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Exp<a name="ZH-CN_TOPIC_0000002485399854" id="ZH-CN_TOPIC_0000002485399854"></a>
+#### Exp<a name="ZH-CN_TOPIC_0000002485399854" id="ZH-CN_TOPIC_0000002485399854"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9064,7 +9381,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Floor<a name="ZH-CN_TOPIC_0000002485239890" id="ZH-CN_TOPIC_0000002485239890"></a>
+#### Floor<a name="ZH-CN_TOPIC_0000002485239890" id="ZH-CN_TOPIC_0000002485239890"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9112,7 +9429,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Log<a name="ZH-CN_TOPIC_0000002517399799" id="ZH-CN_TOPIC_0000002517399799"></a>
+#### Log<a name="ZH-CN_TOPIC_0000002517399799" id="ZH-CN_TOPIC_0000002517399799"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9160,7 +9477,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Round<a name="ZH-CN_TOPIC_0000002517479777" id="ZH-CN_TOPIC_0000002517479777"></a>
+#### Round<a name="ZH-CN_TOPIC_0000002517479777" id="ZH-CN_TOPIC_0000002517479777"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9208,7 +9525,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Sin<a name="ZH-CN_TOPIC_0000002485399856" id="ZH-CN_TOPIC_0000002485399856"></a>
+#### Sin<a name="ZH-CN_TOPIC_0000002485399856" id="ZH-CN_TOPIC_0000002485399856"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9256,7 +9573,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Sqrt<a name="ZH-CN_TOPIC_0000002485239892" id="ZH-CN_TOPIC_0000002485239892"></a>
+#### Sqrt<a name="ZH-CN_TOPIC_0000002485239892" id="ZH-CN_TOPIC_0000002485239892"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9304,7 +9621,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### BatchNormalization<a name="ZH-CN_TOPIC_0000002487717084" id="ZH-CN_TOPIC_0000002487717084"></a>
+#### BatchNormalization<a name="ZH-CN_TOPIC_0000002487717084" id="ZH-CN_TOPIC_0000002487717084"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9407,7 +9724,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### LayerNormalization<a name="ZH-CN_TOPIC_0000002519876961" id="ZH-CN_TOPIC_0000002519876961"></a>
+#### LayerNormalization<a name="ZH-CN_TOPIC_0000002519876961" id="ZH-CN_TOPIC_0000002519876961"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9499,7 +9816,14 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### LpNormalization<a name="ZH-CN_TOPIC_0000002519796953" id="ZH-CN_TOPIC_0000002519796953"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| FP32 | 支持 | 输入、dout和dx为FP32静态同shape张量；支持合法负axis归一化、模型epsilon、affine和non-affine；affine时scale和B元素数必须与参数轴匹配，并生成dscale和dB；冻结参数时可不生成对应参数梯度。 |
+| QAS INT8 | 不支持 | - |
+
+#### LpNormalization<a name="ZH-CN_TOPIC_0000002519796953" id="ZH-CN_TOPIC_0000002519796953"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9569,7 +9893,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Slice<a name="ZH-CN_TOPIC_0000002528453623" id="ZH-CN_TOPIC_0000002528453623"></a>
+#### Slice<a name="ZH-CN_TOPIC_0000002528453623" id="ZH-CN_TOPIC_0000002528453623"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9666,9 +9990,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；要求full-rank归一化参数，不支持slice mask，step必须为正，不支持空切片 |
+| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正负stride（负stride表示逆序取元素）和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
 
-### GlobalMaxPool<a name="ZH-CN_TOPIC_0000002497018654" id="ZH-CN_TOPIC_0000002497018654"></a>
+#### GlobalMaxPool<a name="ZH-CN_TOPIC_0000002497018654" id="ZH-CN_TOPIC_0000002497018654"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9716,7 +10040,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### GlobalAveragePool<a name="ZH-CN_TOPIC_0000002496698634" id="ZH-CN_TOPIC_0000002496698634"></a>
+#### GlobalAveragePool<a name="ZH-CN_TOPIC_0000002496698634" id="ZH-CN_TOPIC_0000002496698634"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9764,7 +10088,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Transpose<a name="ZH-CN_TOPIC_0000002498635600" id="ZH-CN_TOPIC_0000002498635600"></a>
+#### Transpose<a name="ZH-CN_TOPIC_0000002498635600" id="ZH-CN_TOPIC_0000002498635600"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9827,10 +10151,10 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
-| QAS INT8 | 支持 | perm必须是合法的int32常量全排列；输入和输出为INT8或INT32，元素数量和rank必须一致 |
-| FP32 | 支持 | perm必须是合法的int32常量全排列；输入和输出为FP32静态非空张量，rank为1～19 |
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 输入和输出必须为FP32静态非空张量，元素数量及rank一致，rank为1～16；perm必须是长度等于rank的int32离线常量，且为[0, rank)的合法全排列。反向仅计算数据输入梯度，按perm的逆排列对输出梯度进行转置；perm不参与求导。 |
 
-### ArgMax<a name="ZH-CN_TOPIC_0000002510106182" id="ZH-CN_TOPIC_0000002510106182"></a>
+#### ArgMax<a name="ZH-CN_TOPIC_0000002510106182" id="ZH-CN_TOPIC_0000002510106182"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -9914,7 +10238,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### ArgMin<a name="ZH-CN_TOPIC_0000002541586163" id="ZH-CN_TOPIC_0000002541586163"></a>
+#### ArgMin<a name="ZH-CN_TOPIC_0000002541586163" id="ZH-CN_TOPIC_0000002541586163"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -9998,7 +10322,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### Div<a name="ZH-CN_TOPIC_0000002516261490" id="ZH-CN_TOPIC_0000002516261490"></a>
+#### Div<a name="ZH-CN_TOPIC_0000002516261490" id="ZH-CN_TOPIC_0000002516261490"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -10062,9 +10386,9 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持广播兼容shape，rank不超过10；不支持融合激活 |
+| FP32 | 支持 | 前向输入为2个、输出为1个，输入和输出数据类型均为FP32；支持静态Shape和标准右对齐广播，输出rank不超过4，所有维度必须为正数；输入rank不得大于输出rank，且每一维满足输入维度为1或等于输出维度；反向需保留两个输入，支持同时生成两个输入梯度；仅支持无融合激活（NONE），不支持动态Shape |
 
-### Mod<a name="ZH-CN_TOPIC_0000002600000004" id="ZH-CN_TOPIC_0000002600000004"></a>
+#### Mod<a name="ZH-CN_TOPIC_0000002600000004" id="ZH-CN_TOPIC_0000002600000004"></a>
 
 **功能描述<a name="section167661757173919"></a>**
 
@@ -10137,7 +10461,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 </tbody>
 </table>
 
-### BitShift<a name="ZH-CN_TOPIC_0000003090100001" id="ZH-CN_TOPIC_0000003090100001"></a>
+#### BitShift<a name="ZH-CN_TOPIC_0000003090100001" id="ZH-CN_TOPIC_0000003090100001"></a>
 
 **功能描述<a name="section3090100001a"></a>**
 
@@ -10211,7 +10535,7 @@ BitShift以X作为被移位数据、Y作为移位位数，逐元素执行无符�
 </table>
 
 
-### Clip<a name="ZH-CN_TOPIC_0000002552815891" id="ZH-CN_TOPIC_0000002552815891"></a>
+#### Clip<a name="ZH-CN_TOPIC_0000002552815891" id="ZH-CN_TOPIC_0000002552815891"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -10281,7 +10605,7 @@ BitShift以X作为被移位数据、Y作为移位位数，逐元素执行无符�
 </tbody>
 </table>
 
-### ReduceMax<a name="ZH-CN_TOPIC_0000002557401349" id="ZH-CN_TOPIC_0000002557401349"></a>
+#### ReduceMax<a name="ZH-CN_TOPIC_0000002557401349" id="ZH-CN_TOPIC_0000002557401349"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -10362,7 +10686,7 @@ BitShift以X作为被移位数据、Y作为移位位数，逐元素执行无符�
 </tbody>
 </table>
 
-### ReduceMin<a name="ZH-CN_TOPIC_0000002526441430" id="ZH-CN_TOPIC_0000002526441430"></a>
+#### ReduceMin<a name="ZH-CN_TOPIC_0000002526441430" id="ZH-CN_TOPIC_0000002526441430"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -10443,7 +10767,7 @@ BitShift以X作为被移位数据、Y作为移位位数，逐元素执行无符�
 </tbody>
 </table>
 
-### ReduceSum<a name="ZH-CN_TOPIC_0000002557481311" id="ZH-CN_TOPIC_0000002557481311"></a>
+#### ReduceSum<a name="ZH-CN_TOPIC_0000002557481311" id="ZH-CN_TOPIC_0000002557481311"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -10531,7 +10855,7 @@ BitShift以X作为被移位数据、Y作为移位位数，逐元素执行无符�
 | QAS INT8 | 不支持 | - |
 | FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；axes必须为int32常量，允许为空表示全维归约，axes必须合法且唯一，输出shape必须匹配keep_dims |
 
-### ReduceSumSquare<a name="ZH-CN_TOPIC_0000003090100002" id="ZH-CN_TOPIC_0000003090100002"></a>
+#### ReduceSumSquare<a name="ZH-CN_TOPIC_0000003090100002" id="ZH-CN_TOPIC_0000003090100002"></a>
 
 **功能描述<a name="section3090100002a"></a>**
 
@@ -10615,7 +10939,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### ReduceMean<a name="ZH-CN_TOPIC_0000002526281478" id="ZH-CN_TOPIC_0000002526281478"></a>
+#### ReduceMean<a name="ZH-CN_TOPIC_0000002526281478" id="ZH-CN_TOPIC_0000002526281478"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -10703,7 +11027,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 | QAS INT8 | 不支持 | - |
 | FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；axes必须为int32常量，允许为空表示全维归约，axes必须合法且唯一，输出shape必须匹配keep_dims |
 
-### ReduceL1<a name="ZH-CN_TOPIC_0000002600000005" id="ZH-CN_TOPIC_0000002600000005"></a>
+#### ReduceL1<a name="ZH-CN_TOPIC_0000002600000005" id="ZH-CN_TOPIC_0000002600000005"></a>
 
 **功能描述<a name="section167661757173920"></a>**
 
@@ -10784,7 +11108,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### ReduceL2<a name="ZH-CN_TOPIC_0000002600000006" id="ZH-CN_TOPIC_0000002600000006"></a>
+#### ReduceL2<a name="ZH-CN_TOPIC_0000002600000006" id="ZH-CN_TOPIC_0000002600000006"></a>
 
 **功能描述<a name="section167661757173921"></a>**
 
@@ -10866,7 +11190,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </table>
 
 
-### Cast<a name="ZH-CN_TOPIC_0000002526464964" id="ZH-CN_TOPIC_0000002526464964"></a>
+#### Cast<a name="ZH-CN_TOPIC_0000002526464964" id="ZH-CN_TOPIC_0000002526464964"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -10950,7 +11274,14 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### PRelu<a name="ZH-CN_TOPIC_0000002568693026" id="ZH-CN_TOPIC_0000002568693026"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 输入/输出必须为静态非空张量且形状一致。FP32到FP32的恒等Cast：反向仅传递数据输入梯度，梯度张量按元素复制，不产生可训练参数梯度。FP32到INT32或UINT8的Cast作为训练loss的唯一预测输入（终端节点）时按梯度屏障处理：对外输出保持INT32/UINT8类型不变（ONNX语义：INT32向零截断，UINT8负值按256回绕），loss使用Cast输出转换得到的FP32数据计算，不产生可训练参数梯度，Cast之前的权重不更新；要求Cast上游存在未冻结的可训练参数，否则转换报错。嵌套离散Cast的场景暂不支持训练。 |
+
+#### PRelu<a name="ZH-CN_TOPIC_0000002568693026" id="ZH-CN_TOPIC_0000002568693026"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -11012,7 +11343,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >在量化过程中，PReLU 算子的第二输入保留 FP32 格式，以保证负半轴计算精度。
 
-### CumSum<a name="ZH-CN_TOPIC_0000002568533372" id="ZH-CN_TOPIC_0000002568533372"></a>
+#### CumSum<a name="ZH-CN_TOPIC_0000002568533372" id="ZH-CN_TOPIC_0000002568533372"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -11093,7 +11424,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### ReverseSequence<a name="ZH-CN_TOPIC_0000002599187805" id="ZH-CN_TOPIC_0000002599187805"></a>
+#### ReverseSequence<a name="ZH-CN_TOPIC_0000002599187805" id="ZH-CN_TOPIC_0000002599187805"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -11174,7 +11505,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Einsum<a name="ZH-CN_TOPIC_0000002599307751" id="ZH-CN_TOPIC_0000002599307751"></a>
+#### Einsum<a name="ZH-CN_TOPIC_0000002599307751" id="ZH-CN_TOPIC_0000002599307751"></a>
 
 **功能描述<a name="section167661757173918"></a>**
 
@@ -11236,7 +11567,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### LeakyRelu<a name="ZH-CN_TOPIC_0000002574170496" id="ZH-CN_TOPIC_0000002574170496"></a>
+#### LeakyRelu<a name="ZH-CN_TOPIC_0000002574170496" id="ZH-CN_TOPIC_0000002574170496"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -11295,7 +11626,14 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### HardSwish<a name="ZH-CN_TOPIC_0000002574469146" id="ZH-CN_TOPIC_0000002574469146"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | alpha为常量 |
+
+#### HardSwish<a name="ZH-CN_TOPIC_0000002574469146" id="ZH-CN_TOPIC_0000002574469146"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -11343,7 +11681,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Swish<a name="ZH-CN_TOPIC_0000002605108551" id="ZH-CN_TOPIC_0000002605108551"></a>
+#### Swish<a name="ZH-CN_TOPIC_0000002605108551" id="ZH-CN_TOPIC_0000002605108551"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -11405,7 +11743,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >在ONNX Opset24以上才支持构造Swish算子，对应ONNX版本为1.19.0以上。
 
-### And<a name="ZH-CN_TOPIC_0000002574578826" id="ZH-CN_TOPIC_0000002574578826"></a>
+#### And<a name="ZH-CN_TOPIC_0000002574578826" id="ZH-CN_TOPIC_0000002574578826"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -11468,7 +11806,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Equal<a name="ZH-CN_TOPIC_0000002605257907" id="ZH-CN_TOPIC_0000002605257907"></a>
+#### Equal<a name="ZH-CN_TOPIC_0000002605257907" id="ZH-CN_TOPIC_0000002605257907"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -11530,7 +11868,14 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### GreaterOrEqual<a name="ZH-CN_TOPIC_0000002605377849" id="ZH-CN_TOPIC_0000002605377849"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 不可微；梯度不经Equal回传，其上游仅当存在其他可微路径时才参与训练 |
+
+#### GreaterOrEqual<a name="ZH-CN_TOPIC_0000002605377849" id="ZH-CN_TOPIC_0000002605377849"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -11592,7 +11937,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Greater<a name="ZH-CN_TOPIC_0000002574738452" id="ZH-CN_TOPIC_0000002574738452"></a>
+#### Greater<a name="ZH-CN_TOPIC_0000002574738452" id="ZH-CN_TOPIC_0000002574738452"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -11654,7 +11999,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### LessOrEqual<a name="ZH-CN_TOPIC_0000002574578828" id="ZH-CN_TOPIC_0000002574578828"></a>
+#### LessOrEqual<a name="ZH-CN_TOPIC_0000002574578828" id="ZH-CN_TOPIC_0000002574578828"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -11716,7 +12061,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Less<a name="ZH-CN_TOPIC_0000002605257909" id="ZH-CN_TOPIC_0000002605257909"></a>
+#### Less<a name="ZH-CN_TOPIC_0000002605257909" id="ZH-CN_TOPIC_0000002605257909"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -11778,7 +12123,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Not<a name="ZH-CN_TOPIC_0000002605377851" id="ZH-CN_TOPIC_0000002605377851"></a>
+#### Not<a name="ZH-CN_TOPIC_0000002605377851" id="ZH-CN_TOPIC_0000002605377851"></a>
 
 **功能描述<a name="section144144283412"></a>**
 
@@ -11829,7 +12174,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Or<a name="ZH-CN_TOPIC_0000002574738488" id="ZH-CN_TOPIC_0000002574738488"></a>
+#### Or<a name="ZH-CN_TOPIC_0000002574738488" id="ZH-CN_TOPIC_0000002574738488"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -11892,7 +12237,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Xor<a name="ZH-CN_TOPIC_0000002574578874" id="ZH-CN_TOPIC_0000002574578874"></a>
+#### Xor<a name="ZH-CN_TOPIC_0000002574578874" id="ZH-CN_TOPIC_0000002574578874"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -11955,7 +12300,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Dropout<a name="ZH-CN_TOPIC_0000002659215655" id="ZH-CN_TOPIC_0000002659215655"></a>
+#### Dropout<a name="ZH-CN_TOPIC_0000002659215655" id="ZH-CN_TOPIC_0000002659215655"></a>
 
 **功能描述<a name="section787325354211"></a>**
 
@@ -12039,7 +12384,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >暂不支持training\_mode为true，暂不支持ratio或training\_mode为运行时输入。
 
-### Identity<a name="ZH-CN_TOPIC_0000002628696446" id="ZH-CN_TOPIC_0000002628696446"></a>
+#### Identity<a name="ZH-CN_TOPIC_0000002628696446" id="ZH-CN_TOPIC_0000002628696446"></a>
 
 **功能描述<a name="section650819295436"></a>**
 
@@ -12087,7 +12432,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### GatherElements<a name="ZH-CN_TOPIC_0000002659095703" id="ZH-CN_TOPIC_0000002659095703"></a>
+#### GatherElements<a name="ZH-CN_TOPIC_0000002659095703" id="ZH-CN_TOPIC_0000002659095703"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -12157,7 +12502,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### ReduceLogSum<a name="ZH-CN_TOPIC_0000002628856352" id="ZH-CN_TOPIC_0000002628856352"></a>
+#### ReduceLogSum<a name="ZH-CN_TOPIC_0000002628856352" id="ZH-CN_TOPIC_0000002628856352"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -12216,7 +12561,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### ReduceLogSumExp<a name="ZH-CN_TOPIC_0000002659215657" id="ZH-CN_TOPIC_0000002659215657"></a>
+#### ReduceLogSumExp<a name="ZH-CN_TOPIC_0000002659215657" id="ZH-CN_TOPIC_0000002659215657"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -12275,7 +12620,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Expand<a name="ZH-CN_TOPIC_0000002628696448" id="ZH-CN_TOPIC_0000002628696448"></a>
+#### Expand<a name="ZH-CN_TOPIC_0000002628696448" id="ZH-CN_TOPIC_0000002628696448"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -12334,7 +12679,14 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Elu<a name="ZH-CN_TOPIC_0000002660394575" id="ZH-CN_TOPIC_0000002660394575"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | Expand在训练图中转换为BroadcastTo；输入和输出必须为FP32静态非空张量，输入rank为0～16、输出rank为1～16，输出rank不小于输入rank，且形状满足右对齐广播规则。shape必须为int64一维编译期离线常量，来源为initializer或Constant节点，各目标维度大于0；不支持运行时shape。反向仅计算数据输入梯度，将输出梯度沿广播轴累加；shape不参与求导。 |
+
+#### Elu<a name="ZH-CN_TOPIC_0000002660394575" id="ZH-CN_TOPIC_0000002660394575"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -12393,7 +12745,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### DepthToSpace<a name="ZH-CN_TOPIC_0000002629955352" id="ZH-CN_TOPIC_0000002629955352"></a>
+#### DepthToSpace<a name="ZH-CN_TOPIC_0000002629955352" id="ZH-CN_TOPIC_0000002629955352"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -12463,7 +12815,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### SpaceToDepth<a name="ZH-CN_TOPIC_0000002660274511" id="ZH-CN_TOPIC_0000002660274511"></a>
+#### SpaceToDepth<a name="ZH-CN_TOPIC_0000002660274511" id="ZH-CN_TOPIC_0000002660274511"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -12522,7 +12874,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### GRU<a name="ZH-CN_TOPIC_0000002631448488" id="ZH-CN_TOPIC_0000002631448488"></a>
+#### GRU<a name="ZH-CN_TOPIC_0000002631448488" id="ZH-CN_TOPIC_0000002631448488"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -12531,7 +12883,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 **参数说明<a name="section15195134816462"></a>**
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
->仅支持float类型，暂不支持int8类型。
+>输入仅支持float类型，暂不支持原生int8输入模型；float32模型可通过全量化（FULL_QUANT）生成int8数据通路，仅支持Micro推理代码生成，采用per-tensor量化，偏置B保持FP32。
 
 **表 1**  GRU参数概览
 
@@ -12601,7 +12953,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </td>
 <td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p11741531119"><a name="p11741531119"></a><a name="p11741531119"></a>确定每个批数据中时序长度。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p14212322135813"><a name="p14212322135813"></a><a name="p14212322135813"></a>暂不支持配置</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p14212322135813"><a name="p14212322135813"></a><a name="p14212322135813"></a>可选输入，int32一维张量，元素个数等于batch，支持同一batch内不同序列长度；未提供时按完整序列长度计算</p>
 </td>
 </tr>
 <tr id="row54041919451"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p1955815503116"><a name="p1955815503116"></a><a name="p1955815503116"></a>initial_h</p>
@@ -12676,9 +13028,9 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </td>
 <td class="cellrowborder" valign="top" width="14.96850314968503%" headers="mcps1.2.6.1.3 "><p id="p19151163511479"><a name="p19151163511479"></a><a name="p19151163511479"></a>float</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p4151635144712"><a name="p4151635144712"></a><a name="p4151635144712"></a>梯度裁剪阈值。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p4151635144712"><a name="p4151635144712"></a><a name="p4151635144712"></a>重置门、更新门和候选隐藏状态激活函数输入的裁剪阈值。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p58086713473"><a name="p58086713473"></a><a name="p58086713473"></a>暂不支持配置</p>
+<td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p58086713473"><a name="p58086713473"></a><a name="p58086713473"></a>可选属性；大于0时裁剪各门和候选隐藏状态激活输入，小于等于0不裁剪</p>
 </td>
 </tr>
 <tr id="row848595061211"><td class="cellrowborder" valign="top" width="15.90840915908409%" headers="mcps1.2.6.1.1 "><p id="p122585121956"><a name="p122585121956"></a><a name="p122585121956"></a>direction</p>
@@ -12728,7 +13080,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Gelu<a name="ZH-CN_TOPIC_0000002661401194" id="ZH-CN_TOPIC_0000002661401194"></a>
+#### Gelu<a name="ZH-CN_TOPIC_0000002661401194" id="ZH-CN_TOPIC_0000002661401194"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -12787,7 +13139,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tbody>
 </table>
 
-### Trilu<a name="ZH-CN_TOPIC_0000002661401195" id="ZH-CN_TOPIC_0000002661401195"></a>
+#### Trilu<a name="ZH-CN_TOPIC_0000002661401195" id="ZH-CN_TOPIC_0000002661401195"></a>
 
 **功能描述<a name="section113841812134710"></a>**
 
@@ -12857,7 +13209,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Shape<a name="ZH-CN_TOPIC_0000003030115802" id="ZH-CN_TOPIC_0000003030115802"></a>
+#### Shape<a name="ZH-CN_TOPIC_0000003030115802" id="ZH-CN_TOPIC_0000003030115802"></a>
 
 **功能描述<a name="section3030115802a"></a>**
 
@@ -12888,7 +13240,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </td>
 <td class="cellrowborder" valign="top" width="31.39%" headers="mcps1.2.6.1.4 "><p id="p3030115802r1d"><a name="p3030115802r1d"></a><a name="p3030115802r1d"></a>输入张量，维度不限制。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.11%" headers="mcps1.2.6.1.5 "><p id="p3030115802r1e"><a name="p3030115802r1e"></a><a name="p3030115802r1e"></a>-</p>
+<td class="cellrowborder" valign="top" width="26.11%" headers="mcps1.2.6.1.5 "><p id="p3030115802r1e"><a name="p3030115802r1e"></a><a name="p3030115802r1e"></a>数据类型仅支持float16、float32、int8、uint8、int32、bool</p>
 </td>
 </tr>
 <tr id="row3030115802r2"><td class="cellrowborder" valign="top" width="17.68%" headers="mcps1.2.6.1.1 "><p id="p3030115802r2a"><a name="p3030115802r2a"></a><a name="p3030115802r2a"></a>shape</p>
@@ -12927,7 +13279,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### MatMulInteger<a name="ZH-CN_TOPIC_0000003040115702" id="ZH-CN_TOPIC_0000003040115702"></a>
+#### MatMulInteger<a name="ZH-CN_TOPIC_0000003040115702" id="ZH-CN_TOPIC_0000003040115702"></a>
 
 **功能描述<a name="section3040115702a"></a>**
 
@@ -13008,7 +13360,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### QLinearMatMul<a name="ZH-CN_TOPIC_0000003130115802" id="ZH-CN_TOPIC_0000003130115802"></a>
+#### QLinearMatMul<a name="ZH-CN_TOPIC_0000003130115802" id="ZH-CN_TOPIC_0000003130115802"></a>
 
 **功能描述<a name="section3130115802a"></a>**
 
@@ -13043,7 +13395,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 >
 >QLinearMatMul源图已经包含量化参数，转换时不能再次启用全量化，否则转换器会按重复量化处理并终止转换。
 
-### GatherND<a name="ZH-CN_TOPIC_0000003200115802" id="ZH-CN_TOPIC_0000003200115802"></a>
+#### GatherND<a name="ZH-CN_TOPIC_0000003200115802" id="ZH-CN_TOPIC_0000003200115802"></a>
 
 **功能描述<a name="section3200115802a"></a>**
 
@@ -13074,7 +13426,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | 全量化int8通路 | float32模型 + FULL_QUANT | data/output使用INT8通路，indices保持INT32或INT64，不参与量化。 |
 | 不支持规格命中 | indices为负数、越界、D大于rank(data)、shape非静态或中间计算溢出INT32 | 转换期或运行期报错，不生成有效结果。 |
 
-### Scatter<a name="ZH-CN_TOPIC_0000003150115802" id="ZH-CN_TOPIC_0000003150115802"></a>
+#### Scatter<a name="ZH-CN_TOPIC_0000003150115802" id="ZH-CN_TOPIC_0000003150115802"></a>
 
 **功能描述<a name="section3150115802a"></a>**
 
@@ -13097,7 +13449,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 >![](public_sys-resources/icon-note.gif) **说明：**
 >Scatter仅支持覆盖语义。负索引按对应维度从尾部计数；索引越界时运行失败。相同输出位置不应出现重复索引，否则最终覆盖值依赖更新顺序。
 
-### ScatterElements<a name="ZH-CN_TOPIC_0000003160115802" id="ZH-CN_TOPIC_0000003160115802"></a>
+#### ScatterElements<a name="ZH-CN_TOPIC_0000003160115802" id="ZH-CN_TOPIC_0000003160115802"></a>
 
 **功能描述<a name="section3160115802a"></a>**
 
@@ -13121,7 +13473,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 >![](public_sys-resources/icon-note.gif) **说明：**
 >ScatterElements仅支持reduction=none。负索引按对应维度从尾部计数；索引越界时运行失败。reduction=none时相同输出位置不应出现重复索引。
 
-### ScatterND<a name="ZH-CN_TOPIC_0000003170115802" id="ZH-CN_TOPIC_0000003170115802"></a>
+#### ScatterND<a name="ZH-CN_TOPIC_0000003170115802" id="ZH-CN_TOPIC_0000003170115802"></a>
 
 **功能描述<a name="section3170115802a"></a>**
 
@@ -13144,7 +13496,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 >![](public_sys-resources/icon-note.gif) **说明：**
 >ONNX ScatterND包含data、indices和updates三个输入，与TFLite ScatterND的indices、updates、shape输入形式不同。负索引按对应维度从尾部计数；索引越界时运行失败。reduction=none时不应使用重复索引。INT8通路仅支持per-tensor量化。
 
-### TopK<a name="ZH-CN_TOPIC_0000003050115802" id="ZH-CN_TOPIC_0000003050115802"></a>
+#### TopK<a name="ZH-CN_TOPIC_0000003050115802" id="ZH-CN_TOPIC_0000003050115802"></a>
 
 **功能描述<a name="section3050115802a"></a>**
 
@@ -13247,7 +13599,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Erf<a name="ZH-CN_TOPIC_0000002026072801" id="ZH-CN_TOPIC_0000002026072801"></a>
+#### Erf<a name="ZH-CN_TOPIC_0000002026072801" id="ZH-CN_TOPIC_0000002026072801"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -13295,7 +13647,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### HardSigmoid<a name="ZH-CN_TOPIC_0000002026072802" id="ZH-CN_TOPIC_0000002026072802"></a>
+#### HardSigmoid<a name="ZH-CN_TOPIC_0000002026072802" id="ZH-CN_TOPIC_0000002026072802"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -13367,7 +13719,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 
 
-### Celu<a name="ZH-CN_TOPIC_0000002026072803" id="ZH-CN_TOPIC_0000002026072803"></a>
+#### Celu<a name="ZH-CN_TOPIC_0000002026072803" id="ZH-CN_TOPIC_0000002026072803"></a>
 
 **功能描述<a name="section37550136507"></a>**
 
@@ -13426,7 +13778,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Selu<a name="ZH-CN_TOPIC_0000003180115802" id="ZH-CN_TOPIC_0000003180115802"></a>
+#### Selu<a name="ZH-CN_TOPIC_0000003180115802" id="ZH-CN_TOPIC_0000003180115802"></a>
 
 **功能描述<a name="section3180115802a"></a>**
 
@@ -13454,7 +13806,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 
 
-### Max<a name="ZH-CN_TOPIC_0000003060115802" id="ZH-CN_TOPIC_0000003060115802"></a>
+#### Max<a name="ZH-CN_TOPIC_0000003060115802" id="ZH-CN_TOPIC_0000003060115802"></a>
 
 **功能描述<a name="section3100000041"></a>**
 
@@ -13502,7 +13854,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Min<a name="ZH-CN_TOPIC_0000003070115802" id="ZH-CN_TOPIC_0000003070115802"></a>
+#### Min<a name="ZH-CN_TOPIC_0000003070115802" id="ZH-CN_TOPIC_0000003070115802"></a>
 
 **功能描述<a name="section3100000051"></a>**
 
@@ -13550,7 +13902,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Sum<a name="ZH-CN_TOPIC_0000003080115802" id="ZH-CN_TOPIC_0000003080115802"></a>
+#### Sum<a name="ZH-CN_TOPIC_0000003080115802" id="ZH-CN_TOPIC_0000003080115802"></a>
 
 **功能描述<a name="section3100000061"></a>**
 
@@ -13598,7 +13950,14 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Constant<a name="ZH-CN_TOPIC_0000003110115802" id="ZH-CN_TOPIC_0000003110115802"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 支持1个或多个FP32静态非空输入，按trailing broadcast规则对齐，广播后的输出rank不超过4；反向分别计算各输入梯度，并沿对应广播轴累加 |
+
+#### Constant<a name="ZH-CN_TOPIC_0000003110115802" id="ZH-CN_TOPIC_0000003110115802"></a>
 
 **功能描述<a name="section3100000081"></a>**
 
@@ -13693,7 +14052,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 >![](public_sys-resources/icon-note.gif) **说明：**
 >必须且只能指定以上属性（value/value_float/value_floats/value_int/value_ints）中的一个来定义常量值。
 
-### ConstantOfShape<a name="ZH-CN_TOPIC_0000003120115802" id="ZH-CN_TOPIC_0000003120115802"></a>
+#### ConstantOfShape<a name="ZH-CN_TOPIC_0000003120115802" id="ZH-CN_TOPIC_0000003120115802"></a>
 
 **功能描述<a name="section3100000091"></a>**
 
@@ -13752,7 +14111,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### ReduceProd<a name="ZH-CN_TOPIC_0000003090115802" id="ZH-CN_TOPIC_0000003090115802"></a>
+#### ReduceProd<a name="ZH-CN_TOPIC_0000003090115802" id="ZH-CN_TOPIC_0000003090115802"></a>
 
 **功能描述<a name="section3100000071"></a>**
 
@@ -13833,7 +14192,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Hardmax<a name="ZH-CN_TOPIC_0000002026082101" id="ZH-CN_TOPIC_0000002026082101"></a>
+#### Hardmax<a name="ZH-CN_TOPIC_0000002026082101" id="ZH-CN_TOPIC_0000002026082101"></a>
 
 **功能描述<a name="section2026082101a"></a>**
 
@@ -13895,7 +14254,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Where<a name="ZH-CN_TOPIC_0000002026082102" id="ZH-CN_TOPIC_0000002026082102"></a>
+#### Where<a name="ZH-CN_TOPIC_0000002026082102" id="ZH-CN_TOPIC_0000002026082102"></a>
 
 **功能描述<a name="section2026082102a"></a>**
 
@@ -13965,7 +14324,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### ConvInteger<a name="ZH-CN_TOPIC_0000002026082103" id="ZH-CN_TOPIC_0000002026082103"></a>
+#### ConvInteger<a name="ZH-CN_TOPIC_0000002026082103" id="ZH-CN_TOPIC_0000002026082103"></a>
 
 **功能描述<a name="section2026082103a"></a>**
 
@@ -14112,7 +14471,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### QLinearConv<a name="ZH-CN_TOPIC_0000003140115802" id="ZH-CN_TOPIC_0000003140115802"></a>
+#### QLinearConv<a name="ZH-CN_TOPIC_0000003140115802" id="ZH-CN_TOPIC_0000003140115802"></a>
 
 **功能描述<a name="section3140115802a"></a>**
 
@@ -14154,7 +14513,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 >
 >QLinearConv源图已经包含量化参数，转换时不能再次启用全量化，否则转换器会按重复量化处理并终止转换。
 
-### OneHot<a name="ZH-CN_TOPIC_0000002026082105" id="ZH-CN_TOPIC_0000002026082105"></a>
+#### OneHot<a name="ZH-CN_TOPIC_0000002026082105" id="ZH-CN_TOPIC_0000002026082105"></a>
 
 **功能描述<a name="section2026082105a"></a>**
 
@@ -14235,7 +14594,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### ThresholdedRelu<a name="ZH-CN_TOPIC_0000002026082106" id="ZH-CN_TOPIC_0000002026082106"></a>
+#### ThresholdedRelu<a name="ZH-CN_TOPIC_0000002026082106" id="ZH-CN_TOPIC_0000002026082106"></a>
 
 **功能描述<a name="section2026082106a"></a>**
 
@@ -14294,7 +14653,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Unique<a name="ZH-CN_TOPIC_0000002026082108" id="ZH-CN_TOPIC_0000002026082108"></a>
+#### Unique<a name="ZH-CN_TOPIC_0000002026082108" id="ZH-CN_TOPIC_0000002026082108"></a>
 
 **功能描述<a name="section2026082108a"></a>**
 
@@ -14400,7 +14759,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Softsign<a name="ZH-CN_TOPIC_0000002026082402" id="ZH-CN_TOPIC_0000002026082402"></a>
+#### Softsign<a name="ZH-CN_TOPIC_0000002026082402" id="ZH-CN_TOPIC_0000002026082402"></a>
 
 **功能描述<a name="section2026082402a"></a>**
 
@@ -14448,7 +14807,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Softplus<a name="ZH-CN_TOPIC_0000002026082403" id="ZH-CN_TOPIC_0000002026082403"></a>
+#### Softplus<a name="ZH-CN_TOPIC_0000002026082403" id="ZH-CN_TOPIC_0000002026082403"></a>
 
 **功能描述<a name="section2026082403a"></a>**
 
@@ -14496,7 +14855,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### LogSoftmax<a name="ZH-CN_TOPIC_0000002026082405" id="ZH-CN_TOPIC_0000002026082405"></a>
+#### LogSoftmax<a name="ZH-CN_TOPIC_0000002026082405" id="ZH-CN_TOPIC_0000002026082405"></a>
 
 **功能描述<a name="section2026082405a"></a>**
 
@@ -14555,7 +14914,14 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### ConvTranspose<a name="ZH-CN_TOPIC_0000002026082902" id="ZH-CN_TOPIC_0000002026082902"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 仅支持1个输入和1个输出，输入、输出及梯度均为FP32静态非空张量，rank为1～4且所有维度均为正数；axis取值范围为[-rank, rank-1]，支持正axis、0及负axis，负值在转换时归一化。不支持动态Shape |
+
+#### ConvTranspose<a name="ZH-CN_TOPIC_0000002026082902" id="ZH-CN_TOPIC_0000002026082902"></a>
 
 **功能描述<a name="section2026082902a"></a>**
 
@@ -14716,7 +15082,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### RNN<a name="ZH-CN_TOPIC_0000002026082903" id="ZH-CN_TOPIC_0000002026082903"></a>
+#### RNN<a name="ZH-CN_TOPIC_0000002026082903" id="ZH-CN_TOPIC_0000002026082903"></a>
 
 **功能描述<a name="section2026082903a"></a>**
 
@@ -14912,7 +15278,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 
 
-### Neg<a name="ZH-CN_TOPIC_0000002900000002" id="ZH-CN_TOPIC_0000002900000002"></a>
+#### Neg<a name="ZH-CN_TOPIC_0000002900000002" id="ZH-CN_TOPIC_0000002900000002"></a>
 
 **功能描述<a name="section_neg_onnx_desc"></a>**
 
@@ -14960,7 +15326,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-### Pow<a name="ZH-CN_TOPIC_0000002476598371" id="ZH-CN_TOPIC_0000002476598371"></a>
+#### Pow<a name="ZH-CN_TOPIC_0000002476598371" id="ZH-CN_TOPIC_0000002476598371"></a>
 
 **功能描述<a name="section_onnx_pow_func"></a>**
 
@@ -15024,11 +15390,18 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tbody>
 </table>
 
-# 专题<a name="ZH-CN_TOPIC_0000002562713759" id="ZH-CN_TOPIC_0000002562713759"></a>
+**训练支持规格**
+
+| 训练模式 | 支持情况 | 规格约束 |
+|---|---|---|
+| QAS INT8 | 不支持 | - |
+| FP32 | 支持 | 支持静态、非空张量，广播对齐后的rank不超过4，并按trailing broadcast对齐 |
+
+## 专题<a name="ZH-CN_TOPIC_0000002562713759" id="ZH-CN_TOPIC_0000002562713759"></a>
 
 -   **[高效算子支持](#ZH-CN_TOPIC_0000002531793838)**  
 
-## 高效算子支持<a name="ZH-CN_TOPIC_0000002531793838" id="ZH-CN_TOPIC_0000002531793838"></a>
+### 高效算子支持<a name="ZH-CN_TOPIC_0000002531793838" id="ZH-CN_TOPIC_0000002531793838"></a>
 
 HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专题的性能优化。在converter\_lite命令行中开启riscvOpt选项，即可启用高性能模式。对性能要求较高的嵌入式AI场景中，在AI模型设计时可以优先采用以下规格。
 
@@ -15038,7 +15411,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 
 -   **[MaxPooling/AveragePooling优化](#ZH-CN_TOPIC_0000002661401189)**  
 
-### Conv优化<a name="ZH-CN_TOPIC_0000002531633886" id="ZH-CN_TOPIC_0000002531633886"></a>
+#### Conv优化<a name="ZH-CN_TOPIC_0000002531633886" id="ZH-CN_TOPIC_0000002531633886"></a>
 
 以下规格的Onnx算子在riscvOpt高性能模式下推理时间上有较大优化，算法工程师在AI模型设计时可以优先采用以下规格。
 
@@ -15194,7 +15567,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </tbody>
 </table>
 
-### Matmul优化<a name="ZH-CN_TOPIC_0000002628690692" id="ZH-CN_TOPIC_0000002628690692"></a>
+#### Matmul优化<a name="ZH-CN_TOPIC_0000002628690692" id="ZH-CN_TOPIC_0000002628690692"></a>
 
 以下规格的Onnx算子在riscvOpt高性能模式下推理时间上有较大优化，算法工程师在AI模型设计时可以优先采用以下规格。
 
@@ -15390,7 +15763,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </tbody>
 </table>
 
-### MaxPool/AveragePool优化<a name="ZH-CN_TOPIC_0000002661401189" id="ZH-CN_TOPIC_0000002661401189"></a>
+#### MaxPool/AveragePool优化<a name="ZH-CN_TOPIC_0000002661401189" id="ZH-CN_TOPIC_0000002661401189"></a>
 
 以下规格的Onnx算子在riscvOpt高性能模式下推理时间上有较大优化，算法工程师在AI模型设计时可以优先采用以下规格。
 
@@ -15618,3 +15991,192 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </tr>
 </tbody>
 </table>
+
+## 端侧训练损失函数规格<a name="TRAINING_LOSS_SPEC" id="TRAINING_LOSS_SPEC"></a>
+
+本节介绍MindSpore Lite Micro端侧FP32训练支持的损失函数，按通用损失函数和扩展损失函数分别说明计算公式、输入输出和归约方式。
+
+-   通用损失函数：PyTorch中已提供的同名损失，MindSpore Lite Micro提供与其对应的端侧训练实现；
+-   扩展损失函数：PyTorch标准接口中没有直接对应实现的损失，由MindSpore Lite Micro为端侧训练场景扩展提供。
+
+通用损失的部分实现，其归约方式和可选参数为端侧适配的子集，以各小节的输入输出和归约方式为准。
+
+### 支持矩阵
+
+| 类型 | 配置名称 | 输入域 |
+|---|---|---|
+| 通用损失 | `mean_squared_error` | 数值 |
+| 通用损失 | `cross_entropy` | logits |
+| 通用损失 | `nll_loss` | 对数概率 |
+| 通用损失 | `bce_with_logits` | logits |
+| 通用损失 | `bce_loss` | 概率 |
+| 扩展损失 | `probability_nll_loss` | 概率 |
+
+>![](public_sys-resources/icon-note.gif) **说明：**
+>配置名称表示converter_lite `[train]`中的`loss`取值。概率指已经过Sigmoid或Softmax归一化的预测值，取值范围为[0,1]；logits指未经过归一化的原始输出；对数概率指概率取自然对数后的值。概率输入的损失不得配置为logits输入的损失，否则会发生重复归一化语义错误。
+
+### 通用损失函数
+
+#### MeanSquaredError
+
+**功能描述**
+
+计算预测值与目标值逐元素平方误差的均值，用于回归训练。
+
+**计算公式**
+
+L = (1/N) · Σ<sub>i</sub> (x<sub>i</sub> - t<sub>i</sub>)<sup>2</sup>
+
+式中：
+-   x<sub>i</sub>：第i个预测值；
+-   t<sub>i</sub>：第i个目标值；
+-   N：元素总数；
+-   梯度：grad<sub>i</sub> = 2(x<sub>i</sub> - t<sub>i</sub>)/N。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| prediction | input | tensor (float32) | 静态非空张量，与target形状一致。 |
+| target | input | tensor (float32) | 静态非空张量。 |
+| loss | output | scalar (float32) | 全部元素的均方误差。 |
+| gradients | output | tensor (float32) | 形状与prediction一致，等于2*(prediction-target)/N。 |
+
+归约方式：全部元素求均值。
+
+#### CrossEntropy
+
+**功能描述**
+
+对logits执行Softmax归一化后，按one-hot或软标签计算交叉熵，用于多分类训练。
+
+**计算公式**
+
+L<sub>i</sub> = log( Σ<sub>j</sub> exp(z<sub>ij</sub> - z<sub>i,max</sub>) ) + z<sub>i,max</sub> - Σ<sub>j</sub> t<sub>ij</sub> · z<sub>ij</sub>
+
+式中：
+-   z<sub>ij</sub>：第i个样本第j类的logit；
+-   z<sub>i,max</sub> = max<sub>j</sub> z<sub>ij</sub>：样本内logit最大值，用于数值稳定；
+-   t<sub>ij</sub>：第i个样本第j类的标签值，支持one-hot和软标签；
+-   梯度：grad<sub>ij</sub> = softmax(z<sub>i</sub>)<sub>j</sub> - t<sub>ij</sub>。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| logits | input | tensor (float32) | 形状为[batch_size, class_num]的静态张量。 |
+| labels | input | tensor (float32) | 形状与logits一致，按行和为1的标签分布。 |
+| loss | output | tensor (float32) | 形状为[batch_size]。 |
+| gradients | output | tensor (float32) | 形状与logits一致，等于softmax(z)减去labels。 |
+
+归约方式：按样本输出损失，不跨batch求平均。
+
+#### NLLLoss
+
+**功能描述**
+
+对输入的对数概率按稀疏整数标签计算负对数似然，用于多分类训练。输入应已经过LogSoftmax处理。
+
+**计算公式**
+
+L = -(1/T) · Σ<sub>i</sub> w<sub>y<sub>i</sub></sub> · logp<sub>i,y<sub>i</sub></sub>
+
+式中：
+-   logp<sub>ij</sub>：第i个样本第j类的对数概率，输入应已经过LogSoftmax处理；
+-   y<sub>i</sub>：第i个样本的标签类别；
+-   w<sub>y<sub>i</sub></sub>：该类别的权重，未指定时为1；
+-   T：归约总权重，mean归约时T等于权重之和，sum归约时T等于batch_size；
+-   梯度：仅在标签位置非零，grad<sub>i,y<sub>i</sub></sub> = -w<sub>y<sub>i</sub></sub>/T。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| log_probabilities | input | tensor (float32) | 形状为[batch_size, class_num]的静态张量。 |
+| labels | input | tensor (int32) | 形状为[batch_size]，取值范围为[0, class_num)。 |
+| loss | output | scalar (float32) | 归约后的负对数似然。 |
+| gradients | output | tensor (float32) | 形状与输入一致，仅标签位置非零。 |
+
+归约方式：支持mean和sum。
+
+#### BCEWithLogits
+
+**功能描述**
+
+对logits执行Sigmoid后计算二元交叉熵，采用数值稳定公式，用于二分类或多标签训练。
+
+**计算公式**
+
+L = (1/N) · Σ<sub>i</sub> [ max(z<sub>i</sub>, 0) - z<sub>i</sub> · t<sub>i</sub> + log(1 + exp(-|z<sub>i</sub>|)) ]
+
+式中：
+-   z<sub>i</sub>：第i个logit，未经过Sigmoid；
+-   t<sub>i</sub>：第i个目标值，取值范围为[0,1]；
+-   N：元素总数；max与|·|组合保证exp不溢出，与Sigmoid后直接计算二元交叉熵等价；
+-   梯度：grad<sub>i</sub> = (sigmoid(z<sub>i</sub>) - t<sub>i</sub>)/N。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| logits | input | tensor (float32) | 静态非空张量，未经过Sigmoid。 |
+| targets | input | tensor (float32) | 形状与logits一致，取值范围为[0,1]。 |
+| loss | output | scalar (float32) | 全部元素的均值损失。 |
+| gradients | output | tensor (float32) | 形状与logits一致，等于(sigmoid(z)-t)/N。 |
+
+归约方式：全部元素求均值。
+
+#### BCELoss
+
+**功能描述**
+
+对概率输入直接计算二元交叉熵，用于输出已经过Sigmoid的二分类或多标签训练。
+
+**计算公式**
+
+L = -(1/N) · Σ<sub>i</sub> [ t<sub>i</sub> · log(p<sub>i</sub>) + (1 - t<sub>i</sub>) · log(1 - p<sub>i</sub>) ]
+
+式中：
+-   p<sub>i</sub>：第i个概率值，已经过Sigmoid，取值范围为[0,1]，边界处log按-100截断；
+-   t<sub>i</sub>：第i个目标值，取值范围为[0,1]；
+-   N：元素总数；
+-   梯度：grad<sub>i</sub> = (p<sub>i</sub> - t<sub>i</sub>) / [p<sub>i</sub>(1 - p<sub>i</sub>)] / N。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| probabilities | input | tensor (float32) | 静态非空张量，取值范围为[0,1]。 |
+| targets | input | tensor (float32) | 形状与probabilities一致，取值范围为[0,1]。 |
+| loss | output | scalar (float32) | 全部元素的均值损失。 |
+| gradients | output | tensor (float32) | 形状与输入一致，等于(p-t)/(p*(1-p))/N。 |
+
+归约方式：全部元素求均值。
+
+### 扩展损失函数
+
+#### ProbabilityNLLLoss
+
+**功能描述**
+
+对概率输入按稀疏整数标签计算负对数似然。与`nll_loss`不同，该损失直接接受概率而非对数概率，用于多分类训练。
+
+**计算公式**
+
+L<sub>i</sub> = -log(p<sub>i,y<sub>i</sub></sub>)
+
+式中：
+-   p<sub>ij</sub>：第i个样本第j类的概率，已经过Softmax或Sigmoid归一化；p<sub>ij</sub>小于FLT_MIN时按FLT_MIN截断；
+-   y<sub>i</sub>：第i个样本的标签类别；
+-   梯度：仅在标签位置非零，grad<sub>i,y<sub>i</sub></sub> = -1/p<sub>i,y<sub>i</sub></sub>。
+
+**输入输出**
+
+| 参数 | 输入输出 | 数据类型 | 规格约束 |
+|---|---|---|---|
+| probabilities | input | tensor (float32) | 形状为[batch_size, class_num]，取值范围为[0,1]。 |
+| labels | input | tensor (int32) | 形状为[batch_size]，取值范围为[0, class_num)。 |
+| loss | output | tensor (float32) | 形状为[batch_size]。 |
+| gradients | output | tensor (float32) | 形状与probabilities一致，仅标签位置非零，等于-1/p。 |
+
+归约方式：按样本输出损失，不跨batch求平均。

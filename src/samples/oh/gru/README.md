@@ -72,7 +72,7 @@ export LD_LIBRARY_PATH={PKG}/mindspore-enterprise-lite-{version}-linux-x64/tools
 ```
 接着开始进行模型的编译：
 ```
-./{PKG}/mindspore-enterprise-lite-{version}-linux-x64/tools/converter/converter/converter_lite --fmk=ONNX --modelFile={MODEL_PATH}/xxx.onnx --outputFile={OUTPUT_PATH} --configFile={MODEL_PATH}/micro_quant.cfg --encryption=false --inputDataFormat=NCHW --outputDataFormat=NCHW --inputDataType=FLOAT --outputDataType=FLOAT
+./{PKG}/mindspore-enterprise-lite-{version}-linux-x64/tools/converter/converter/converter_lite --fmk=ONNX --modelFile={MODEL_PATH}/xxx.onnx --outputFile={OUTPUT_PATH} --configFile={MODEL_PATH}/micro_quant.cfg --inputDataFormat=NCHW --outputDataFormat=NCHW --inputDataType=FLOAT --outputDataType=FLOAT
 ```
 以Onnx为例，{MODEL_PATH}模型用例路径，{PKG}表示整包路径，{OUTPUT_PATH}表示自动生成项目的输出路径。
 
@@ -150,7 +150,7 @@ export ADAPTOR_PATH=${ADAPTOR_PATH}
 1. 使用[BurnTool工具](https://developers.hisilicon.com/cn/devcenter/tools?tool=BurnTool)将编译生成的fwpkg镜像烧录到WS63单板
 2. 烧录成功运行后，会看到串口打印的推理结果信息，Gru打印如下：
     ```
-    [AI_MCU] Get Tcxo Time 115 ms
+    [AI_MCU] Get Tcxo Time 115000 us
     [AI_MCU] Data size: [48]
     Shape: [1 12 ]
     DataType: 43

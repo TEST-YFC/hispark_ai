@@ -44,7 +44,7 @@ ONNX/TFLite source entry，提供相应 builder、确定性 `make_inputs()`、�
 ```bash
 python3 <hs-dev-op-implement>/scripts/gate_artifacts.py \
   --opdir <absolute-opdir> --op <Op> --stage pre-verify --framework <framework> \
-  --manual-audit-script "<hs-design-op-manual>/scripts/audit_manual_inputs.py"
+  --manual-audit-script "<hs-dev-op-doc>/scripts/audit_manual_inputs.py"
 python3 <hs-verify-op-host>/scripts/validate_op_spec.py <absolute-opdir>
 ```
 

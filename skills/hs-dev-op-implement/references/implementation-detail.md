@@ -130,7 +130,7 @@ python3 <skill_root>/scripts/gate_artifacts.py \
 ## step4：编写或修复源码
 
 本步骤只允许`mode=apply`进入。workflow必须已经调用
-`hs-design-op-manual mode=integrated-initial`，生成并审计：
+`hs-dev-op-doc mode=integrated-initial`，生成并审计：
 
 ```text
 <opdir>/docs/operator-manual-facts.json
@@ -139,13 +139,13 @@ python3 <skill_root>/scripts/gate_artifacts.py \
 ```
 
 写任何①-⑦源码前，运行 pre-source 检查（兼容名称 `pre-code` 使用相同参数）。
-按名称定位 `hs-design-op-manual`，将其 `scripts/audit_manual_inputs.py` 的实际绝对路径传给 `--manual-audit-script`：
+按名称定位 `hs-dev-op-doc`，将其 `scripts/audit_manual_inputs.py` 的实际绝对路径传给 `--manual-audit-script`：
 
 ```bash
 python3 "<skill_root>/scripts/gate_artifacts.py" \
   --opdir "<opdir>" --op <Op> --stage pre-source --code-root "<code_root>" \
   --plan-run-id "$OP_PLAN_RUN_ID" --framework <framework> \
-  --manual-audit-script "<hs-design-op-manual>/scripts/audit_manual_inputs.py"
+  --manual-audit-script "<hs-dev-op-doc>/scripts/audit_manual_inputs.py"
 ```
 
 只有每个framework都输出`PRE_SOURCE_GATE=PASS`才允许动源码。该检查会自动复算

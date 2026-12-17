@@ -65,7 +65,7 @@ MindSpore Lite、比对真实输出,最后只按 harness 的 `VERDICT`、`HARNES
 ```bash
 python3 "<hs-dev-op-implement>/scripts/gate_artifacts.py" \
   --opdir <absolute proj> --op <Op> --stage pre-verify --framework <framework> \
-  --manual-audit-script "<hs-design-op-manual>/scripts/audit_manual_inputs.py"
+  --manual-audit-script "<hs-dev-op-doc>/scripts/audit_manual_inputs.py"
 python3 "<hs-verify-op-host>/scripts/validate_op_spec.py" <absolute proj>
 ```
 

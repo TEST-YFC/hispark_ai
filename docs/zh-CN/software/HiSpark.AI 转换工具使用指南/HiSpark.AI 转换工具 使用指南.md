@@ -1,8 +1,10 @@
-# 前言<a name="ZH-CN_TOPIC_0000002451492226"></a>
+# HiSpark.AI 转换工具使用指南
+
+## 前言<a name="ZH-CN_TOPIC_0000002451492226"></a>
 
 **概述<a name="section4537382116410"></a>**
 
-本文档介绍如何在HiSpark系列MCU上，基于MindSpore Lite Enterprise Micro v106版本，实现第三方开源框架（如TFLite、ONNX等）网络模型的轻量化部署与推理任务。Converter\_lite是MindSpore Lite Enterprise Micro的转换工具，基于一系列内存/算子优化技术，生成适配HiSpark MCU上可执行的Micro模块代码。基于Converter\_lite，在服务器端能够将模型转换为可在x86 / RISCV/ARM平台（x86部署可以为板端调试提供精度标杆）上部署的Micro工程代码，从而脱离在线解析模型和图编译，具有运行时内存小、代码轻量化等特点。
+本文档介绍如何在HiSpark系列MCU上，基于MindSpore Lite Enterprise Micro v107版本，实现第三方开源框架（如TFLite、ONNX等）网络模型的轻量化部署与推理任务。Converter\_lite是MindSpore Lite Enterprise Micro的转换工具，基于一系列内存/算子优化技术，生成适配HiSpark MCU上可执行的Micro模块代码。基于Converter\_lite，在服务器端能够将模型转换为可在x86 / RISCV/ARM平台（x86部署可以为板端调试提供精度标杆）上部署的Micro工程代码，从而脱离在线解析模型和图编译，具有运行时内存小、代码轻量化等特点。
 
 通过本文档，您将能够实现以下目标：
 
@@ -18,7 +20,7 @@
 
 **读者对象<a name="section4378592816410"></a>**
 
-本文档适用于使用MindSpore Lite Enterprise Micro v106工具进行AI模型端侧部署的人员，本文档适用于以下工程师：
+本文档适用于使用MindSpore Lite Enterprise Micro v107工具进行AI模型端侧部署的人员，本文档适用于以下工程师：
 
 -   技术支持工程师
 -   软件工程师
@@ -69,15 +71,13 @@
 
 | 文档版本 | 发布日期 | 修改说明 |
 | :--- | :--- | :--- |
-| 07 | 2026-08-30 | 新增Onnx/TFLite算子规格：<br>新增“[ConvTranspose](#ZH-CN_TOPIC_0000002026082902)、[TransposeConv](#ZH-CN_TOPIC_0000002026082901)”。<br>新增“[BitShift](#ZH-CN_TOPIC_0000003090100001)、[Tan](#ZH-CN_TOPIC_0000003100115802)、[ReduceSumSquare](#ZH-CN_TOPIC_0000003090100002)、[RNN](#ZH-CN_TOPIC_0000002026082903)”。<br>新增“[Conv3D](#ZH-CN_TOPIC_0000003190115802)、[Conv3D](#ZH-CN_TOPIC_0000003190115702)”。<br>新增“[GatherND](#ZH-CN_TOPIC_0000003200115802)、[GatherNd](#ZH-CN_TOPIC_0000002026082401)”。<br>新增“[Scatter](#ZH-CN_TOPIC_0000003150115802)、[ScatterElements](#ZH-CN_TOPIC_0000003160115802)、[ScatterND](#ZH-CN_TOPIC_0000003170115802)、[ScatterND](#ZH-CN_TOPIC_0000003150115702)”。<br>新增“[QLinearMatMul](#ZH-CN_TOPIC_0000003130115802)、[QLinearConv](#ZH-CN_TOPIC_0000003140115802)、[Selu](#ZH-CN_TOPIC_0000003180115802)”。<br>新增“[Constant](#ZH-CN_TOPIC_0000003110115802)、[ConstantOfShape](#ZH-CN_TOPIC_0000003120115802)”。<br>新增“[Max](#ZH-CN_TOPIC_0000003060115802)、[Maximum](#ZH-CN_TOPIC_0000003060115702)、[Min](#ZH-CN_TOPIC_0000003070115802)、[Minimum](#ZH-CN_TOPIC_0000003070115702)、[Sum](#ZH-CN_TOPIC_0000003080115802)、[ReduceProd](#ZH-CN_TOPIC_0000003090115802)、[ReduceProd](#ZH-CN_TOPIC_0000003090115702)”。<br>新增“[OneHot](#ZH-CN_TOPIC_0000002026082105)、[OneHot](#ZH-CN_TOPIC_0000002026082104)、[Unique](#ZH-CN_TOPIC_0000002026082108)、[Unique](#ZH-CN_TOPIC_0000002026082107)、[Where](#ZH-CN_TOPIC_0000002026082102)、[ConvInteger](#ZH-CN_TOPIC_0000002026082103)、[GatherNd](#ZH-CN_TOPIC_0000002026082401)”。<br>新增“[LogSoftmax](#ZH-CN_TOPIC_0000002026082405)、[LogSoftmax](#ZH-CN_TOPIC_0000002026082404)、[Hardmax](#ZH-CN_TOPIC_0000002026082101)、[Softsign](#ZH-CN_TOPIC_0000002026082402)、[Softplus](#ZH-CN_TOPIC_0000002026082403)、[ThresholdedRelu](#ZH-CN_TOPIC_0000002026082106)”。 |
-| 06 | 2026-07-30 | 新增Onnx/TFLite算子规格：<br>新增“[Erf](#ZH-CN_TOPIC_0000002026072801)、[HardSigmoid](#ZH-CN_TOPIC_0000002026072802)、[Celu](#ZH-CN_TOPIC_0000002026072803)”。<br>新增"[Shape](#ZH-CN_TOPIC_0000003030115802)、[Shape](#ZH-CN_TOPIC_0000003030115702)"。<br>新增"[MatMulInteger](#ZH-CN_TOPIC_0000003040115702)"。<br>新增"[TopK](#ZH-CN_TOPIC_0000003050115802)、[TopK](#ZH-CN_TOPIC_0000003050115702)"。<br>新增"[Gelu](#ZH-CN_TOPIC_0000002661401191)、[Gelu](#ZH-CN_TOPIC_0000002661401194)、[Trilu](#ZH-CN_TOPIC_0000002661401195)、[Pack](#ZH-CN_TOPIC_0000002661401192)、[Unpack](#ZH-CN_TOPIC_0000002661401193)"。<br>新增"[Fill](#ZH-CN_TOPIC_0000002800000001)、[Neg](#ZH-CN_TOPIC_0000002900000001)、[Pow](#ZH-CN_TOPIC_0000002476598365)、[Neg](#ZH-CN_TOPIC_0000002900000002)、[Pow](#ZH-CN_TOPIC_0000002476598371)"。<br>新增"[Select](#ZH-CN_TOPIC_0000002600000001)、[SelectV2](#ZH-CN_TOPIC_0000002600000002)、[ReverseV2](#ZH-CN_TOPIC_0000002600000003)、[Mod](#ZH-CN_TOPIC_0000002600000004)、[ReduceL1](#ZH-CN_TOPIC_0000002600000005)、[ReduceL2](#ZH-CN_TOPIC_0000002600000006)"。<br>新增训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新QAS INT8量化训练配置、FP32训练配置。<br>在“[参数说明](#ZH-CN_TOPIC_0000002319906348)”中更新训练参数，新增MSE loss和Adam优化器参数。<br>新增QAS INT8和FP32训练支持规格。 |
-| 05 | 2026-07-03 | 更新“[设置环境变量](#ZH-CN_TOPIC_0000002353775693)、[限制与约束](#ZH-CN_TOPIC_0000002319976756)”。<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新[5](#设置Micro配置项)。<br>新增“[ARM平台编译部署](#ZH-CN_TOPIC_0000002590121500)”小节。<br>在“[输入选项](#ZH-CN_TOPIC_0000002353985081)”中更新[表1](#table3808173922715)。<br>更新“[算子规格参考](#ZH-CN_TOPIC_0000002354161329)”。<br>新增“[专题](#ZH-CN_TOPIC_0000002562713759)”章节。 |
-| 04 | 2026-06-01 | 新增Onnx/TFLite算子规格：<br>更新“[PRelu](#ZH-CN_TOPIC_0000002568693026)、[PRelu](#ZH-CN_TOPIC_0000002568693026)、[CumSum](#ZH-CN_TOPIC_0000002599292569)、[ReverseSequence](#ZH-CN_TOPIC_0000002599187919)、[CumSum](#ZH-CN_TOPIC_0000002568533372)、[ReverseSequence](#ZH-CN_TOPIC_0000002599187805)、[Einsum](#ZH-CN_TOPIC_0000002599307751)”。<br>更新“[Relu6](#ZH-CN_TOPIC_0000002574010852)、[LeakyRelu](#ZH-CN_TOPIC_0000002604689955)、[HardSwish](#ZH-CN_TOPIC_0000002574309498)、[LeakyRelu](#ZH-CN_TOPIC_0000002574170496)、[HardSwish](#ZH-CN_TOPIC_0000002574469146)、[Swish](#ZH-CN_TOPIC_0000002605108551)”。<br>更新“[LogicalAnd](#ZH-CN_TOPIC_0000002574976868)、[Equal](#ZH-CN_TOPIC_0000002605336325)、[GreaterEqual](#ZH-CN_TOPIC_0000002574817236)、[Greater](#ZH-CN_TOPIC_0000002605456261)、[LessEqual](#ZH-CN_TOPIC_0000002574976872)、[Less](#ZH-CN_TOPIC_0000002605336331)、[NotEqual](#ZH-CN_TOPIC_0000002574817240)、[LogicalNot](#ZH-CN_TOPIC_0000002605456267)、[LogicalOr](#ZH-CN_TOPIC_0000002574976878)、[And](#ZH-CN_TOPIC_0000002574578826) 、[GreaterOrEqual](#ZH-CN_TOPIC_0000002605377849)、[Greater](#ZH-CN_TOPIC_0000002574738452)、[LessOrEqual](#ZH-CN_TOPIC_0000002574578828)、[Less](#ZH-CN_TOPIC_0000002605257909)、[Not](#ZH-CN_TOPIC_0000002605377851)、[Or](#ZH-CN_TOPIC_0000002574738488)、[Xor](#ZH-CN_TOPIC_0000002574578874)”。<br>更新“[Dropout](#ZH-CN_TOPIC_0000002659215655) [Identity](#ZH-CN_TOPIC_0000002628696446) [GatherElements](#ZH-CN_TOPIC_0000002659095703) [ReduceLogSum](#ZH-CN_TOPIC_0000002628856352) [ReduceLogSumExp](#ZH-CN_TOPIC_0000002659215657) [Expand](#ZH-CN_TOPIC_0000002628696448) [Elu](#ZH-CN_TOPIC_0000002660394575) [Elu](#ZH-CN_TOPIC_0000002660274969)”。<br>更新“[DepthToSpace](#ZH-CN_TOPIC_0000002629955352) [SpaceToDepth](#ZH-CN_TOPIC_0000002660274511) [GRU](#ZH-CN_TOPIC_0000002631448488) [DepthToSpace](#ZH-CN_TOPIC_0000002660395017) [SpaceToDepth](#ZH-CN_TOPIC_0000002630115702)”。 |
-| 03 | 2026-03-24 | 新增Onnx/TFLite算子规格：<br>更新“[ArgMax](#ZH-CN_TOPIC_0000002510106182)、[ArgMin](#ZH-CN_TOPIC_0000002541586163)、[ArgMax](#ZH-CN_TOPIC_0000002509946184)、[ArgMin](#ZH-CN_TOPIC_0000002541666173)”。<br>更新“[Div](#ZH-CN_TOPIC_0000002516261490)、[Clip](#ZH-CN_TOPIC_0000002552815891)、[Cast](#ZH-CN_TOPIC_0000002526464964)、[Div](#ZH-CN_TOPIC_0000002516421386)、[Cast](#ZH-CN_TOPIC_0000002557544885)”。<br>更新“[ReduceMax](#ZH-CN_TOPIC_0000002557401349)、[ReduceMin](#ZH-CN_TOPIC_0000002526441430)、[ReduceSum](#ZH-CN_TOPIC_0000002557481311)、[ReduceMean](#ZH-CN_TOPIC_0000002526281478)、[ReduceMax](#ZH-CN_TOPIC_0000002526421590)、[Sum](#ZH-CN_TOPIC_0000002557400507)、[Mean](#ZH-CN_TOPIC_0000002557400907)”。<br>更新“[Quantize](#ZH-CN_TOPIC_0000002557589767)、[Dequantize](#ZH-CN_TOPIC_0000002526509914)”。<br>更新“[Conv优化](#ZH-CN_TOPIC_0000002531633886)”。 |
-| 02 | 2025-12-18 | 新增Onnx/TFLite算子规格：<br>更新“[Squeeze](#ZH-CN_TOPIC_0000002482800962)、[Unsqueeze](#ZH-CN_TOPIC_0000002482804754)、[Flatten](#ZH-CN_TOPIC_0000002515124725)、[Squeeze](#ZH-CN_TOPIC_0000002515130287)、[ExpandDims](#ZH-CN_TOPIC_0000002482930280)、[Slice](#ZH-CN_TOPIC_0000002528453623) [Slice](#ZH-CN_TOPIC_0000002528693597)”。<br>更新“[Abs](#ZH-CN_TOPIC_0000002485239888)、[Ceil](#ZH-CN_TOPIC_0000002517399797)、[Cos](#ZH-CN_TOPIC_0000002517479775)、[Exp](#ZH-CN_TOPIC_0000002485399854)、[Floor](#ZH-CN_TOPIC_0000002485239890)、[Log](#ZH-CN_TOPIC_0000002517399799)、[Round](#ZH-CN_TOPIC_0000002517479777)、[Sin](#ZH-CN_TOPIC_0000002485399856)、[Sqrt](#ZH-CN_TOPIC_0000002485239892)、[Abs](#ZH-CN_TOPIC_0000002485399132)、[Ceil](#ZH-CN_TOPIC_0000002517479769)、[Cos](#ZH-CN_TOPIC_0000002485399848)、[Exp](#ZH-CN_TOPIC_0000002485239884)、[Floor](#ZH-CN_TOPIC_0000002517399793)、[Log](#ZH-CN_TOPIC_0000002517479771)、[Round](#ZH-CN_TOPIC_0000002485399850)、[Rsqrt](#ZH-CN_TOPIC_0000002485239886)、[Sin](#ZH-CN_TOPIC_0000002517399795)、[Sqrt](#ZH-CN_TOPIC_0000002517479773)、[Square](#ZH-CN_TOPIC_0000002485399852)”。<br>更新“[BatchNormalization](#ZH-CN_TOPIC_0000002487717084)、[LayerNormalization](#ZH-CN_TOPIC_0000002519876961)、[LpNormalization](#ZH-CN_TOPIC_0000002519796953)、[L2Normalization](#ZH-CN_TOPIC_0000002487557124)”<br>更新“[GlobalMaxPool](#ZH-CN_TOPIC_0000002497018654)、[GlobalAveragePool](#ZH-CN_TOPIC_0000002496698634)”。<br>更新“[DepthwiseConv2D](#ZH-CN_TOPIC_0000002529736261)、[Transpose](#ZH-CN_TOPIC_0000002498475622)、[Transpose](#ZH-CN_TOPIC_0000002498635600)”。 |
+| 05 | 2026-11-30 | 更新训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新FP32训练loss支持列表。<br>新增多模型量化参数按模型索引配置说明。 |
+| 04 | 2026-11-20 | 新增“[逐层量化控制](#layer_quant_control)”章节：黑名单/白名单逐层量化配置方法、按原始模型算子名与算子类型配置的匹配规则、逐层量化决策报告（CONFIG_UNMATCHED/FUSED_INVALID状态行与严格模式）说明。在“[基础功能参数](#ZH-CN_TOPIC_0000002320066172)”的--configFile参数表中新增skip_quant_node、quant_node、quant_op_type、skip_quant_op_type、layer_decision_report、layer_decision_strict配置项。 |
+| 03 | 2026-07-30 | 新增训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新QAS INT8量化训练配置、FP32训练配置。<br>在“[参数说明](#ZH-CN_TOPIC_0000002319906348)”中更新训练参数，新增MSE loss和Adam优化器参数。 |
+| 02 | 2026-07-03 | 更新“[设置环境变量](#ZH-CN_TOPIC_0000002353775693)、[限制与约束](#ZH-CN_TOPIC_0000002319976756)”。<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新[5](#设置Micro配置项)。<br>新增“[ARM平台编译部署](#ZH-CN_TOPIC_0000002590121500)”小节。<br>在“[输入选项](#ZH-CN_TOPIC_0000002353985081)”中更新[表1](#table3808173922715)。<br>新增“[专题](#ZH-CN_TOPIC_0000002562713759)”章节。 |
 | 01 | 2025-10-30 | 第一次正式版本发布。 |
 
-# Converter\_lite工具使用环境搭建<a name="ZH-CN_TOPIC_0000002353769641" id="ZH-CN_TOPIC_0000002353769641"></a>
+## Converter\_lite工具使用环境搭建<a name="ZH-CN_TOPIC_0000002353769641" id="ZH-CN_TOPIC_0000002353769641"></a>
 
 -   **[获取converter\_lite转换工具](#ZH-CN_TOPIC_0000002353895485)**  
 
@@ -85,13 +85,13 @@
 
 -   **[限制与约束](#ZH-CN_TOPIC_0000002319976756)**  
 
-## 获取converter\_lite转换工具<a name="ZH-CN_TOPIC_0000002353895485" id="ZH-CN_TOPIC_0000002353895485"></a>
+### 获取converter\_lite转换工具<a name="ZH-CN_TOPIC_0000002353895485" id="ZH-CN_TOPIC_0000002353895485"></a>
 
 工具包获取：converter\_lite工具位于发布包的“mindspore-enterprise-lite-\{version\}-linux-x64/tools/converter/converter/converter\_lite”路径下，其中“version”为软件版本号。
 
 本文档以converter\_lite转换工具的使用为例进行说明。
 
-## 设置环境变量<a name="ZH-CN_TOPIC_0000002353775693" id="ZH-CN_TOPIC_0000002353775693"></a>
+### 设置环境变量<a name="ZH-CN_TOPIC_0000002353775693" id="ZH-CN_TOPIC_0000002353775693"></a>
 
 使用export方式设置环境变量后，环境变量仅在当前窗口有效。如果用户之前已在.bashrc文件中设置过环境变量，则需要在执行上述命令前，先手动删除原来设置的环境变量。
 
@@ -125,7 +125,7 @@ export HISPARK_RISCV_TOOLCHAIN_PATH=${sdk_install_path}/tools/bin/compiler/riscv
 export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musleabi/arm-v01c01-linux-musleabi-gcc/
 ```
 
-## 限制与约束<a name="ZH-CN_TOPIC_0000002319976756" id="ZH-CN_TOPIC_0000002319976756"></a>
+### 限制与约束<a name="ZH-CN_TOPIC_0000002319976756" id="ZH-CN_TOPIC_0000002319976756"></a>
 
 关于工具链版本的约束要求，如[表1](#table189802570121)所示。
 
@@ -158,16 +158,6 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
 <td class="cellrowborder" valign="top" width="50%" headers="mcps1.2.3.1.2 "><p id="p17527319106"><a name="p17527319106"></a><a name="p17527319106"></a>(build ver100.090 2023-05-17) 7.3.0</p>
 </td>
 </tr>
-<tr id="row352812516528"><td class="cellrowborder" valign="top" width="50%" headers="mcps1.2.3.1.1 "><p id="p105295259523"><a name="p105295259523"></a><a name="p105295259523"></a>arm-linux-musleabi-gcc</p>
-</td>
-<td class="cellrowborder" valign="top" width="50%" headers="mcps1.2.3.1.2 "><p id="p125291225105214"><a name="p125291225105214"></a><a name="p125291225105214"></a>(musl-1.2.3 linux-5.10 V12CS61.003.020  2024-01-16 12:00:00) 10.3.0</p>
-</td>
-</tr>
-<tr id="row41921831195219"><td class="cellrowborder" valign="top" width="50%" headers="mcps1.2.3.1.1 "><p id="p5193153119526"><a name="p5193153119526"></a><a name="p5193153119526"></a>arm-linux-musleabi-g++</p>
-</td>
-<td class="cellrowborder" valign="top" width="50%" headers="mcps1.2.3.1.2 "><p id="p15193203165218"><a name="p15193203165218"></a><a name="p15193203165218"></a>(musl-1.2.3 linux-5.10 V12CS61.003.020  2024-01-16 12:00:00) 10.3.0</p>
-</td>
-</tr>
 <tr id="row2982557181213"><td class="cellrowborder" valign="top" width="50%" headers="mcps1.2.3.1.1 "><p id="p2753431131020"><a name="p2753431131020"></a><a name="p2753431131020"></a>Ubuntu</p>
 </td>
 <td class="cellrowborder" valign="top" width="50%" headers="mcps1.2.3.1.2 "><p id="p19753113191012"><a name="p19753113191012"></a><a name="p19753113191012"></a>22.04 及以上</p>
@@ -176,13 +166,13 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
 </tbody>
 </table>
 
-# 快速入门<a name="ZH-CN_TOPIC_0000002319973524" id="ZH-CN_TOPIC_0000002319973524"></a>
+## 快速入门<a name="ZH-CN_TOPIC_0000002319973524" id="ZH-CN_TOPIC_0000002319973524"></a>
 
-本章节以TFLite与ONNX框架的MNIST模型转换为例，演示如何快速转换生成Micro工程推理代码。
+本章节以TFLite与ONNX框架的MNIST模型转换为例，演示如何快速转换生成Micro工程推理代码。转换工具算子支持情况，请参见[《HiSpark.AI CPU算子规格清单》](<../HiSpark.AI CPU算子规格清单/HiSpark.AI CPU算子规格清单.md>)。
 
 -   **[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)**  
 
-## 开源框架的TFLite/ONNX模型转换为Micro工程<a name="ZH-CN_TOPIC_0000002353945877" id="ZH-CN_TOPIC_0000002353945877"></a>
+### 开源框架的TFLite/ONNX模型转换为Micro工程<a name="ZH-CN_TOPIC_0000002353945877" id="ZH-CN_TOPIC_0000002353945877"></a>
 
 1.  获取开源框架MNIST网络模型。
     -   TFLite模型：从链接中获取MNIST网络的模型文件：[mnist网络模型](https://download.mindspore.cn/model_zoo/official/lite/quick_start/micro/mnist.tar.gz)，下载后解压得到mnist.tflite、mnist.tflite.ms.bin（MNIST输入数据）、mnist.tflite.ms.out（标杆输出数据，可用于精度对比）。该模型为已经训练完成的MNIST分类模型，为TFLite模型，将mnist.tflite模型拷贝到开发环境任意目录，例如上传到“$HOME/module/”目录下。
@@ -295,8 +285,8 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     train_mode=qas_int8
     #是否输出训练图和内存规划信息
     dump_training_graph=false
-    #当前仅支持softmax_cross_entropy
-    loss=softmax_cross_entropy
+    #当前仅支持cross_entropy
+    loss=cross_entropy
     #标签张量名称
     label_tensor_name=label
     #当前仅支持sgd_with_momentum
@@ -326,8 +316,10 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     [train]
     #FP32训练模式；配置后自动生成训练模式Micro工程
     train_mode=fp32
-    #支持softmax_cross_entropy、mean_squared_error
-    loss=softmax_cross_entropy
+    #支持的FP32训练loss：
+    #mean_squared_error、cross_entropy、nll_loss、bce_with_logits、
+    #bce_loss、probability_nll_loss
+    loss=cross_entropy
     #标签或目标张量名称
     label_tensor_name=label
     #支持sgd_with_momentum、adam
@@ -342,6 +334,59 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
 
     使用Adam优化器时，将`optimizer`配置为`adam`，并删除`momentum`。Adam参数`beta1`、`beta2`和`epsilon`
     可以省略，默认值依次为0.9、0.999和1e-8。
+
+    场景五：多模型转换。以下配置仅为示例，请将`<CONFIG_DIR>`、`<OUTPUT_DIR>`、`<MODEL_0>`、`<MODEL_1>`、`<MODEL_2>`和`<CALIBRATION_DIR>`替换为实际路径和文件名。多模型必须通过.cfg文件配置，使用多个名称相同的`[model_param]`配置模型，工具按照各`[model_param]`在文件中的出现顺序转换。每个`[model_param]`必须配置`fmk`和`modelFile`。
+
+    ```
+    # 以下为配置示例，请按实际工程替换占位符
+    # 文件名示例：<CONFIG_DIR>/multi_model.cfg
+    [micro_param]
+    enable_micro=true
+    target=RISCV
+    support_parallel=false
+    save_path=<OUTPUT_DIR>/
+    project_name=multi_model
+
+    # 第一个模型（模型索引为0）
+    [model_param]
+    fmk=TFLITE
+    modelFile=<MODEL_0>
+    inputDataType=FLOAT
+    outputDataType=FLOAT
+    inputDataFormat=NHWC
+
+    # 第二个模型（模型索引为1）
+    [model_param]
+    fmk=ONNX
+    modelFile=<MODEL_1>
+    inputDataType=FLOAT
+    outputDataType=FLOAT
+    inputDataFormat=NCHW
+
+    # 第三个模型（模型索引为2），使用索引量化段覆盖该模型的量化参数
+    [model_param]
+    fmk=ONNX
+    modelFile=<MODEL_2>
+    inputDataType=FLOAT
+    outputDataType=FLOAT
+    inputDataFormat=NCHW
+    [common_quant_param_2]
+    quant_type=FULL_QUANT
+    bit_num=8
+    [data_preprocess_param_2]
+    calibrate_path=input:<CALIBRATION_DIR>
+    calibrate_size=<CALIBRATION_SIZE>
+    input_type=BIN
+    [full_quant_param_2]
+    activation_quant_method=MAX_MIN
+    bias_correction=true
+    enable_all_ops=true
+    ```
+
+    >![](public_sys-resources/icon-notice.gif) **须知：**
+    >-   每个模型在.cfg中使用一个`[model_param]`配置段，模型按照这些配置段在文件中的出现顺序处理，模型索引从0开始。
+    >-   多模型量化参数默认使用全局的`[common_quant_param]`、`[data_preprocess_param]`、`[full_quant_param]`和`[weight_quant_param]`配置；需要为模型索引为`N`的模型单独配置时，在对应段名称后追加`_N`，例如模型索引为2时使用`[common_quant_param_2]`、`[data_preprocess_param_2]`和`[full_quant_param_2]`。
+    >-   索引量化段紧跟对应的`[model_param]`配置，未配置索引段的模型继续使用全局量化参数。
 
 6.  执行如下命令生成Micro工程代码（如下命令中使用的目录以及文件均为样例，请以实际为准）**。**
     1.  TFLite模型converter\_lite转换命令：
@@ -358,7 +403,16 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
         ./converter_lite --fmk=ONNX --modelFile=mnist-7.onnx --outputFile=mnist --configFile=micro.cfg --inputDataFormat=NCHW --outputDataFormat=NCHW --inputDataType=FLOAT --outputDataType=FLOAT
         ```
 
-    3.  运行成功后的结果显示为：
+    3.  多模型converter\_lite转换命令：
+
+        ```
+        #模型级配置从multi_model.cfg的各[model_param]读取
+        ./converter_lite --configFile=multi_model.cfg
+        ```
+
+        多模型不是命令行参数与配置文件的通用合并模式。检测到`[model_param]`后，每个模型仅使用该配置段中的模型级参数，不继承命令行的`--fmk`、`--modelFile`、`--inputDataType`、`--outputDataType`和`--inputDataFormat`等参数；多模型工程输出路径由`[micro_param]`中的`save_path`和`project_name`确定，不使用`--outputFile`。
+
+    4.  运行成功后的结果显示为：
 
         ```
         CONVERT RESULT SUCCESS:0
@@ -366,13 +420,13 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
 
 7.  若想快速体验转换后的Micro工程代码的编译与推理，请准备好环境、符合模型输入要求的\*.bin输入数据以及Micro工程代码，具体操作请参见“[初级功能](#ZH-CN_TOPIC_0000002319904560)”章节。
 
-# 基础知识<a name="ZH-CN_TOPIC_0000002319816916" id="ZH-CN_TOPIC_0000002319816916"></a>
+## 基础知识<a name="ZH-CN_TOPIC_0000002319816916" id="ZH-CN_TOPIC_0000002319816916"></a>
 
 -   **[工具功能架构](#ZH-CN_TOPIC_0000002320039182)**  
 
 -   **[工具运行流程](#ZH-CN_TOPIC_0000002353838137)**  
 
-## 工具功能架构<a name="ZH-CN_TOPIC_0000002320039182" id="ZH-CN_TOPIC_0000002320039182"></a>
+### 工具功能架构<a name="ZH-CN_TOPIC_0000002320039182" id="ZH-CN_TOPIC_0000002320039182"></a>
 
 converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
 
@@ -386,7 +440,7 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
 3.  生成模型权重数据、头文件与C源码等Micro工程代码。
 4.  通过gcc或者RISCV交叉编译工具链生成静态库文件，并将其上传到指定平台执行推理。
 
-## 工具运行流程<a name="ZH-CN_TOPIC_0000002353838137" id="ZH-CN_TOPIC_0000002353838137"></a>
+### 工具运行流程<a name="ZH-CN_TOPIC_0000002353838137" id="ZH-CN_TOPIC_0000002353838137"></a>
 
 使用converter\_lite工具将模型转成Micro工程代码的总体流程如[图1](#fig1738314214294)所示。
 
@@ -401,7 +455,7 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
 4.  使用converter\_lite工具进行模型转换，生成Micro工程代码。
 5.  编译Micro工程。
 
-# 初级功能<a name="ZH-CN_TOPIC_0000002319904560" id="ZH-CN_TOPIC_0000002319904560"></a>
+## 初级功能<a name="ZH-CN_TOPIC_0000002319904560" id="ZH-CN_TOPIC_0000002319904560"></a>
 
 本章节介绍如何在“[基础知识](#ZH-CN_TOPIC_0000002319816916)”Micro工程代码的基础上进行编译部署推理。当前支持模型规格如下：
 
@@ -421,7 +475,7 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
 
 -   **[基于x86\_64平台精度调试](#ZH-CN_TOPIC_0000002320125106)**  
 
-## RISCV平台编译部署<a name="ZH-CN_TOPIC_0000002354163653" id="ZH-CN_TOPIC_0000002354163653"></a>
+### RISCV平台编译部署<a name="ZH-CN_TOPIC_0000002354163653" id="ZH-CN_TOPIC_0000002354163653"></a>
 
 本节以FP32的mnist.onnx模型为例，介绍如何利用生成的Micro INT8量化推理代码，并在RISCV平台部署推理。
 
@@ -485,7 +539,7 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
 
 6.  将编译产物libnet.a与libmicro\_runtime.a上传至海思工具包再次编译得到编译产物\*.fwpkg文件。然后，使用海思工具在Windows平台烧录推理，具体步骤请参考对应的application/samples/ai中的readme.md。
 
-## ARM平台编译部署<a name="ZH-CN_TOPIC_0000002590121500" id="ZH-CN_TOPIC_0000002590121500"></a>
+### ARM平台编译部署<a name="ZH-CN_TOPIC_0000002590121500" id="ZH-CN_TOPIC_0000002590121500"></a>
 
 本节以FP32的mnist.onnx模型为例，介绍如何利用生成的Micro INT8量化推理代码，并在ARM平台部署推理。
 
@@ -549,14 +603,14 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
 
 6.  将编译产物libnet.a与libmicro\_runtime.a上传至海思工具包再次编译得到编译产物\*.fwpkg文件。然后，使用海思工具在Windows平台烧录推理，具体步骤请参考对应的application/samples/ai中的readme.md。
 
-## 基于x86\_64平台精度调试<a name="ZH-CN_TOPIC_0000002320125106" id="ZH-CN_TOPIC_0000002320125106"></a>
+### 基于x86\_64平台精度调试<a name="ZH-CN_TOPIC_0000002320125106" id="ZH-CN_TOPIC_0000002320125106"></a>
 
 本节以mnist.tflite模型为例，介绍在x86\_64平台上的编译和部署过程（x86部署可以为板端调试提供精度标杆）。
 
 1.  使用converter\_lite工具将开源框架模型转换为Micro工程，请参见“[快速入门](#ZH-CN_TOPIC_0000002319973524)”章节
 
     >![](public_sys-resources/icon-notice.gif) **须知：** 
-    >-   在使用converter\_lite转换命令时，--fmk选项必须与AI模型的开源框架对应，否则将导致转换失败，且需要配置--encryption=false参数。
+    >-   在使用converter\_lite转换命令时，--fmk选项必须与AI模型的开源框架对应，否则将导致转换失败。
     >-   micro.cfg的target必须选择x86，且需要按照“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”章节中的[5](#设置Micro配置项)场景一进行配置。
 
 1.  切换到Micro工程目录。
@@ -691,7 +745,7 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
         ========run success=======
         ```
 
-# 参数说明<a name="ZH-CN_TOPIC_0000002319906348" id="ZH-CN_TOPIC_0000002319906348"></a>
+## 参数说明<a name="ZH-CN_TOPIC_0000002319906348" id="ZH-CN_TOPIC_0000002319906348"></a>
 
 -   **[总体约束](#ZH-CN_TOPIC_0000002353985077)**  
 
@@ -699,7 +753,7 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
 
 -   **[基础功能参数](#ZH-CN_TOPIC_0000002320066172)**  
 
-## 总体约束<a name="ZH-CN_TOPIC_0000002353985077" id="ZH-CN_TOPIC_0000002353985077"></a>
+### 总体约束<a name="ZH-CN_TOPIC_0000002353985077" id="ZH-CN_TOPIC_0000002353985077"></a>
 
 针对converter\_lite转换工具总体约束如下：
 
@@ -707,7 +761,7 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
 -   开源框架模型类型应与--fmk配置参数名称必须保持一致（包括大小写）。
 -   在使用全量化转换时，必须构建校准输入数据集，且按照模型的输入名称设置Micro配置项。校准数据集和实际输入格式为BIN（即数据类型为.bin二进制文件），并且该路径下不允许存在其他格式文件。
 
-## 参数概览<a name="ZH-CN_TOPIC_0000002354104885" id="ZH-CN_TOPIC_0000002354104885"></a>
+### 参数概览<a name="ZH-CN_TOPIC_0000002354104885" id="ZH-CN_TOPIC_0000002354104885"></a>
 
 >![](public_sys-resources/icon-notice.gif) **须知：** 
 >-   如果通过./converter\_lite --help命令查询出的参数未在[表1](#table54678511574)中解释，则说明该参数预留或者适用于其他芯片版本，用户无需关注。
@@ -754,9 +808,9 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 </tr>
 <tr id="row1946911511176"><td class="cellrowborder" valign="top" width="30.65%" headers="mcps1.2.6.1.1 "><p id="p44691051370"><a name="p44691051370"></a><a name="p44691051370"></a>--modelFile<MODELFILE></p>
 </td>
-<td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p846935120717"><a name="p846935120717"></a><a name="p846935120717"></a>是</p>
+<td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p846935120717"><a name="p846935120717"></a><a name="p846935120717"></a>单模型：是；多模型：否</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p9469135110713"><a name="p9469135110713"></a><a name="p9469135110713"></a>输入模型的路径。</p>
+<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p9469135110713"><a name="p9469135110713"></a><a name="p9469135110713"></a>单模型输入模型的路径。多模型在.cfg文件的各[model_param]中配置modelFile。</p>
 </td>
 <td class="cellrowborder" valign="top" width="20.73%" headers="mcps1.2.6.1.4 "><p id="p746918516712"><a name="p746918516712"></a><a name="p746918516712"></a>-</p>
 </td>
@@ -765,9 +819,9 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 </tr>
 <tr id="row204696511578"><td class="cellrowborder" valign="top" width="30.65%" headers="mcps1.2.6.1.1 "><p id="p9469135112711"><a name="p9469135112711"></a><a name="p9469135112711"></a>--outputFile<OUTPUTFILE></p>
 </td>
-<td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p84691551272"><a name="p84691551272"></a><a name="p84691551272"></a>是</p>
+<td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p84691551272"><a name="p84691551272"></a><a name="p84691551272"></a>单模型：是；多模型：否</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p1446925111720"><a name="p1446925111720"></a><a name="p1446925111720"></a>转成Micro工程代码的路径。</p>
+<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p1446925111720"><a name="p1446925111720"></a><a name="p1446925111720"></a>单模型转成Micro工程代码的路径。多模型工程输出路径由[micro_param]中的save_path和project_name配置。</p>
 </td>
 <td class="cellrowborder" valign="top" width="20.73%" headers="mcps1.2.6.1.4 "><p id="p946911511975"><a name="p946911511975"></a><a name="p946911511975"></a>-</p>
 </td>
@@ -778,22 +832,11 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 </td>
 <td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p15470135114711"><a name="p15470135114711"></a><a name="p15470135114711"></a>是</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p204701751570"><a name="p204701751570"></a><a name="p204701751570"></a>设置转换Micro工程的配置项。</p>
+<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p204701751570"><a name="p204701751570"></a><a name="p204701751570"></a>设置转换Micro工程的配置项。多模型时在该文件中重复配置多个[model_param]。</p>
 </td>
 <td class="cellrowborder" valign="top" width="20.73%" headers="mcps1.2.6.1.4 "><p id="p14470115119718"><a name="p14470115119718"></a><a name="p14470115119718"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="12.33%" headers="mcps1.2.6.1.5 "><p id="p15470951875"><a name="p15470951875"></a><a name="p15470951875"></a>-</p>
-</td>
-</tr>
-<tr id="row44706511273"><td class="cellrowborder" valign="top" width="30.65%" headers="mcps1.2.6.1.1 "><p id="p94709511173"><a name="p94709511173"></a><a name="p94709511173"></a>--encryption<ENCRYPTION></p>
-</td>
-<td class="cellrowborder" valign="top" width="9.35%" headers="mcps1.2.6.1.2 "><p id="p1470185115717"><a name="p1470185115717"></a><a name="p1470185115717"></a>是</p>
-</td>
-<td class="cellrowborder" valign="top" width="26.939999999999998%" headers="mcps1.2.6.1.3 "><p id="p44707511475"><a name="p44707511475"></a><a name="p44707511475"></a>不支持设置，取值范围暂不支持true，使用时必须配置为false。</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.73%" headers="mcps1.2.6.1.4 "><p id="p0470105110715"><a name="p0470105110715"></a><a name="p0470105110715"></a>false</p>
-</td>
-<td class="cellrowborder" valign="top" width="12.33%" headers="mcps1.2.6.1.5 "><p id="p583795215246"><a name="p583795215246"></a><a name="p583795215246"></a>-</p>
 </td>
 </tr>
 <tr id="row125531536196"><td class="cellrowborder" valign="top" width="30.65%" headers="mcps1.2.6.1.1 "><p id="p1655313151916"><a name="p1655313151916"></a><a name="p1655313151916"></a>--inputDataFormat</p>
@@ -953,7 +996,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 </tbody>
 </table>
 
-## 基础功能参数<a name="ZH-CN_TOPIC_0000002320066172" id="ZH-CN_TOPIC_0000002320066172"></a>
+### 基础功能参数<a name="ZH-CN_TOPIC_0000002320066172" id="ZH-CN_TOPIC_0000002320066172"></a>
 
 -   **[总体选项](#ZH-CN_TOPIC_0000002319906352)**  
 
@@ -961,7 +1004,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
 -   **[输出选项](#ZH-CN_TOPIC_0000002354104889)**  
 
-### 总体选项<a name="ZH-CN_TOPIC_0000002319906352" id="ZH-CN_TOPIC_0000002319906352"></a>
+#### 总体选项<a name="ZH-CN_TOPIC_0000002319906352" id="ZH-CN_TOPIC_0000002319906352"></a>
 
 **--help<a name="section12231581328"></a>**
 
@@ -992,7 +1035,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
     无
 
-### 输入选项<a name="ZH-CN_TOPIC_0000002353985081" id="ZH-CN_TOPIC_0000002353985081"></a>
+#### 输入选项<a name="ZH-CN_TOPIC_0000002353985081" id="ZH-CN_TOPIC_0000002353985081"></a>
 
 **--fmk=<FMK\><a name="section1072137133513"></a>**
 
@@ -1029,7 +1072,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
 -   功能说明
 
-    输入模型的路径。
+    单模型输入模型的路径。多模型时不使用命令行参数`--modelFile`，应在.cfg文件的各`[model_param]`中配置`modelFile`。
 
 -   关联参数
 
@@ -1052,13 +1095,13 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
 -   依赖约束
 
-    无
+    单模型时`--modelFile`应与`--fmk`对应；多模型时每个`[model_param]`必须同时配置`fmk`和`modelFile`。
 
 **--configFile=<CONFIGFILE\><a name="section12138185893618"></a>**
 
 -   功能说明
 
-    设置转换Micro工程的配置项。
+    设置转换Micro工程的配置项。多模型转换时，通过该文件中的多个`[model_param]`配置各模型。
 
 -   关联参数
 
@@ -1074,6 +1117,10 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     >-   如果需要使用全量化，需要配置[表1](#table3808173922715)中除debug\_mode以外的参数。quant\_type需要配置为FULL\_QUANT，bit\_num默认配置为8，bias\_correction默认配置为true，enable\_all\_ops默认配置为false。
     >-   全量化时配置calibrate\_path必须符合“input\_name\_1:input\_1\_dir,input\_name\_2:input\_2\_dir.... ”输入格式，且input\_name\_1、input\_name\_2等的输入数量与名称必须与开源框架AI模型的输入数量和名称相符合。
     >-   全量化时配置的calibrate\_size必须与calibrate\_path每个数据集目录元素数量相同。
+    >-   多模型时，.cfg中只能使用`[micro_param]`和重复的`[model_param]`。每个`[model_param]`必须包含`fmk`和`modelFile`，可选参数仅支持`inputDataType`、`outputDataType`、`fp16`、`trainModel`、`inputShape`、`inputDataFormat`、`infer`和区分大小写的`NoFusion`。
+    >-   多模型不是命令行参数与配置文件的通用合并模式。检测到`[model_param]`后，每个模型仅使用对应配置段的模型级参数，不继承命令行中的`--fmk`、`--modelFile`、输入/输出数据类型及输入格式等参数。
+    >-   多模型量化参数默认使用全局的`[common_quant_param]`、`[data_preprocess_param]`、`[full_quant_param]`和`[weight_quant_param]`配置；需要为模型索引为`N`的模型单独配置时，在对应段名称后追加`_N`，例如模型索引为2时使用`[common_quant_param_2]`、`[data_preprocess_param_2]`和`[full_quant_param_2]`。
+    >-   索引量化段紧跟对应的`[model_param]`配置，未配置索引段的模型继续使用全局量化参数。
 
     **表 1**  micro.cfg配置项参数概览
 
@@ -1149,7 +1196,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p781118399279"><a name="p781118399279"></a><a name="p781118399279"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p10811143932712"><a name="p10811143932712"></a><a name="p10811143932712"></a>公共量化参数，仅全量化时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p10811143932712"><a name="p10811143932712"></a><a name="p10811143932712"></a>公共量化参数，仅全量化时选择；其中layer_decision_report与layer_decision_strict也可在未配置量化参数的预览转换中使用。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p78117399278"><a name="p78117399278"></a><a name="p78117399278"></a>-</p>
     </td>
@@ -1176,6 +1223,72 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p10359162515326"><a name="p10359162515326"></a><a name="p10359162515326"></a>8</p>
     </td>
     <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p28121139122713"><a name="p28121139122713"></a><a name="p28121139122713"></a>-</p>
+    </td>
+    </tr>
+    <tr id="row_lq_skip_quant_node"><td class="cellrowborder" valign="top" width="19.55%" headers="mcps1.2.6.1.1 "><p id="p_lq_skip_quant_node"><a name="p_lq_skip_quant_node"></a><a name="p_lq_skip_quant_node"></a>skip_quant_node</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_skip1"><a name="p_lq_skip1"></a><a name="p_lq_skip1"></a>否</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_skip2"><a name="p_lq_skip2"></a><a name="p_lq_skip2"></a>设置无需量化的算子名称黑名单，多个算子之间用英文逗号分割，命中的层保持fp32推理。名称优先按原始模型算子名与被融合吸收的算子名匹配，并存量兼容转换后算子名（如AVERAGE_POOL_2D-37），仅全量化时选择，详见“[逐层量化控制](#layer_quant_control)”。</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_skip3"><a name="p_lq_skip3"></a><a name="p_lq_skip3"></a>-</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p_lq_skip4"><a name="p_lq_skip4"></a><a name="p_lq_skip4"></a>-</p>
+    </td>
+    </tr>
+    <tr id="row_lq_quant_node"><td class="cellrowborder" valign="top" width="19.55%" headers="mcps1.2.6.1.1 "><p id="p_lq_quant_node"><a name="p_lq_quant_node"></a><a name="p_lq_quant_node"></a>quant_node</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_qn1"><a name="p_lq_qn1"></a><a name="p_lq_qn1"></a>否</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_qn2"><a name="p_lq_qn2"></a><a name="p_lq_qn2"></a>设置参与量化的算子名称白名单，多个算子之间用英文逗号分割，仅命中的层参与量化。与黑名单互斥，不可同时配置，仅全量化时选择。</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_qn3"><a name="p_lq_qn3"></a><a name="p_lq_qn3"></a>-</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p_lq_qn4"><a name="p_lq_qn4"></a><a name="p_lq_qn4"></a>-</p>
+    </td>
+    </tr>
+    <tr id="row_lq_quant_op_type"><td class="cellrowborder" valign="top" width="19.55%" headers="mcps1.2.6.1.1 "><p id="p_lq_quant_op_type"><a name="p_lq_quant_op_type"></a><a name="p_lq_quant_op_type"></a>quant_op_type</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_qot1"><a name="p_lq_qot1"></a><a name="p_lq_qot1"></a>否</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_qot2"><a name="p_lq_qot2"></a><a name="p_lq_qot2"></a>设置参与量化的算子类型白名单，多个类型之间用英文逗号分割，仅命中的层参与量化。与黑名单互斥，不可同时配置，仅全量化时选择。</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_qot3"><a name="p_lq_qot3"></a><a name="p_lq_qot3"></a>-</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p_lq_qot4"><a name="p_lq_qot4"></a><a name="p_lq_qot4"></a>-</p>
+    </td>
+    </tr>
+    <tr id="row_lq_skip_quant_op_type"><td class="cellrowborder" valign="top" width="19.55%" headers="mcps1.2.6.1.1 "><p id="p_lq_skip_quant_op_type"><a name="p_lq_skip_quant_op_type"></a><a name="p_lq_skip_quant_op_type"></a>skip_quant_op_type</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_sot1"><a name="p_lq_sot1"></a><a name="p_lq_sot1"></a>否</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_sot2"><a name="p_lq_sot2"></a><a name="p_lq_sot2"></a>设置无需量化的算子类型黑名单，多个类型之间用英文逗号分割，命中的层保持fp32推理，仅全量化时选择。</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_sot3"><a name="p_lq_sot3"></a><a name="p_lq_sot3"></a>-</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p_lq_sot4"><a name="p_lq_sot4"></a><a name="p_lq_sot4"></a>-</p>
+    </td>
+    </tr>
+    <tr id="row_lq_layer_decision_report"><td class="cellrowborder" valign="top" width="19.55%" headers="mcps1.2.6.1.1 "><p id="p_lq_layer_decision_report"><a name="p_lq_layer_decision_report"></a><a name="p_lq_layer_decision_report"></a>layer_decision_report</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_rpt1"><a name="p_lq_rpt1"></a><a name="p_lq_rpt1"></a>否</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_rpt2"><a name="p_lq_rpt2"></a><a name="p_lq_rpt2"></a>设置逐层量化决策报告的输出文件路径。全量化转换完成后生成完整CSV报告；不配置量化参数时执行预览转换生成预览报告，详见“[逐层量化控制](#layer_quant_control)”。</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_rpt3"><a name="p_lq_rpt3"></a><a name="p_lq_rpt3"></a>-</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p_lq_rpt4"><a name="p_lq_rpt4"></a><a name="p_lq_rpt4"></a>-</p>
+    </td>
+    </tr>
+    <tr id="row_lq_layer_decision_strict"><td class="cellrowborder" valign="top" width="19.55%" headers="mcps1.2.6.1.1 "><p id="p_lq_layer_decision_strict"><a name="p_lq_layer_decision_strict"></a><a name="p_lq_layer_decision_strict"></a>layer_decision_strict</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_str1"><a name="p_lq_str1"></a><a name="p_lq_str1"></a>否</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_str2"><a name="p_lq_str2"></a><a name="p_lq_str2"></a>设置为true时，存在状态为CONFIG_UNMATCHED的配置条目（名称或类型在模型中不存在）将使转换失败，适用于配置由脚本批量生成的场景。</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_str3"><a name="p_lq_str3"></a><a name="p_lq_str3"></a>true/false</p>
+    </td>
+    <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p_lq_str4"><a name="p_lq_str4"></a><a name="p_lq_str4"></a>false</p>
     </td>
     </tr>
     <tr id="row481293982716"><td class="cellrowborder" valign="top" width="19.55%" headers="mcps1.2.6.1.1 "><p id="p0812739152715"><a name="p0812739152715"></a><a name="p0812739152715"></a>[data_preprocess_param]</p>
@@ -1261,7 +1374,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p676414163513"><a name="p676414163513"></a><a name="p676414163513"></a>是否开启进阶量化算子。</p>
     <p id="p19262195710404"><a name="p19262195710404"></a><a name="p19262195710404"></a>默认量化算子（无论是否配置均会开启）：Conv Matmul/Gemm(FullyConneted) /Reshape ；</p>
-    <p id="p241940125913"><a name="p241940125913"></a><a name="p241940125913"></a>进阶量化算子（需要配置此属性为true才会开启）：Maxpool Relu Softmax Mul Add Sub Gather Concat Split AvgPool。</p>
+    <p id="p241940125913"><a name="p241940125913"></a><a name="p241940125913"></a>进阶量化算子（需要配置此属性为true才会开启）：Maxpool Relu Softmax Mul Add Sub Gather Concat Split AvgPool SquaredDifference（仅Micro推理代码生成支持）。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p14484045914"><a name="p14484045914"></a><a name="p14484045914"></a>true/false</p>
     </td>
@@ -1296,7 +1409,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p202649510581"><a name="p202649510581"></a><a name="p202649510581"></a>训练使用的loss函数，仅端侧训练时选择。</p>
     </td>
-    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p162641250587"><a name="p162641250587"></a><a name="p162641250587"></a>量化训练支持softmax_cross_entropy；FP32训练还支持mean_squared_error</p>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p162641250587"><a name="p162641250587"></a><a name="p162641250587"></a>FP32训练支持mean_squared_error、cross_entropy、nll_loss、bce_with_logits、bce_loss和probability_nll_loss</p>
     </td>
     <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p92646505816"><a name="p92646505816"></a><a name="p92646505816"></a>-</p>
     </td>
@@ -1380,6 +1493,12 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     <td class="cellrowborder">大于0</td>
     <td class="cellrowborder">1e-8</td>
     </tr>
+    <tr><td class="cellrowborder">frozen_node</td>
+    <td class="cellrowborder">否</td>
+    <td class="cellrowborder">冻结指定节点的可训练权重，仅端侧训练时选择。</td>
+    <td class="cellrowborder">逗号分隔的节点名列表</td>
+    <td class="cellrowborder">-</td>
+    </tr>
     </tbody>
     </table>
 
@@ -1398,13 +1517,13 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
     无
 
-### 输出选项<a name="ZH-CN_TOPIC_0000002354104889" id="ZH-CN_TOPIC_0000002354104889"></a>
+#### 输出选项<a name="ZH-CN_TOPIC_0000002354104889" id="ZH-CN_TOPIC_0000002354104889"></a>
 
 **--outputFile=<OUTPUTFILE\><a name="section2155824122114"></a>**
 
 -   功能说明
 
-    转成Micro工程代码的路径
+    单模型转成Micro工程代码的路径。多模型工程输出路径由`[micro_param]`中的`save_path`和`project_name`配置。
 
 -   关联参数
 
@@ -1435,4 +1554,66 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
 -   依赖约束
 
-    无
+    单模型必须配置`--outputFile`。多模型不使用`--outputFile`，必须在`[micro_param]`中配置`save_path`和`project_name`。
+
+### 逐层量化控制<a name="layer_quant_control"></a>
+
+全量化默认对可支持的算子全部量化。当部分层对精度敏感，或希望个别层在Micro工程中保持fp32推理时，可通过逐层量化控制指定“哪些层参与量化、哪些层保持浮点”，并在转换完成后输出一份逐层量化决策报告，使每条配置的生效情况显式可见，避免配置拼写错误导致的静默失效。
+
+#### 配置方法<a name="layer_quant_config_method"></a>
+
+逐层量化控制通过配置文件中`[common_quant_param]`的名单参数配置，在原有全量化配置上追加即可：
+
+```
+[micro_param]
+enable_micro=true
+target=RISCV
+
+[common_quant_param]
+# 当前仅支持全量化方式
+quant_type=FULL_QUANT
+# 全量化仅支持8bit量化
+bit_num=8
+# 黑名单示例：命中的层保持fp32（白名单与黑名单互斥，不可同时配置）
+skip_quant_node=Conv_3,BN-8
+skip_quant_op_type=Gather,Softmax
+# 决策报告输出路径（可选）：转换完成后生成逐层量化决策CSV
+layer_decision_report=./layer_decision.csv
+
+[data_preprocess_param]
+# 校准数据配置与普通全量化一致
+calibrate_path=input:${HOME}/module/dataset/quant_data
+calibrate_size=1
+input_type=BIN
+```
+
+-   黑名单`skip_quant_node`/`skip_quant_op_type`：命中的层保持fp32，其余层照常量化；
+-   白名单`quant_node`/`quant_op_type`：仅命中的层参与量化，其余层保持fp32。白名单命中是候选条件，命中层仍需通过量化器的算子支持集检查；
+-   同一层可同时命中名称与类型条目，报告中会列出全部命中项；
+-   配置条目数量上限：名称类200条、类型类100条；
+-   名单类参数仅在全量化（FULL_QUANT）场景下生效；白名单与黑名单不可同时配置，同时配置时转换直接报错退出。
+
+#### 按原始模型配置算子名<a name="layer_quant_origin_name"></a>
+
+转换过程中会进行算子融合（如Conv+BN+ReLU融合为一个Conv2DFusion算子），融合后原始算子名将消失。逐层量化控制按**原始模型**（ONNX/TFLite）中的算子名与算子类型匹配，即用户在Netron等可视化工具中看到的名称与类型：
+
+-   ONNX模型：直接使用Netron中显示的节点名与类型，如`Conv_3`、`Conv`；
+-   TFLite模型：TFLite算子无名，原始名为“类型_下标”形式（如`CONV_2D_12`，下标对应Netron中该算子的identifier属性）；
+-   被融合吸收的算子同样生效：例如配置BN算子的名称，融合后的整个卷积层将保持fp32；
+-   新增名单键（`quant_node`/`quant_op_type`/`skip_quant_op_type`）不使用融合后生成的名称与类型（如`Conv2DFusion-3`、`Conv2DFusion`）作为配置写法；
+-   名称与类型均严格区分大小写。
+
+> **存量兼容**：`skip_quant_node`为存量键，名称域为存量行为的超集——既有配置使用转换后算子名（如`AVERAGE_POOL_2D-37`）的无需任何修改即可继续命中；新增键`quant_node`、`quant_op_type`、`skip_quant_op_type`仅按原始模型的算子名与算子类型匹配，融合后名称不作为配置写法。
+
+不确定名称取值时，可仅配置`layer_decision_report`（无需量化与校准数据）执行一次预览转换，报告中将列出每个层的可配置名称与类型。
+
+#### 量化决策报告<a name="layer_quant_report"></a>
+
+配置`layer_decision_report`后，转换完成时在指定路径生成一份CSV报告，转换后的每个层占一行，主要内容包括：融合前算子名/类型（配置取值来源）、量化决策、原因、命中的配置条目、Micro码生成可用性以及量化参数摘要。
+
+配置文件中未命中任何层的条目会在报告末尾以状态行标明，并输出告警日志：
+
+-   `CONFIG_UNMATCHED`：该名称或类型在模型中不存在，通常为拼写或大小写错误，同时给出编辑距离最近的候选取值；
+-   `FUSED_INVALID`：该名称对应的算子已被当前版本尚未覆盖的融合路径吸收。
+
+`layer_decision_strict`设置为`true`时，存在`CONFIG_UNMATCHED`条目将直接使转换失败，适用于配置由脚本批量生成的场景。

@@ -377,18 +377,18 @@ def check_source_freeze(opdir, code_root, op, frameworks, plan_run_id, errors):
 
 
 def run_manual_audit(opdir, facts_path, design_path, verify_path, errors, manual_audit_script=None):
-    # The caller resolves hs-design-op-manual by skill name. Its installation
+    # The caller resolves hs-dev-op-doc by skill name. Its installation
     # location is independent of this script; never infer a sibling directory.
     if manual_audit_script is None:
         errors.append(
             "--manual-audit-script is required for integrated-initial document audit; "
-            "load hs-design-op-manual by name and pass the absolute path of its "
+            "load hs-dev-op-doc by name and pass the absolute path of its "
             "scripts/audit_manual_inputs.py"
         )
         return
     manual_audit_script = Path(manual_audit_script)
     if not manual_audit_script.is_absolute():
-        errors.append("--manual-audit-script must be an absolute path resolved from hs-design-op-manual")
+        errors.append("--manual-audit-script must be an absolute path resolved from hs-dev-op-doc")
         return
     if not manual_audit_script.is_file():
         errors.append(f"missing manual audit script: {manual_audit_script}")
@@ -591,7 +591,7 @@ def main():
         "--manual-audit-script",
         type=Path,
         help=(
-            "absolute path of scripts/audit_manual_inputs.py from hs-design-op-manual "
+            "absolute path of scripts/audit_manual_inputs.py from hs-dev-op-doc "
             "resolved by skill name; required for pre-source/pre-code/pre-verify document audit, "
             "except source-only pre-source/pre-code"
         ),

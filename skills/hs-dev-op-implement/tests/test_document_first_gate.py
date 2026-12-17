@@ -146,7 +146,7 @@ def test_initial_manual_gate_rejects_unresolved_audit_script(tmp_path, invalid):
     script = {
         "missing-argument": None,
         "missing-file": tmp_path / "not installed" / "audit_manual_inputs.py",
-        "relative-path": Path("hs-design-op-manual/scripts/audit_manual_inputs.py"),
+        "relative-path": Path("hs-dev-op-doc/scripts/audit_manual_inputs.py"),
     }[invalid]
     errors = []
     gate.check_initial_manual(opdir, "ReduceSumSquare", errors, script)

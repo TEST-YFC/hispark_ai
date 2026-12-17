@@ -153,7 +153,7 @@ support_parallel=false
 # cfg_path 为模型转换配置文件路径
 export PATH=${mslite_pkg_path}/tools/converter/converter:$PATH
 export LD_LIBRARY_PATH=${mslite_pkg_path}/tools/converter/lib:$LD_LIBRARY_PATH
-converter_lite --fmk=ONNX --modelFile=${model_path} --outputFile=${generate_code_path} --configFile=${cfg_path} --inputDataFormat=NCHW --encryption=false --outputDataFormat=NCHW
+converter_lite --fmk=ONNX --modelFile=${model_path} --outputFile=${generate_code_path} --configFile=${cfg_path} --inputDataFormat=NCHW --outputDataFormat=NCHW
 ```
 
 自动代码生成的目录如下：
@@ -243,7 +243,7 @@ export ADAPTOR_PATH=${hispark_ai_root}/src/adaptor
 使用 [BurnTool 工具](https://developers.hisilicon.com/cn/devcenter/tools?tool=BurnTool) 进行 `ws63-ai-liteos-sample.fwpkg` 的烧录。烧录成功运行后，会看到串口打印的运行成功信息，Gru 打印如下：
 
 ```
-[AI_MCU] Get Tcxo Time 115 ms
+[AI_MCU] Get Tcxo Time 115000 us
 [AI_MCU] Data size: [48]
 Shape: [1 12 ]
 DataType: 43
@@ -286,7 +286,7 @@ NPU 平台对应 CANN 工具链，适用于 HiDiTing端侧 NPU 平台。以下�
 HiSpark AI提供GUI和命令行两种模型量化与转换方式。**推荐基于GUI的方式，即使用HiSpark Studio AI for VS Code进行模型的量化与转换**。
 
 #### 基于GUI的模型量化与转换
-基于GUI的模型量化、转换、benchmark等功能，请参考文档[《HiSpark.AI 快速入门指南》](https://docs.hisilicon.com/repos/hispark_ai/zh-CN/master/software/HiSpark.AI%20%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/index.html)与[《HiSpark Studio AI for VS Code使用指南》](https://docs.hisilicon.com/repos/hispark_ai/zh-CN/master/software/HiSpark%20Studio%20AI%20for%20VS%20Code%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html)。
+基于GUI的模型量化、转换、benchmark等功能，请参考文档[《HiSpark.AI 快速入门指南》](https://docs.hisilicon.com/repos/hispark_ai/zh-CN/master/software/HiSpark.AI%20%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97/index.html)与[《HiSpark Studio AI for VS Code使用指南》](https://docs.hisilicon.com/projects/vscode-hispark-studio/main/HiSparkStudioAIforVSCodeUserGuide/HiSparkStudioAIforVSCodeUserGuide.html)。
 
 #### 基于命令行的模型量化与转换
 使用昇腾CANN工具链进行模型的量化与转换请参考如下步骤。

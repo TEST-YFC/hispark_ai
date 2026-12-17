@@ -79,11 +79,11 @@ def test_board_accuracy_requires_complete_same_run_tensor_evidence():
 
 def test_active_skills_do_not_expose_internal_version_comparisons():
     active = (
-        "hs-workflow-op-development/SKILL.md",
+        "hs-workflow-op-development/references/inference.md",
         "hs-dev-op-implement/SKILL.md",
         "hs-verify-op-host/SKILL.md",
         "hs-verify-op-board/SKILL.md",
-        "hs-design-op-manual/SKILL.md",
+        "hs-dev-op-doc/SKILL.md",
         "hs-workflow-mslite-env-setup/SKILL.md",
     )
     forbidden = ("旧流程", "新版", "旧版", "skill-backups", "legacy migration")
@@ -155,9 +155,9 @@ def test_workflow_requires_document_first_and_terminal_background_reporting():
     stage1 = workflow.split("## Stage1：", 1)[1].split("## Stage2：", 1)[0]
     stage2 = workflow.split("## Stage2：", 1)[1].split("## Stage3：", 1)[0]
     assert stage1.index("hs-dev-op-implement mode=prepare") < stage1.index(
-        "hs-design-op-manual mode=integrated-initial"
+        "hs-dev-op-doc mode=integrated-initial"
     )
-    assert stage1.index("hs-design-op-manual mode=integrated-initial") < stage1.index(
+    assert stage1.index("hs-dev-op-doc mode=integrated-initial") < stage1.index(
         "gate_artifacts.py --stage pre-source"
     )
     assert "PRE_SOURCE_GATE=PASS" in stage1
@@ -169,7 +169,7 @@ def test_workflow_requires_document_first_and_terminal_background_reporting():
 
 def test_document_first_roles_and_mechanical_gate_do_not_conflict():
     impl = read_bundle("hs-dev-op-implement")
-    manual = read_bundle("hs-design-op-manual")
+    manual = read_bundle("hs-dev-op-doc")
     gate = read("hs-dev-op-implement/scripts/gate_artifacts.py")
     for token in (
         "mode=prepare",
@@ -197,7 +197,7 @@ def test_document_first_roles_and_mechanical_gate_do_not_conflict():
 
 
 def test_frozen_contract_and_planned_cases_cannot_change_during_apply_or_host():
-    workflow = read("hs-workflow-op-development/SKILL.md")
+    workflow = read("hs-workflow-op-development/references/inference.md")
     host = read_bundle("hs-verify-op-host")
     apply_stage = workflow.split("## Stage2：", 1)[1].split("## Stage3：", 1)[0]
     assert "## Stage7：" in workflow
@@ -214,14 +214,14 @@ def test_frozen_contract_and_planned_cases_cannot_change_during_apply_or_host():
 
 
 def test_final_manual_is_host_gated_and_board_report_is_signed_separately():
-    manual = read_bundle("hs-design-op-manual")
+    manual = read_bundle("hs-dev-op-doc")
     assert "验证文档" in manual
     assert "不能把固件构建写成板测通过" in manual
 
 
 def test_design_and_verify_templates_match_manual_audit_contract():
-    design = read("hs-design-op-manual/references/operator-design-doc-template.md")
-    verify = read("hs-design-op-manual/references/operator-verify-doc-template.md")
+    design = read("hs-dev-op-doc/references/operator-design-doc-template.md")
+    verify = read("hs-dev-op-doc/references/operator-verify-doc-template.md")
     assert "## 3. MindSpore Lite Micro 软件设计" in design
     assert "## 1. 测试设计" in verify
     assert "## 2. 运行验证结果" in verify
@@ -249,7 +249,7 @@ def test_test_point_flows_from_spec_to_host_board_and_manual_reports():
     host_harness = read("hs-verify-op-host/scripts/run_all_cases.py")
     host_validator = read("hs-verify-op-host/scripts/validate_op_spec.py")
     board_report = read("hs-verify-op-board/scripts/board_matrix_report.py")
-    manual_audit = read("hs-design-op-manual/scripts/audit_manual_inputs.py")
+    manual_audit = read("hs-dev-op-doc/scripts/audit_manual_inputs.py")
     final_report = read("hs-workflow-op-development/references/final-report.md")
 
     for content in (implement, host_harness, host_validator, board_report, manual_audit):
@@ -260,14 +260,14 @@ def test_test_point_flows_from_spec_to_host_board_and_manual_reports():
 
 
 def test_operator_documents_have_one_owner_directory_and_fixed_pair():
-    manual = read_bundle("hs-design-op-manual")
+    manual = read_bundle("hs-dev-op-doc")
     workflow = read_bundle("hs-workflow-op-development")
-    audit = read("hs-design-op-manual/scripts/audit_manual_inputs.py")
+    audit = read("hs-dev-op-doc/scripts/audit_manual_inputs.py")
     design_template = read(
-        "hs-design-op-manual/references/operator-design-doc-template.md"
+        "hs-dev-op-doc/references/operator-design-doc-template.md"
     )
     verify_template = read(
-        "hs-design-op-manual/references/operator-verify-doc-template.md"
+        "hs-dev-op-doc/references/operator-verify-doc-template.md"
     )
     for name in (
         "<opdir>/docs/{op}-operator-design-doc.md",
@@ -318,7 +318,7 @@ def test_document_only_request_routes_to_artifact_sync_without_development():
 
 
 def test_workflow_places_terminal_record_after_board_stages():
-    workflow = read("hs-workflow-op-development/SKILL.md")
+    workflow = read("hs-workflow-op-development/references/inference.md")
     stage5 = workflow.index("## Stage5：")
     stage6 = workflow.index("## Stage6：")
     stage7 = workflow.index("## Stage7：")
@@ -331,14 +331,14 @@ def test_workflow_places_terminal_record_after_board_stages():
 
 
 def test_workflow_document_matches_document_first_stage_order():
-    workflow = read("hs-workflow-op-development/SKILL.md")
+    workflow = read("hs-workflow-op-development/references/inference.md")
     flow = workflow.split("## Stage1：", 1)[1].split("## Stage3：", 1)[0]
     assert flow.index("mode=prepare") < flow.index("OP_PLAN_GATE")
     assert flow.index("OP_PLAN_GATE") < flow.index("integrated-initial")
     assert flow.index("integrated-initial") < flow.index("PRE_SOURCE_GATE")
     assert flow.index("PRE_SOURCE_GATE") < flow.index("mode=apply")
     plan = read("hs-workflow-op-development/references/stage1-plan.md")
-    manual = read_bundle("hs-design-op-manual")
+    manual = read_bundle("hs-dev-op-doc")
     for token in (
         "source-freeze.json",
         "计划版`op_spec.py`",
@@ -353,7 +353,7 @@ def test_workflow_document_matches_document_first_stage_order():
 
 
 def test_implement_requires_post_code_review_and_fold_checks():
-    impl = read("hs-dev-op-implement/SKILL.md")
+    impl = read("hs-dev-op-implement/references/inference.md")
     quality = read("hs-dev-op-implement/references/code-quality-gate.md")
     gate = read("hs-dev-op-implement/scripts/gate_artifacts.py")
     for text in (impl, quality, gate):
@@ -418,7 +418,7 @@ def test_operator_documents_do_not_assume_sibling_skill_installations():
     # Repository layout is only a fixture location, never an installation rule.
     names = (
         "hs-workflow-op-development", "hs-dev-op-implement",
-        "hs-design-op-manual", "hs-verify-op-host", "hs-verify-op-board",
+        "hs-dev-op-doc", "hs-verify-op-host", "hs-verify-op-board",
     )
     for name in names:
         root = SKILLS_ROOT / name
@@ -443,7 +443,7 @@ def test_document_audit_command_examples_receive_explicit_script_path():
                     if "gate_artifacts.py" not in command or "--source-only" in command:
                         continue
                     if re.search(r"--stage (?:pre-source|pre-code|pre-verify)\b", command):
-                        assert '--manual-audit-script "<hs-design-op-manual>/scripts/audit_manual_inputs.py"' in command, path
+                        assert '--manual-audit-script "<hs-dev-op-doc>/scripts/audit_manual_inputs.py"' in command, path
 
 
 def test_individual_skill_trigger_is_explicit_and_board_stage_numbers_match():
@@ -455,7 +455,7 @@ def test_individual_skill_trigger_is_explicit_and_board_stage_numbers_match():
     assert "源码写入前" in impl
     # Inspect the mode-specific boundary, not unrelated no-write wording.
     analysis_boundary = next(
-        paragraph for paragraph in read("hs-design-op-manual/SKILL.md").split("\n\n")
+        paragraph for paragraph in read("hs-dev-op-doc/SKILL.md").split("\n\n")
         if paragraph.startswith("`template-analysis`")
     )
     for constraint in ("只输出分析", "不写文件", "不执行候选写入和发布步骤",
@@ -463,7 +463,7 @@ def test_individual_skill_trigger_is_explicit_and_board_stage_numbers_match():
                        "design_path=NONE", "verify_path=NONE"):
         assert constraint in analysis_boundary, constraint
     artifact_mode = next(
-        line for line in read("hs-design-op-manual/SKILL.md").splitlines()
+        line for line in read("hs-dev-op-doc/SKILL.md").splitlines()
         if line.startswith("| `artifact-sync` |")
     )
     assert "A/B/C/D" in artifact_mode and "证据等级" in artifact_mode
@@ -721,8 +721,8 @@ def test_mslite_build_concurrency_and_package_freshness_are_bounded():
 
 def test_mslite_build_profiles_keep_training_enabled_and_traceable():
     build = read("hs-workflow-op-development/scripts/build_mslite.sh")
-    train_workflow = read("hs-workflow-train-op-development/SKILL.md")
-    train_implementation = read("hs-dev-train-op-implement/SKILL.md")
+    train_workflow = read("hs-workflow-op-development/training/workflow.md")
+    train_implementation = read("hs-dev-op-implement/training/implementation.md")
 
     assert "--profile inference|training" in build
     assert 'PROFILE="inference"' in build
@@ -747,8 +747,8 @@ def test_mslite_build_profiles_keep_training_enabled_and_traceable():
 
 
 def test_inference_and_training_workflows_require_paired_documents_before_source_changes():
-    inference = read("hs-workflow-op-development/SKILL.md")
-    training = read("hs-workflow-train-op-development/SKILL.md")
+    inference = read("hs-workflow-op-development/references/inference.md")
+    training = read("hs-workflow-op-development/training/workflow.md")
 
     inference_stage1 = inference.split("## Stage1：", 1)[1].split("## Stage2：", 1)[0]
     inference_stage7 = inference.split("## Stage7：", 1)[1]
@@ -759,7 +759,7 @@ def test_inference_and_training_workflows_require_paired_documents_before_source
 
     train_stage1 = training.split("## train-stage1：", 1)[1].split("## train-stage2：", 1)[0]
     train_stage6 = training.split("## train-stage6：", 1)[1]
-    train_implementation = read("hs-dev-train-op-implement/SKILL.md")
+    train_implementation = read("hs-dev-op-implement/training/implementation.md")
     assert "verification_kind=training mode=integrated-initial" in train_stage1
     assert "生成并审计设计文档和验证文档初稿" in train_stage1
     assert "<opdir>/docs/{op}-operator-design-doc.md" in train_stage1
@@ -769,3 +769,9 @@ def test_inference_and_training_workflows_require_paired_documents_before_source
     assert "已审计的设计文档、验证文档和 prepare 产物" in train_implementation
     assert "设计文档或验证文档缺失、任一文档未通过审计" in train_implementation
     assert "已审计的正式设计文档、验证文档一致" in train_implementation
+
+
+def test_operator_workflow_dispatch_preserves_both_branches():
+    entry = read("hs-workflow-op-development/SKILL.md")
+    assert "kind=inference" in entry and "references/inference.md" in entry
+    assert "kind=training" in entry and "training/workflow.md" in entry

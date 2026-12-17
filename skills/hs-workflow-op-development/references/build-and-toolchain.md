@@ -6,7 +6,7 @@
 
 实现完成后，推理 workflow 在 Stage3 调用 `scripts/build_mslite.sh` 编译 MindSpore Lite。
 本文说明推理 profile 的工具链、受控构建、产物检查和故障定位。训练 workflow 使用同一脚本的
-`--profile training`；训练开关和通过条件以 `hs-workflow-train-op-development` 为准。
+`--profile training`；训练开关和通过条件以 `hs-workflow-op-development kind=training` 为准。
 
 ## 构建身份与源码冻结
 

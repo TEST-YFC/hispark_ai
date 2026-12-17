@@ -26,7 +26,7 @@
    边界或缺陷类型。然后运行 `validate_op_spec.py`和带`--code-root`的`gate_artifacts.py --stage prepare`。
    prepare 期间禁止修改 Schema、Parser、Populate、Infer、Kernel、OpCoder、Quantizer、注册或构建接线源码。
    得到`OP_SPEC_GATE=PASS`和每个 framework 的`OP_PLAN_GATE=PASS`后，才能继续。
-2. 顶层 workflow 调用`hs-design-op-manual mode=integrated-initial`。文档 Skill 只使用第 1 步确定的四个主要输入，
+2. 顶层 workflow 调用`hs-dev-op-doc mode=integrated-initial`。文档 Skill 只使用第 1 步确定的四个主要输入，
    不负责扫描或生成实现约定。输出包括`operator-manual-facts.json`、`{op}-operator-design-doc.md`和
    `{op}-operator-verify-doc.md`。得到`OP_MANUAL_SYNC=PASS mode=integrated-initial publication=record`后，才能继续。
 3. 对每个 framework 运行带`--code-root`的`gate_artifacts.py --stage pre-source`。该命令复核
