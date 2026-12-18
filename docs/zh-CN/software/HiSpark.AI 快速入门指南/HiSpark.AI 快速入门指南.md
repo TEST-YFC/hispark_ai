@@ -117,14 +117,19 @@ HiSpark Studio AI是面向开发者提供的超轻量级AI应用开发平台，�
 
 #### 环境配置<a name="ZH-CN_TOPIC_0000002541521757" id="ZH-CN_TOPIC_0000002541521757"></a>
 
-1.  进入HiSpark Studio AI页面，单击“Download Toolchain”按钮。
+1.  进入HiSpark Studio页面，单击“Download Toolchain”按钮，下载编译所需的工具链、Python等环境。
 
-    **图 1**  Download Toolchain<a name="fig183805295175"></a>  
+    **图 1**  HiSpark Studio页面的Download Toolchain<a name="figHiSparkStudioDownloadToolchain"></a>  
+    ![](figures/HiSpark-Studio-Download-Toolchain.png "HiSpark-Studio-Download-Toolchain")
+
+2.  进入HiSpark Studio AI页面，单击“Download Toolchain”按钮，下载AI工具链。
+
+    **图 2**  HiSpark Studio AI页面的Download Toolchain<a name="fig183805295175"></a>  
     ![](figures/Download-Toolchain.png "Download-Toolchain")
 
-    出现如[图2](#fig96701933161720)所示界面，即表示一键下载工具链已完成。
+    出现如[图3](#fig96701933161720)所示界面，即表示一键下载工具链已完成。
 
-    **图 2**  下载成功提示<a name="fig96701933161720" id="fig96701933161720"></a>  
+    **图 3**  下载成功提示<a name="fig96701933161720" id="fig96701933161720"></a>  
     ![](figures/下载成功提示.png "下载成功提示")
 
 ### WS63环境准备<a name="ZH-CN_TOPIC_0000002498843814" id="ZH-CN_TOPIC_0000002498843814"></a>
