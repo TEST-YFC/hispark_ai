@@ -16,6 +16,7 @@
 
 #include <string.h>
 
+#include "app_init.h"
 #include "at_cmd.h"
 #include "at_ai_cmd_register.h"
 #include "at_ai_cmd_table.h"
@@ -31,10 +32,34 @@
 
 #include "at_ai.h"
 
+/* Register the service at application startup, outside the measured model libraries. */
+app_run(MS_AI_PerformanceBoot);
+
 static bool g_ai_resource_init_flag = false;
+
+at_ret_t at_ai_perf_process(void)
+{
+    if (g_ai_resource_init_flag || !MS_AI_StartPerformance()) {
+        osal_printk("AI performance unavailable or busy\n");
+        return AT_RET_PROGRESS_BLOCK;
+    }
+    return AT_RET_OK;
+}
+
+at_ret_t at_ai_accuracy_process(void)
+{
+    if (!hs_perf_request_accuracy_mode()) {
+        osal_printk("AI performance task did not stop\n");
+        return AT_RET_PROGRESS_BLOCK;
+    }
+    return AT_RET_OK;
+}
 
 at_ret_t at_ai_init_process(void)
 {
+    if (at_ai_accuracy_process() != AT_RET_OK) {
+        return AT_RET_PROGRESS_BLOCK;
+    }
     if (!g_ai_resource_init_flag) {
         MS_AI_INFER_Status res = MS_AI_Init();
         if (res != MS_AI_INFER_STATUS_SUCCESS) {
@@ -81,7 +106,7 @@ at_ret_t at_ai_destroy_process(void)
     if (g_ai_resource_init_flag) {
         MS_AI_INFER_Status res = MS_AI_Destroy();
         if (res != MS_AI_INFER_STATUS_SUCCESS) {
-            osal_printk("MS_AI_Init Failed\n");
+            osal_printk("MS_AI_Destroy Failed\n");
             return AT_RET_PROGRESS_BLOCK;
         }
         g_ai_resource_init_flag = false;

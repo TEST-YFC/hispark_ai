@@ -58,6 +58,12 @@ const at_para_parse_syntax_t ai_infer_syntax[] = {
 /* AT+AIINIT */
 at_ret_t at_ai_init_process(void);
 
+/* AT+AIPERF: run a new measurement when the runtime is idle */
+at_ret_t at_ai_perf_process(void);
+
+/* AT+AIACCURACY: stop the automatic performance task and enter AT mode */
+at_ret_t at_ai_accuracy_process(void);
+
 /* AT+AIINFER */
 at_ret_t at_ai_infer_process(const ai_infer_param_t *args);
 
@@ -81,6 +87,26 @@ const at_cmd_entry_t at_ai_cmd_parse_table[] = {
         0,
         NULL,
         at_ai_init_process,
+        NULL,
+        NULL,
+        NULL,
+    },
+    {
+        "AIPERF",
+        40005,
+        0,
+        NULL,
+        at_ai_perf_process,
+        NULL,
+        NULL,
+        NULL,
+    },
+    {
+        "AIACCURACY",
+        40004,
+        0,
+        NULL,
+        at_ai_accuracy_process,
         NULL,
         NULL,
         NULL,

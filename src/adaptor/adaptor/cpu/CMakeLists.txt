@@ -40,6 +40,13 @@ set(COMPONENT_PUBLIC_CCFLAGS
 set(COMPONENT_CCFLAGS
 )
 
+# Studio listens for a boot-time session. AT-only builds can disable it.
+option(HS_AI_PERF_AUTOSTART "Run the WS63 AI benchmark on boot" ON)
+if(HS_AI_PERF_AUTOSTART AND "ai_at" IN_LIST TARGET_COMPONENT AND
+   EXISTS "${ROOT_DIR}/middleware/utils/ai_mcu/micro_gen")
+    list(APPEND PRIVATE_DEFINES HS_AI_PERF_AUTOSTART)
+endif()
+
 set(WHOLE_LINK
     true
 )

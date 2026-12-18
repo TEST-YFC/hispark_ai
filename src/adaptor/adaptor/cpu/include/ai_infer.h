@@ -80,6 +80,15 @@ MS_AI_INFER_Status MS_AI_Init(void);
  */
 MS_AI_INFER_Status MS_AI_Destroy(void);
 
+/* Called from the AT service startup hook for passive serial profilers. */
+void MS_AI_PerformanceBoot(void);
+
+/* Start one asynchronous 20+50 run, or reject an occupied/unsupported runtime. */
+bool MS_AI_StartPerformance(void);
+
+/* Wait for the current prediction and cleanup before AT takes ownership. */
+bool hs_perf_request_accuracy_mode(void);
+
 /**
  * @}
  */
