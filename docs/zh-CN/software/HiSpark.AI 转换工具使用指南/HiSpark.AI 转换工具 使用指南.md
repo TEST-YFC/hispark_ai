@@ -71,6 +71,7 @@
 
 | 文档版本 | 发布日期 | 修改说明 |
 | :--- | :--- | :--- |
+| 06 | 2026-12-16 | 将“[逐层量化控制](#layer_quant_control)”扩展至权重量化（`WEIGHT_QUANT`），每个算子名称名单的上限由200条调整为1000条，每个算子类型名单的上限由100条调整为200条。<br>新增“[RISCV Micro权重量化示例](#layer_quant_weight_example)”，说明如何按算子类型选择Conv和Gemm层。<br>补充“[量化决策报告](#layer_quant_report)”的文件命名规则及权重量化时`Reason`字段的常见取值和含义。 |
 | 05 | 2026-11-30 | 更新训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新FP32训练loss支持列表。<br>新增多模型量化参数按模型索引配置说明。 |
 | 04 | 2026-11-20 | 新增“[逐层量化控制](#layer_quant_control)”章节：黑名单/白名单逐层量化配置方法、按原始模型算子名与算子类型配置的匹配规则、逐层量化决策报告（CONFIG_UNMATCHED/FUSED_INVALID状态行与严格模式）说明。在“[基础功能参数](#ZH-CN_TOPIC_0000002320066172)”的--configFile参数表中新增skip_quant_node、quant_node、quant_op_type、skip_quant_op_type、layer_decision_report、layer_decision_strict配置项。 |
 | 03 | 2026-07-30 | 新增训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新QAS INT8量化训练配置、FP32训练配置。<br>在“[参数说明](#ZH-CN_TOPIC_0000002319906348)”中更新训练参数，新增MSE loss和Adam优化器参数。 |
@@ -224,7 +225,7 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     support_parallel=false
     #控制通用量化参数配置项
     [common_quant_param]
-    # 当前仅支持全量化方式
+    # 本示例使用全量化
     quant_type=FULL_QUANT
     # 全量化仅支持8bit量化
     bit_num=8
@@ -259,7 +260,7 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     support_parallel=false
     #控制通用量化参数配置项
     [common_quant_param]
-    # 当前仅支持全量化方式
+    # 本示例使用全量化
     quant_type=FULL_QUANT
     # 全量化仅支持8bit量化
     bit_num=8
@@ -1113,8 +1114,10 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
     >![](public_sys-resources/icon-notice.gif) **须知：** 
     >-   Micro配置项[表1](#table3808173922715)中未声明的参数不支持或者适用于其他芯片，用户无需关注。
-    >-   如果不使用全量化，仅配置\[micro\_param\]、enable\_micro、target、support\_parallel，其中support\_parallel将默认配置为false。
-    >-   如果需要使用全量化，需要配置[表1](#table3808173922715)中除debug\_mode以外的参数。quant\_type需要配置为FULL\_QUANT，bit\_num默认配置为8，bias\_correction默认配置为true，enable\_all\_ops默认配置为false。
+    >-   生成Micro工程时，在`[micro_param]`中设置`enable_micro=true`和目标平台`target`，`support_parallel`默认为`false`。
+    >-   **不量化**：仅需配置上述Micro参数。
+    >-   **全量化**：在`[common_quant_param]`中设置`quant_type=FULL_QUANT`，`bit_num`默认为`8`。在`[data_preprocess_param]`中配置校准数据，在`[full_quant_param]`中配置全量化参数，其中`bias_correction`默认为`true`，`enable_all_ops`默认为`false`。
+    >-   **权重量化**：在`[common_quant_param]`中设置`quant_type=WEIGHT_QUANT`和`bit_num=8`。转换器根据模型中的常量权重计算量化参数，无需配置`[data_preprocess_param]`。详见“[RISCV Micro权重量化示例](#layer_quant_weight_example)”。
     >-   全量化时配置calibrate\_path必须符合“input\_name\_1:input\_1\_dir,input\_name\_2:input\_2\_dir.... ”输入格式，且input\_name\_1、input\_name\_2等的输入数量与名称必须与开源框架AI模型的输入数量和名称相符合。
     >-   全量化时配置的calibrate\_size必须与calibrate\_path每个数据集目录元素数量相同。
     >-   多模型时，.cfg中只能使用`[micro_param]`和重复的`[model_param]`。每个`[model_param]`必须包含`fmk`和`modelFile`，可选参数仅支持`inputDataType`、`outputDataType`、`fp16`、`trainModel`、`inputShape`、`inputDataFormat`、`infer`和区分大小写的`NoFusion`。
@@ -1196,7 +1199,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p781118399279"><a name="p781118399279"></a><a name="p781118399279"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p10811143932712"><a name="p10811143932712"></a><a name="p10811143932712"></a>公共量化参数，仅全量化时选择；其中layer_decision_report与layer_decision_strict也可在未配置量化参数的预览转换中使用。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p10811143932712"><a name="p10811143932712"></a><a name="p10811143932712"></a>公共量化参数，适用于全量化（FULL_QUANT）与权重量化（WEIGHT_QUANT）。layer_decision_report和layer_decision_strict也可在预览转换中使用。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p78117399278"><a name="p78117399278"></a><a name="p78117399278"></a>-</p>
     </td>
@@ -1207,9 +1210,9 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p16811133962717"><a name="p16811133962717"></a><a name="p16811133962717"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p6811133902710"><a name="p6811133902710"></a><a name="p6811133902710"></a>设置量化类型，启用全量化时需要配置为FULL_QUANT，仅全量化时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p6811133902710"><a name="p6811133902710"></a><a name="p6811133902710"></a>设置量化类型。全量化配置为FULL_QUANT，权重量化配置为WEIGHT_QUANT。</p>
     </td>
-    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p581193913272"><a name="p581193913272"></a><a name="p581193913272"></a>FULL_QUANT/-</p>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p581193913272"><a name="p581193913272"></a><a name="p581193913272"></a>FULL_QUANT/WEIGHT_QUANT/-</p>
     </td>
     <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p0811163922718"><a name="p0811163922718"></a><a name="p0811163922718"></a>-</p>
     </td>
@@ -1218,7 +1221,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p1381203916276"><a name="p1381203916276"></a><a name="p1381203916276"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p1281233982719"><a name="p1281233982719"></a><a name="p1281233982719"></a>设置量化的比特数，目前仅支持8bit量化，仅全量化时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p1281233982719"><a name="p1281233982719"></a><a name="p1281233982719"></a>设置量化的比特数。本指南的Micro全量化和RISCV权重量化示例均配置为8。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p10359162515326"><a name="p10359162515326"></a><a name="p10359162515326"></a>8</p>
     </td>
@@ -1229,7 +1232,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_skip1"><a name="p_lq_skip1"></a><a name="p_lq_skip1"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_skip2"><a name="p_lq_skip2"></a><a name="p_lq_skip2"></a>设置无需量化的算子名称黑名单，多个算子之间用英文逗号分割，命中的层保持fp32推理。名称优先按原始模型算子名与被融合吸收的算子名匹配，并存量兼容转换后算子名（如AVERAGE_POOL_2D-37），仅全量化时选择，详见“[逐层量化控制](#layer_quant_control)”。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_skip2"><a name="p_lq_skip2"></a><a name="p_lq_skip2"></a>全量化和权重量化的算子名称黑名单，多个名称用英文逗号分隔。全量化时命中的层保持浮点推理，权重量化时命中的层保留原权重。优先按原始模型算子名匹配，包括被融合吸收的算子名，兼容既有配置使用转换后算子名（如AVERAGE_POOL_2D-37）。详见“[逐层量化控制](#layer_quant_control)”。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_skip3"><a name="p_lq_skip3"></a><a name="p_lq_skip3"></a>-</p>
     </td>
@@ -1240,7 +1243,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_qn1"><a name="p_lq_qn1"></a><a name="p_lq_qn1"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_qn2"><a name="p_lq_qn2"></a><a name="p_lq_qn2"></a>设置参与量化的算子名称白名单，多个算子之间用英文逗号分割，仅命中的层参与量化。与黑名单互斥，不可同时配置，仅全量化时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_qn2"><a name="p_lq_qn2"></a><a name="p_lq_qn2"></a>全量化和权重量化的算子名称白名单，多个名称用英文逗号分隔。命中且符合量化条件的层参与量化。与黑名单互斥。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_qn3"><a name="p_lq_qn3"></a><a name="p_lq_qn3"></a>-</p>
     </td>
@@ -1251,7 +1254,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_qot1"><a name="p_lq_qot1"></a><a name="p_lq_qot1"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_qot2"><a name="p_lq_qot2"></a><a name="p_lq_qot2"></a>设置参与量化的算子类型白名单，多个类型之间用英文逗号分割，仅命中的层参与量化。与黑名单互斥，不可同时配置，仅全量化时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_qot2"><a name="p_lq_qot2"></a><a name="p_lq_qot2"></a>全量化和权重量化的算子类型白名单，多个类型用英文逗号分隔。按原始模型中的算子类型匹配，命中且符合量化条件的层参与量化。与黑名单互斥。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_qot3"><a name="p_lq_qot3"></a><a name="p_lq_qot3"></a>-</p>
     </td>
@@ -1262,7 +1265,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_sot1"><a name="p_lq_sot1"></a><a name="p_lq_sot1"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_sot2"><a name="p_lq_sot2"></a><a name="p_lq_sot2"></a>设置无需量化的算子类型黑名单，多个类型之间用英文逗号分割，命中的层保持fp32推理，仅全量化时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_sot2"><a name="p_lq_sot2"></a><a name="p_lq_sot2"></a>全量化和权重量化的算子类型黑名单，多个类型用英文逗号分隔。全量化时命中的层保持浮点推理，权重量化时命中的层保留原权重。与白名单互斥。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_sot3"><a name="p_lq_sot3"></a><a name="p_lq_sot3"></a>-</p>
     </td>
@@ -1273,7 +1276,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p_lq_rpt1"><a name="p_lq_rpt1"></a><a name="p_lq_rpt1"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_rpt2"><a name="p_lq_rpt2"></a><a name="p_lq_rpt2"></a>设置逐层量化决策报告的输出文件路径。全量化转换完成后生成完整CSV报告；不配置量化参数时执行预览转换生成预览报告，详见“[逐层量化控制](#layer_quant_control)”。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p_lq_rpt2"><a name="p_lq_rpt2"></a><a name="p_lq_rpt2"></a>设置逐层量化决策CSV报告的输出路径。全量化和权重量化转换均可生成报告，也可在预览转换中使用。文件命名规则详见“[量化决策报告](#layer_quant_report)”。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p_lq_rpt3"><a name="p_lq_rpt3"></a><a name="p_lq_rpt3"></a>-</p>
     </td>
@@ -1558,11 +1561,11 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
 
 ### 逐层量化控制<a name="layer_quant_control"></a>
 
-全量化默认对可支持的算子全部量化。当部分层对精度敏感，或希望个别层在Micro工程中保持fp32推理时，可通过逐层量化控制指定“哪些层参与量化、哪些层保持浮点”，并在转换完成后输出一份逐层量化决策报告，使每条配置的生效情况显式可见，避免配置拼写错误导致的静默失效。
+逐层量化控制适用于全量化（`FULL_QUANT`）和权重量化（`WEIGHT_QUANT`）。可以按原始模型中的算子名或类型选择参与量化的层。转换完成后可生成逐层量化决策报告，查看每个层的量化结果。
 
 #### 配置方法<a name="layer_quant_config_method"></a>
 
-逐层量化控制通过配置文件中`[common_quant_param]`的名单参数配置，在原有全量化配置上追加即可：
+在配置文件的`[common_quant_param]`中选择量化模式并设置名单。以下为全量化黑名单示例。
 
 ```
 [micro_param]
@@ -1570,7 +1573,7 @@ enable_micro=true
 target=RISCV
 
 [common_quant_param]
-# 当前仅支持全量化方式
+# 本示例使用全量化
 quant_type=FULL_QUANT
 # 全量化仅支持8bit量化
 bit_num=8
@@ -1587,11 +1590,38 @@ calibrate_size=1
 input_type=BIN
 ```
 
--   黑名单`skip_quant_node`/`skip_quant_op_type`：命中的层保持fp32，其余层照常量化；
--   白名单`quant_node`/`quant_op_type`：仅命中的层参与量化，其余层保持fp32。白名单命中是候选条件，命中层仍需通过量化器的算子支持集检查；
--   同一层可同时命中名称与类型条目，报告中会列出全部命中项；
--   配置条目数量上限：名称类200条、类型类100条；
--   名单类参数仅在全量化（FULL_QUANT）场景下生效；白名单与黑名单不可同时配置，同时配置时转换直接报错退出。
+-   黑名单`skip_quant_node`/`skip_quant_op_type`。全量化时命中的层保持浮点推理，权重量化时命中的层保留原权重。其余层按当前模式的量化条件处理。
+-   白名单`quant_node`/`quant_op_type`。命中且符合量化条件的层参与量化，同一层可同时命中名称和类型条目。
+-   每个名称名单最多可配置1000条，每个类型名单最多可配置200条。
+-   白名单和黑名单互斥，同时配置时转换失败。未配置名单时，转换器按当前量化模式的默认规则选择参与量化的层。
+
+##### RISCV Micro权重量化示例<a name="layer_quant_weight_example"></a>
+
+将以下配置保存为`weight_quant.cfg`，将一个FP32的ONNX模型转换成RISCV Micro工程。转换器按原始算子类型`Conv`和`Gemm`筛选候选层，用INT8存储符合条件的权重，输入、激活和输出使用FP32。该示例直接按模型的常量权重计算量化参数，可省略校准数据配置。
+
+```ini
+[common_quant_param]
+quant_type=WEIGHT_QUANT
+bit_num=8
+quant_op_type=Conv,Gemm
+layer_decision_report=./layer_decision_conv_gemm.csv
+
+[micro_param]
+enable_micro=true
+target=RISCV
+support_parallel=false
+```
+
+以下命令以输入和输出格式均为NCHW的`demo.onnx`为例。
+
+```bash
+converter_lite --fmk=ONNX --modelFile=./demo.onnx --outputFile=./micro \
+  --configFile=./weight_quant.cfg --inputDataFormat=NCHW --outputDataFormat=NCHW
+```
+
+转换后检查`layer_decision_conv_gemm_demo.csv`中的`OriginOpTypes`、`MatchedConfig`和`Reason`，确认哪些层的权重实际做了量化。
+
+符合条件的层可在推理时分块反量化并使用FP32计算，详见[Micro INT8权重量化推理规格](<../HiSpark.AI CPU算子规格清单/HiSpark.AI CPU算子规格清单.md#MICRO_WEIGHT_QUANT_SPEC>)。
 
 #### 按原始模型配置算子名<a name="layer_quant_origin_name"></a>
 
@@ -1609,7 +1639,13 @@ input_type=BIN
 
 #### 量化决策报告<a name="layer_quant_report"></a>
 
-配置`layer_decision_report`后，转换完成时在指定路径生成一份CSV报告，转换后的每个层占一行，主要内容包括：融合前算子名/类型（配置取值来源）、量化决策、原因、命中的配置条目、Micro码生成可用性以及量化参数摘要。
+配置`layer_decision_report`后，转换器为每个转换后的层生成一行CSV记录，包含融合前的算子名和类型、量化决策及原因、命中的配置条目、Micro代码生成可用性和量化参数摘要。报告文件名会追加模型名。例如将`demo.onnx`的报告路径配置为`./layer_decision.csv`，实际生成`./layer_decision_demo.csv`。
+
+权重量化报告常见的`Reason`取值如下。
+
+-   `QUANT_WEIGHT`：该层的权重量化成功。
+-   `WEIGHT_NOT_ELIGIBLE`：该层的权重未满足量化条件，保留原权重。例如白名单命中某个Conv层时，仍需检查该层权重是否符合量化条件。
+-   `WHITELIST_NOT_MATCHED`：该层未匹配已配置的白名单。
 
 配置文件中未命中任何层的条目会在报告末尾以状态行标明，并输出告警日志：
 

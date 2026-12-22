@@ -62,7 +62,20 @@
 
 -   **[ONNX算子规格参考](#ZH-CN_TOPIC_0000002320738138)**  
 
+-   **[Micro INT8权重量化推理规格](#MICRO_WEIGHT_QUANT_SPEC)**
+
 -   **[端侧训练损失函数规格](#TRAINING_LOSS_SPEC)**
+
+### Micro INT8权重量化推理规格<a name="MICRO_WEIGHT_QUANT_SPEC" id="MICRO_WEIGHT_QUANT_SPEC"></a>
+
+对于使用 `WEIGHT_QUANT` 将常量权重量化为INT8的模型，RISC-V Micro可为符合下表条件的算子生成分块反量化代码。输入、输出、偏置（如有）及计算均使用FP32。权重按层或按输出通道量化，推理时将当前权重块反量化为FP32并参与计算。串行执行的分块算子共享最多128 B的临时工作区。
+
+| ONNX算子 | 分块执行条件 |
+| :--- | :--- |
+| [Conv](#ZH-CN_TOPIC_0000002326152940) | 二维卷积，`group=1`。输入、输出及权重均为静态四维张量，Micro内部输入和输出布局为NHWC。偏置如有，每个输出通道对应一个元素。 |
+| [Gemm](#ZH-CN_TOPIC_0000002360071441)、[MatMul](#ZH-CN_TOPIC_0000002455345333) | 静态二维输入、输出和权重，右侧输入为常量权重。计算维度按转置属性匹配，偏置如有，为一个标量或每个输出列一个元素。 |
+
+生成代码时，分块通路支持无融合激活、ReLU和ReLU6。逐层名单的写法和量化结果的核对方法见[转换工具使用指南](<../HiSpark.AI 转换工具使用指南/HiSpark.AI 转换工具 使用指南.md#layer_quant_weight_example>)。在ONNX中，`Gemm` 和 `MatMul` 是不同的原始类型，按需在名单中分别列出。
 
 ### TFLite算子规格参考<a name="ZH-CN_TOPIC_0000002320146508" id="ZH-CN_TOPIC_0000002320146508"></a>
 
@@ -6873,6 +6886,8 @@ y = x * scale + bias
 
 基于一个filter模板对3D或4D输入进行卷积计算。
 
+RISC-V Micro上使用INT8常量权重的二维卷积，参见[分块反量化执行条件](#MICRO_WEIGHT_QUANT_SPEC)。
+
 **参数说明<a name="section15195134816462"></a>**
 
 **表 1**  Conv参数概览
@@ -7199,6 +7214,8 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 对两个2D张量进行矩阵乘积运算。
 
+RISC-V Micro上使用INT8常量权重的Gemm，参见[分块反量化执行条件](#MICRO_WEIGHT_QUANT_SPEC)。
+
 **参数说明<a name="section15195134816462"></a>**
 
 **表 1**  Gemm参数概览
@@ -7319,6 +7336,8 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 **功能描述<a name="section113841812134710"></a>**
 
 对两个2D/3D/4D张量进行矩阵乘积运算。
+
+RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执行条件](#MICRO_WEIGHT_QUANT_SPEC)。
 
 **参数说明<a name="section15195134816462"></a>**
 
