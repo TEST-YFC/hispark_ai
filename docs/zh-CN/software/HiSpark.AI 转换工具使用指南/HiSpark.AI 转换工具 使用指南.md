@@ -1585,5 +1585,3 @@ converter_lite --fmk=ONNX --modelFile=./demo.onnx --outputFile=./micro \
 
 
 
-
-
