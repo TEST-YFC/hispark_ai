@@ -4,13 +4,13 @@
 
 **概述<a name="section4537382116410"></a>**
 
-本文档介绍如何在HiSpark系列MCU上，基于MindSpore Lite Enterprise Micro v107版本，实现第三方开源框架（如TFLite、ONNX等）网络模型的轻量化部署与推理任务。Converter\_lite是MindSpore Lite Enterprise Micro的转换工具，基于一系列内存/算子优化技术，生成适配HiSpark MCU上可执行的Micro模块代码。基于Converter\_lite，在服务器端能够将模型转换为可在x86 / RISCV/ARM平台（x86部署可以为板端调试提供精度标杆）上部署的Micro工程代码，从而脱离在线解析模型和图编译，具有运行时内存小、代码轻量化等特点。
+本文档介绍如何在HiSpark系列MCU上，基于MindSpore Lite Enterprise Micro v107版本，实现第三方开源框架（如TFLite、ONNX等）网络模型的轻量化部署与推理任务。Converter\_lite是MindSpore Lite Enterprise Micro的转换工具，基于一系列内存/算子优化技术，生成适配HiSpark MCU上可执行的Micro模块代码。基于Converter\_lite，在服务器端能够将模型转换为可在x86 / RISCV平台（x86部署可以为板端调试提供精度标杆）上部署的Micro工程代码，从而脱离在线解析模型和图编译，具有运行时内存小、代码轻量化等特点。
 
 通过本文档，您将能够实现以下目标：
 
 -   了解不同开源框架网络模型离线转换Micro工程代码的方法。
 -   能够基于本文档的参数配置，转成量化或非量化的Micro工程代码。
--   能够基于Micro工程代码在x86/RISCV/ARM平台侧（x86部署可以为板端调试提供精度标杆）做部署推理。
+-   能够基于Micro工程代码在x86/RISCV平台侧（x86部署可以为板端调试提供精度标杆）做部署推理。
 
 掌握以下经验和技能可以更好理解本文档：
 
@@ -75,7 +75,6 @@
 | 05 | 2026-11-30 | 更新训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新FP32训练loss支持列表。<br>新增多模型量化参数按模型索引配置说明。 |
 | 04 | 2026-11-20 | 新增“[逐层量化控制](#layer_quant_control)”章节：黑名单/白名单逐层量化配置方法、按原始模型算子名与算子类型配置的匹配规则、逐层量化决策报告（CONFIG_UNMATCHED/FUSED_INVALID状态行与严格模式）说明。在“[基础功能参数](#ZH-CN_TOPIC_0000002320066172)”的--configFile参数表中新增skip_quant_node、quant_node、quant_op_type、skip_quant_op_type、layer_decision_report、layer_decision_strict配置项。 |
 | 03 | 2026-07-30 | 新增训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新QAS INT8量化训练配置、FP32训练配置。<br>在“[参数说明](#ZH-CN_TOPIC_0000002319906348)”中更新训练参数，新增MSE loss和Adam优化器参数。 |
-| 02 | 2026-07-03 | 更新“[设置环境变量](#ZH-CN_TOPIC_0000002353775693)、[限制与约束](#ZH-CN_TOPIC_0000002319976756)”。<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新[5](#设置Micro配置项)。<br>新增“[ARM平台编译部署](#ZH-CN_TOPIC_0000002590121500)”小节。<br>在“[输入选项](#ZH-CN_TOPIC_0000002353985081)”中更新[表1](#table3808173922715)。<br>新增“[专题](#ZH-CN_TOPIC_0000002562713759)”章节。 |
 | 01 | 2025-10-30 | 第一次正式版本发布。 |
 
 ## Converter\_lite工具使用环境搭建<a name="ZH-CN_TOPIC_0000002353769641" id="ZH-CN_TOPIC_0000002353769641"></a>
@@ -118,13 +117,6 @@
 export HISPARK_RISCV_TOOLCHAIN_PATH=${sdk_install_path}/tools/bin/compiler/riscv/cc_riscv32_musl_105/
 ```
 
-若需要在ARM平台进行部署推理，只需配置ARM交叉编译链路径。
-
-设置ARM交叉编译工具链：
-
-```
-export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musleabi/arm-v01c01-linux-musleabi-gcc/
-```
 
 ### 限制与约束<a name="ZH-CN_TOPIC_0000002319976756" id="ZH-CN_TOPIC_0000002319976756"></a>
 
@@ -206,7 +198,7 @@ export HISPARK_ARM_TOOLCHAIN_PATH=${arm_compiler_path}/gcc-arm-v01c01-linux-musl
     [micro_param]
     # 支持code-gen生成Micro工程代码
     enable_micro=true
-    # 支持x86,RISCV,ARM32平台
+    # 支持x86,RISCV平台
     target=RISCV
     # 配置是否并行推理，当前仅支持单线程推理
     support_parallel=false
@@ -472,7 +464,6 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
 
 -   **[RISCV平台编译部署](#ZH-CN_TOPIC_0000002354163653)**  
 
--   **[ARM平台编译部署](#ZH-CN_TOPIC_0000002590121500)**  
 
 -   **[基于x86\_64平台精度调试](#ZH-CN_TOPIC_0000002320125106)**  
 
@@ -510,70 +501,6 @@ converter\_lite工具功能架构设计如[图1](#fig19815386014)所示。
     rm -rf build
     cmake -S . -B build -D OP_LIB="${mindspore-enterprise-lite-{version}-linux-x64安装目录}/tools/codegen/lib/riscv/libnnacl.a" \
         -D WRAPPER_LIB="${mindspore-enterprise-lite-{version}-linux-x64安装目录}/tools/codegen/lib/riscv/libwrapper.a" -D RISCV_TOOLCHAIN_PATH="${sdk_path}/tools/bin/compiler/riscv/cc_riscv32_musl_105/cc_riscv32_musl/bin" \
-        -D PKG_PATH="${mindspore-enterprise-lite-{version}-linux-x64安装目录}"
-    cd build
-    make -j4
-    ```
-
-5.  在"Micro工程目录/build ”目录中生成算子执行文件，目录如下：
-
-    ```
-    Micro工程目录/build                                       # MCU推理代码目录
-    ├── CMakeCache.txt
-    ├── CMakeFiles
-    ├── cmake_install.cmake
-    ├── libmicro_runtime.a			          # 算子运行时静态库
-    ├── Makefile
-    └── src											
-        ├── CMakeFiles
-        ├── cmake_install.cmake
-        ├── libnet.a				          # 算子定义与实现的静态库
-        └── Makefile
-    ```
-
-    代码编译成功，屏幕显示结果如下：
-
-    ```
-    [ 50%] Built target net
-    [100%] Built target micro_runtime
-    ```
-
-6.  将编译产物libnet.a与libmicro\_runtime.a上传至海思工具包再次编译得到编译产物\*.fwpkg文件。然后，使用海思工具在Windows平台烧录推理，具体步骤请参考对应的application/samples/ai中的readme.md。
-
-### ARM平台编译部署<a name="ZH-CN_TOPIC_0000002590121500" id="ZH-CN_TOPIC_0000002590121500"></a>
-
-本节以FP32的mnist.onnx模型为例，介绍如何利用生成的Micro INT8量化推理代码，并在ARM平台部署推理。
-
-1.  converter\_lite工具转换开源框架模型生成Micro工程，请参见“[快速入门](#ZH-CN_TOPIC_0000002319973524)”章节。
-
-    >![](public_sys-resources/icon-notice.gif) **须知：** 
-    >-   在使用converter\_lite转换命令时，--fmk选项必须与AI模型的开源框架对应，否则将导致转换失败。
-    >-   micro.cfg的target必须选择ARM32，并且需要按照“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”章节中的[5](#设置Micro配置项)场景二进行配置。
-    >-   ARM平台部署编译需要依赖海思提供的ARM编译工具链，需下载相应的工具包。
-
-2.  切换到Micro工程目录。
-
-    ```
-    #切换到名为micro的Micro工程目录
-    cd $HOME/micro/
-    ```
-
-3.  下载并解压converter\_lite工具包。
-
-    ```
-    #进入到算子库在开发环境的路径
-    cd ${mindspore-enterprise-lite-{version}-linux-x64安装目录}
-    #解压tar包
-    tar -xvf mindspore-enterprise-lite-{version}-linux-x64.tar.gz
-    ```
-
-4.  在Micro工程目录新建“build\_riscv.sh”脚本，配置如下：
-
-    ```
-    #mindspore-enterprise-lite-{version}-linux-x64为converter_lite工具包在开发环境的路径，sdk_path为海思工具包在开发环境的路径
-    rm -rf build
-    cmake -S . -B build -D OP_LIB="${mindspore-enterprise-lite-{version}-linux-x64安装目录}/tools/codegen/lib/riscv/libnnacl.a" \
-        -D WRAPPER_LIB="${mindspore-enterprise-lite-{version}-linux-x64安装目录}/tools/codegen/lib/riscv/libwrapper.a" -D HISPARK_ARM_TOOLCHAIN_PATH="${arm_compiler_path}/gcc-arm-v01c01-linux-musleabi/arm-v01c01-linux-musleabi-gcc" \
         -D PKG_PATH="${mindspore-enterprise-lite-{version}-linux-x64安装目录}"
     cd build
     make -j4
@@ -1168,7 +1095,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p208104398275"><a name="p208104398275"></a><a name="p208104398275"></a>Micro工程代码部署推理平台。</p>
     </td>
-    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p1081019390273"><a name="p1081019390273"></a><a name="p1081019390273"></a>x86/RISCV/ARM32</p>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p1081019390273"><a name="p1081019390273"></a><a name="p1081019390273"></a>x86/RISCV</p>
     </td>
     <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p17810123919279"><a name="p17810123919279"></a><a name="p17810123919279"></a>x86</p>
     </td>
@@ -1653,3 +1580,7 @@ converter_lite --fmk=ONNX --modelFile=./demo.onnx --outputFile=./micro \
 -   `FUSED_INVALID`：该名称对应的算子已被当前版本尚未覆盖的融合路径吸收。
 
 `layer_decision_strict`设置为`true`时，存在`CONFIG_UNMATCHED`条目将直接使转换失败，适用于配置由脚本批量生成的场景。
+
+
+
+
