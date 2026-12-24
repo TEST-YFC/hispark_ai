@@ -74,6 +74,7 @@
 | 06 | 2026-12-16 | 将“[逐层量化控制](#layer_quant_control)”扩展至权重量化（`WEIGHT_QUANT`），每个算子名称名单的上限由200条调整为1000条，每个算子类型名单的上限由100条调整为200条。<br>新增“[RISCV Micro权重量化示例](#layer_quant_weight_example)”，说明如何按算子类型选择Conv和Gemm层。<br>补充“[量化决策报告](#layer_quant_report)”的文件命名规则及权重量化时`Reason`字段的常见取值和含义。 |
 | 05 | 2026-11-30 | 更新训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新FP32训练loss支持列表。<br>新增多模型量化参数按模型索引配置说明。 |
 | 04 | 2026-11-20 | 新增“[逐层量化控制](#layer_quant_control)”章节：黑名单/白名单逐层量化配置方法、按原始模型算子名与算子类型配置的匹配规则、逐层量化决策报告（CONFIG_UNMATCHED/FUSED_INVALID状态行与严格模式）说明。在“[基础功能参数](#ZH-CN_TOPIC_0000002320066172)”的--configFile参数表中新增skip_quant_node、quant_node、quant_op_type、skip_quant_op_type、layer_decision_report、layer_decision_strict配置项。 |
+| 02 | 2026-07-03 | 更新“[设置环境变量](#ZH-CN_TOPIC_0000002353775693)、[限制与约束](#ZH-CN_TOPIC_0000002319976756)”。<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新[5](#设置Micro配置项)。<br>在“[输入选项](#ZH-CN_TOPIC_0000002353985081)”中更新[表1](#table3808173922715)。<br>新增“[专题](#ZH-CN_TOPIC_0000002562713759)”章节。 |
 | 03 | 2026-07-30 | 新增训练特性：<br>在“[开源框架的TFLite/ONNX模型转换为Micro工程](#ZH-CN_TOPIC_0000002353945877)”中更新QAS INT8量化训练配置、FP32训练配置。<br>在“[参数说明](#ZH-CN_TOPIC_0000002319906348)”中更新训练参数，新增MSE loss和Adam优化器参数。 |
 | 01 | 2025-10-30 | 第一次正式版本发布。 |
 
@@ -1580,6 +1581,8 @@ converter_lite --fmk=ONNX --modelFile=./demo.onnx --outputFile=./micro \
 -   `FUSED_INVALID`：该名称对应的算子已被当前版本尚未覆盖的融合路径吸收。
 
 `layer_decision_strict`设置为`true`时，存在`CONFIG_UNMATCHED`条目将直接使转换失败，适用于配置由脚本批量生成的场景。
+
+
 
 
 
