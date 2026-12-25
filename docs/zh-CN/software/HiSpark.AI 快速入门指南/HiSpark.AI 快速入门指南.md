@@ -60,7 +60,7 @@
 
 | 文档版本 | 发布日期       | 修改说明                                                                                                                                   |
 | :--- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| 06   | 2026-12-25 | 更新“新建工程与选择模型”章节，新增ModelZoo模型下载入口及说明。                                                       |
+| 06   | 2026-12-25 | 新增"环境准备"章节中HiSpark Studio下载成功提示图；更新“新建工程与选择模型”章节，新增ModelZoo模型下载入口及说明。 |
 | 05   | 2026-09-02 | 修改“开发板准备”、“[3322样例运行](#ZH-CN_TOPIC_0000002530583195)”章节。                                                       |
 | 04   | 2026-07-03 | 更新“[Linux通路环境准备](#ZH-CN_TOPIC_0000002538542947)、[基础版环境准备](#ZH-CN_TOPIC_0000002504481524)、[GPU加速版环境准备](#ZH-CN_TOPIC_0000002504641364)”。 |
 | 03   | 2026-04-28 | 新增 HiSpark社区资源下载关联。                                                                                                                    |
@@ -123,14 +123,19 @@ HiSpark Studio AI是面向开发者提供的超轻量级AI应用开发平台，�
     **图 1**  HiSpark Studio页面的Download Toolchain<a name="figHiSparkStudioDownloadToolchain"></a>  
     ![](figures/HiSpark-Studio-Download-Toolchain.png "HiSpark-Studio-Download-Toolchain")
 
+    出现如[图2](#figHiSparkStudioDownloadSuccess)所示界面，即表示一键下载工具链已完成。
+
+    **图 2**  下载成功提示<a name="figHiSparkStudioDownloadSuccess"></a>  
+    ![](figures/HiSpark-Studio-下载成功提示.png "下载成功提示")
+
 2.  进入HiSpark Studio AI页面，单击“Download Toolchain”按钮，下载AI工具链。
 
-    **图 2**  HiSpark Studio AI页面的Download Toolchain<a name="fig183805295175"></a>  
+    **图 3**  HiSpark Studio AI页面的Download Toolchain<a name="fig183805295175"></a>  
     ![](figures/Download-Toolchain.png "Download-Toolchain")
 
-    出现如[图3](#fig96701933161720)所示界面，即表示一键下载工具链已完成。
+    出现如[图4](#fig96701933161720)所示界面，即表示一键下载工具链已完成。
 
-    **图 3**  下载成功提示<a name="fig96701933161720" id="fig96701933161720"></a>  
+    **图 4**  下载成功提示<a name="fig96701933161720" id="fig96701933161720"></a>  
     ![](figures/下载成功提示.png "下载成功提示")
 
 ### WS63环境准备<a name="ZH-CN_TOPIC_0000002498843814" id="ZH-CN_TOPIC_0000002498843814"></a>
