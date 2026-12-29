@@ -406,7 +406,7 @@
 
 **功能描述<a name="section3190115702a"></a>**
 
-对5D输入进行三维卷积计算。该算子为TFLite规格，支持RISCV Micro目标和x86目标，source entry为TFLite CONV_3D，输入布局为NDHWC，权重布局为[KD, KH, KW, IC, OC]。
+对5D输入进行三维卷积计算。该算子为TFLite规格，支持RISCV Micro目标和x86目标，source entry为TFLite CONV_3D，输入布局为NDHWC，权重布局为[kD, kH, kW, iC, oC]。
 
 float32模型可通过全量化生成int8数据通路，量化后权重为int8，偏置为int32。
 
@@ -417,7 +417,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | input | input | tensor (float32/int8) | 输入张量，维度为5D，格式为NDHWC。 | 支持float32模型；float32模型可通过全量化生成int8数据通路。 |
-| filter | input | tensor (float32/int8) | 权重张量，维度为5D，格式为[KD, KH, KW, IC, OC]。 | 规格约束：权重为离线常量；全量化后权重为int8。 |
+| filter | input | tensor (float32/int8) | 权重张量，维度为5D，格式为[kD, kH, kW, iC, oC]。 | 规格约束：权重为离线常量；全量化后权重为int8。 |
 | bias | input | tensor (float32/int32) | 偏置张量，维度为1D。 | 可选输入；无bias时按0处理；全量化后偏置为int32。 |
 | output | output | tensor (float32/int8) | 输出张量，维度为5D，格式为NDHWC。 | 数据类型与执行通路一致。 |
 | padding | attribute | string | 填充类型。 | 支持SAME、VALID。SAME按out=ceil(in/stride)计算输出尺寸并推导填充。 |
@@ -1366,7 +1366,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 </td>
 <td class="cellrowborder" valign="top" width="31.169999999999998%" headers="mcps1.2.6.1.4 "><p id="p108197531101"><a name="p108197531101"></a><a name="p108197531101"></a>输入张量被切分的轴。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>-rank(value)<=axis<rank(value)，rank为张量的秩</p>
+<td class="cellrowborder" valign="top" width="26%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>-rank(value)&lt;=axis&lt;rank(value)，rank为张量的秩</p>
 </td>
 </tr>
 <tr id="row33451752161111"><td class="cellrowborder" valign="top" width="17.51%" headers="mcps1.2.6.1.1 "><p id="p7218175312547"><a name="p7218175312547"></a><a name="p7218175312547"></a>batch_dims</p>
@@ -1543,7 +1543,7 @@ Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Spli
 </td>
 <td class="cellrowborder" valign="top" width="30.626937306269376%" headers="mcps1.2.6.1.4 "><p id="p108197531101"><a name="p108197531101"></a><a name="p108197531101"></a>被分割的轴。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.72742725727427%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>-rank(value)<=axis<rank(value)，rank为张量的秩</p>
+<td class="cellrowborder" valign="top" width="25.72742725727427%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>-rank(value)&lt;=axis&lt;rank(value)，rank为张量的秩</p>
 </td>
 </tr>
 </tbody>
@@ -1602,7 +1602,7 @@ Split算子在TFLITE框架中包含tfl.Split、tfl.SplitV等api，其中tfl.Spli
 </td>
 <td class="cellrowborder" valign="top" width="32.00679932006799%" headers="mcps1.2.6.1.4 "><p id="p174988410177"><a name="p174988410177"></a><a name="p174988410177"></a>指定沿着哪个轴进行连接。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.637436256374365%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>规格约束：-rank(value)<=axis<rank(value)，rank为张量的秩</p>
+<td class="cellrowborder" valign="top" width="25.637436256374365%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>规格约束：-rank(value)&lt;=axis&lt;rank(value)，rank为张量的秩</p>
 </td>
 </tr>
 <tr id="row195632034203"><td class="cellrowborder" valign="top" width="17.078292170782923%" headers="mcps1.2.6.1.1 "><p id="p7218175312547"><a name="p7218175312547"></a><a name="p7218175312547"></a>fused_activation_function</p>
@@ -1858,7 +1858,7 @@ Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，�
 </td>
 <td class="cellrowborder" valign="top" width="30.556944305569438%" headers="mcps1.2.6.1.4 "><p id="p576810417443"><a name="p576810417443"></a><a name="p576810417443"></a>指定各输入维度填充范围。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p175411827202412"><a name="p175411827202412"></a><a name="p175411827202412"></a>规格约束：padding为离线常量，padding[i]<input_dim[i]</p>
+<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p175411827202412"><a name="p175411827202412"></a><a name="p175411827202412"></a>规格约束：padding为离线常量，padding[i]&lt;input_dim[i]</p>
 </td>
 </tr>
 <tr id="row158205562211"><td class="cellrowborder" valign="top" width="16.8983101689831%" headers="mcps1.2.6.1.1 "><p id="p163562048134411"><a name="p163562048134411"></a><a name="p163562048134411"></a>output</p>
@@ -1917,7 +1917,7 @@ Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，�
 </td>
 <td class="cellrowborder" valign="top" width="29.077092290770924%" headers="mcps1.2.6.1.4 "><p id="p576810417443"><a name="p576810417443"></a><a name="p576810417443"></a>指定各输入维度填充范围。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.977302269773023%" headers="mcps1.2.6.1.5 "><p id="p175411827202412"><a name="p175411827202412"></a><a name="p175411827202412"></a>规格约束：padding为离线常量，padding[i]<input_dim[i]</p>
+<td class="cellrowborder" valign="top" width="26.977302269773023%" headers="mcps1.2.6.1.5 "><p id="p175411827202412"><a name="p175411827202412"></a><a name="p175411827202412"></a>规格约束：padding为离线常量，padding[i]&lt;input_dim[i]</p>
 </td>
 </tr>
 <tr id="row735671642512"><td class="cellrowborder" valign="top" width="18.04819518048195%" headers="mcps1.2.6.1.1 "><p id="p8357121612258"><a name="p8357121612258"></a><a name="p8357121612258"></a>constant_values</p>
@@ -1987,7 +1987,7 @@ Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，�
 </td>
 <td class="cellrowborder" valign="top" width="30.556944305569438%" headers="mcps1.2.6.1.4 "><p id="p576810417443"><a name="p576810417443"></a><a name="p576810417443"></a>指定各输入维度填充范围。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p175411827202412"><a name="p175411827202412"></a><a name="p175411827202412"></a>规格约束：pad为离线常量，pad[i]<input_dim[i]</p>
+<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p175411827202412"><a name="p175411827202412"></a><a name="p175411827202412"></a>规格约束：pad为离线常量，pad[i]&lt;input_dim[i]</p>
 </td>
 </tr>
 <tr id="row735671642512"><td class="cellrowborder" valign="top" width="18.04819518048195%" headers="mcps1.2.6.1.1 "><p id="p335143153114"><a name="p335143153114"></a><a name="p335143153114"></a>output</p>
@@ -2024,7 +2024,7 @@ Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，�
 
 #### Resize<a name="ZH-CN_TOPIC_0000002513105415" id="ZH-CN_TOPIC_0000002513105415"></a>
 
-Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_Neighbor等api，其中tfl.Pad表示零填充，tfl.Resize\_Bilinear表示双线性插值缩放，tfl.Resize\_Nearest\_Neighbor表示最近邻插值缩放。
+Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_Neighbor等api，其中tfl.Resize\_Bilinear表示双线性插值缩放，tfl.Resize\_Nearest\_Neighbor表示最近邻插值缩放。
 
 -   **[Resize\_Bilinear](#ZH-CN_TOPIC_0000002481046548)**  
 
@@ -2252,7 +2252,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </td>
 <td class="cellrowborder" valign="top" width="28.777122287771224%" headers="mcps1.2.6.1.4 "><p id="p18141820435"><a name="p18141820435"></a><a name="p18141820435"></a>被压缩的轴列表。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(tensor) <= axis <  Rank(tensor)</p>
+<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(tensor) &le; axis &lt;  Rank(tensor)</p>
 </td>
 </tr>
 </tbody>
@@ -2318,7 +2318,7 @@ Resize算子在TFLITE框架中包含tfl.Resize\_Bilinear、tfl.Resize\_Nearest\_
 </td>
 <td class="cellrowborder" valign="top" width="28.777122287771224%" headers="mcps1.2.6.1.4 "><p id="p18141820435"><a name="p18141820435"></a><a name="p18141820435"></a>被扩展的轴。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(output) <= axis <  Rank(output)</p>
+<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(output) &le; axis &lt;  Rank(output)</p>
 </td>
 </tr>
 </tbody>
@@ -3423,7 +3423,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </td>
 <td class="cellrowborder" valign="top" width="32.05%" headers="mcps1.2.6.1.4 "><p id="p499234194217"><a name="p499234194217"></a><a name="p499234194217"></a><span>指定在张量中执行计算逻辑</span>的维度。</p>
 </td>
-<td class="cellrowborder" valign="top" width="27.33%" headers="mcps1.2.6.1.5 "><p id="p17661841144412"><a name="p17661841144412"></a><a name="p17661841144412"></a>规格约束：-rank(input)<=axis<rank(input)，rank为张量的秩</p>
+<td class="cellrowborder" valign="top" width="27.33%" headers="mcps1.2.6.1.5 "><p id="p17661841144412"><a name="p17661841144412"></a><a name="p17661841144412"></a>规格约束：-rank(input)&lt;=axis&lt;rank(input)，rank为张量的秩</p>
 </td>
 </tr>
 <tr id="row163619594919"><td class="cellrowborder" valign="top" width="14.06%" headers="mcps1.2.6.1.1 "><p id="p106376574912"><a name="p106376574912"></a><a name="p106376574912"></a>output</p>
@@ -3496,7 +3496,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </td>
 <td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.6.1.4 "><p id="p499234194217"><a name="p499234194217"></a><a name="p499234194217"></a><span>指定在张量中执行计算逻辑</span>的维度。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.950000000000003%" headers="mcps1.2.6.1.5 "><p id="p17661841144412"><a name="p17661841144412"></a><a name="p17661841144412"></a>规格约束：-rank(input)<=axis<rank(input)，rank为张量的秩</p>
+<td class="cellrowborder" valign="top" width="26.950000000000003%" headers="mcps1.2.6.1.5 "><p id="p17661841144412"><a name="p17661841144412"></a><a name="p17661841144412"></a>规格约束：-rank(input)&lt;=axis&lt;rank(input)，rank为张量的秩</p>
 </td>
 </tr>
 <tr id="row163619594919"><td class="cellrowborder" valign="top" width="14.06%" headers="mcps1.2.6.1.1 "><p id="p106376574912"><a name="p106376574912"></a><a name="p106376574912"></a>output</p>
@@ -4231,7 +4231,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </td>
 <td class="cellrowborder" valign="top" width="32.940000000000005%" headers="mcps1.2.6.1.4 "><p id="p10558802416"><a name="p10558802416"></a><a name="p10558802416"></a>输入张量，维度为1D。</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.46%" headers="mcps1.2.6.1.5 "><p id="p25511814243"><a name="p25511814243"></a><a name="p25511814243"></a>数据类型仅支持int32，每个数据均满足0<=seq_len<=input_shape[seq_axis]</p>
+<td class="cellrowborder" valign="top" width="28.46%" headers="mcps1.2.6.1.5 "><p id="p25511814243"><a name="p25511814243"></a><a name="p25511814243"></a>数据类型仅支持int32，每个数据均满足0&le;seq_len&le;input_shape[seq_axis]</p>
 </td>
 </tr>
 <tr id="row163619594919"><td class="cellrowborder" valign="top" width="13.22%" headers="mcps1.2.6.1.1 "><p id="p106376574912"><a name="p106376574912"></a><a name="p106376574912"></a>output</p>
@@ -5089,7 +5089,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </td>
 <td class="cellrowborder" valign="top" width="31.71%" headers="mcps1.2.6.1.4 "><p id="p1564612213546"><a name="p1564612213546"></a><a name="p1564612213546"></a>从深度维度重组到空间维度的基础块尺寸</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.95%" headers="mcps1.2.6.1.5 "><p id="p196467225548"><a name="p196467225548"></a><a name="p196467225548"></a>规格约束：block_size>=2， C%block_size^2 == 0</p>
+<td class="cellrowborder" valign="top" width="25.95%" headers="mcps1.2.6.1.5 "><p id="p196467225548"><a name="p196467225548"></a><a name="p196467225548"></a>规格约束：block_size&gt;=2， C%block_size^2 == 0</p>
 </td>
 </tr>
 </tbody>
@@ -5148,7 +5148,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </td>
 <td class="cellrowborder" valign="top" width="31.71%" headers="mcps1.2.6.1.4 "><p id="p1564612213546"><a name="p1564612213546"></a><a name="p1564612213546"></a>从空间维度重组到深度维度的基础块尺寸</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.95%" headers="mcps1.2.6.1.5 "><p id="p196467225548"><a name="p196467225548"></a><a name="p196467225548"></a>规格约束：block_size>=2， H%block_size == 0，W%block_size == 0</p>
+<td class="cellrowborder" valign="top" width="25.95%" headers="mcps1.2.6.1.5 "><p id="p196467225548"><a name="p196467225548"></a><a name="p196467225548"></a>规格约束：block_size&gt;=2， H%block_size == 0，W%block_size == 0</p>
 </td>
 </tr>
 </tbody>
@@ -6219,7 +6219,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 
 根据 indices 中的多维坐标，从 params 中收集元素或切片。设索引深度为 D=indices.shape[-1] ，输出shape为 indices.shape[:-1]+params.shape[D:] ，输出数据类型与 params 一致。
 
-该算子仅支持TFLite格式和RISCV Micro目标，source entry为TFLite GATHER_ND。支持FP32、INT32、BOOL数据通路；float32模型可通过全量化生成INT8数据通路。
+该算子为TFLite规格，支持RISCV Micro目标和x86目标，source entry为TFLite GATHER_ND。支持FP32、INT32、BOOL数据通路；float32模型可通过全量化生成INT8数据通路。
 
 **参数说明<a name="section2026082401b"></a>**
 
@@ -6283,7 +6283,7 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 
 根据indices中的多维坐标，将updates中的元素或切片写入由shape指定的全零输出张量。设索引深度为K=indices.shape[-1]，则updates.shape必须等于indices.shape[:-1]+shape[K:]。多个相同索引对应的updates执行累加。
 
-该算子仅支持TFLite格式和RISCV Micro目标，支持FP32和全量化INT8通路。
+该算子为TFLite规格，支持RISCV Micro目标和x86目标，支持FP32和全量化INT8通路。
 
 **参数说明<a name="section3150115702b"></a>**
 
@@ -6366,7 +6366,7 @@ TFLite的转置卷积（反卷积）算子，用于上采样，数据布局为NH
 **参数说明<a name="section2026082901b"></a>**
 
 >![](public_sys-resources/icon-note.gif) **说明：**
->支持SAME和VALID两种padding、大于等于1的任意步长、2D空间卷积核（KH×KW，各维尺寸大于等于1，支持非方形核）以及带偏置的四输入形态；支持FP32和全量化INT8转换，权重按输出通道逐通道量化，int8模式下batch固定为1。TFLite规格本身不提供dilation、group和output_padding属性，需要这些功能时应改用ONNX格式。紧随其后的Mul（常量）会在转换期被吸收并改写权重；Relu不做融合，作为独立节点保留。
+>支持SAME和VALID两种padding、大于等于1的任意步长、2D空间卷积核（kH×kW，各维尺寸大于等于1，支持非方形核）以及带偏置的四输入形态；支持FP32和全量化INT8转换，权重按输出通道逐通道量化，int8模式下batch固定为1。TFLite规格本身不提供dilation、group和output_padding属性，需要这些功能时应改用ONNX格式。紧随其后的Mul（常量）会在转换期被吸收并改写权重；Relu不做融合，作为独立节点保留。
 
 **表 1**  TransposeConv参数概览
 
@@ -6424,7 +6424,7 @@ TFLite的转置卷积（反卷积）算子，用于上采样，数据布局为NH
 </td>
 <td class="cellrowborder" valign="top" width="31.39%" headers="mcps2026082901.4 "><p id="p2026082901r4d"><a name="p2026082901r4d"></a><a name="p2026082901r4d"></a>可选偏置输入，默认无。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082901.5 "><p id="p2026082901r4e"><a name="p2026082901r4e"></a><a name="p2026082901r4e"></a>规格约束：形状为[OC]，存在时节点为四输入</p>
+<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082901.5 "><p id="p2026082901r4e"><a name="p2026082901r4e"></a><a name="p2026082901r4e"></a>规格约束：形状为[oC]，存在时节点为四输入</p>
 </td>
 </tr>
 <tr id="row2026082901r5"><td class="cellrowborder" valign="top" width="17.68%" headers="mcps2026082901.1 "><p id="p2026082901r5a"><a name="p2026082901r5a"></a><a name="p2026082901r5a"></a>output</p>
@@ -6435,7 +6435,7 @@ TFLite的转置卷积（反卷积）算子，用于上采样，数据布局为NH
 </td>
 <td class="cellrowborder" valign="top" width="31.39%" headers="mcps2026082901.4 "><p id="p2026082901r5d"><a name="p2026082901r5d"></a><a name="p2026082901r5d"></a>转置卷积输出张量。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082901.5 "><p id="p2026082901r5e"><a name="p2026082901r5e"></a><a name="p2026082901r5e"></a>规格约束：形状为[N, oH, oW, OC]，NHWC排布，oH/oW按功能描述中的公式计算；支持FP32和全量化INT8转换</p>
+<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082901.5 "><p id="p2026082901r5e"><a name="p2026082901r5e"></a><a name="p2026082901r5e"></a>规格约束：形状为[N, oH, oW, oC]，NHWC排布，oH/oW按功能描述中的公式计算；支持FP32和全量化INT8转换</p>
 </td>
 </tr>
 <tr id="row2026082901r6"><td class="cellrowborder" valign="top" width="17.68%" headers="mcps2026082901.1 "><p id="p2026082901r6a"><a name="p2026082901r6a"></a><a name="p2026082901r6a"></a>padding</p>
@@ -7428,7 +7428,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="30.533053305330533%" headers="mcps1.2.6.1.4 "><p id="p108197531101"><a name="p108197531101"></a><a name="p108197531101"></a>Softmax的计算轴。</p>
 </td>
-<td class="cellrowborder" valign="top" width="24.672467246724672%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>-rank(input)<=axis<rank(input)，rank为张量的秩</p>
+<td class="cellrowborder" valign="top" width="24.672467246724672%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>-rank(input)&lt;=axis&lt;rank(input)，rank为张量的秩</p>
 </td>
 </tr>
 </tbody>
@@ -7999,7 +7999,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="29.049999999999997%" headers="mcps1.2.6.1.4 "><p id="p108197531101"><a name="p108197531101"></a><a name="p108197531101"></a>输入张量被切分的轴。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.84%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>-rank(data)<=axis<rank(data)，rank为张量的秩</p>
+<td class="cellrowborder" valign="top" width="23.84%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>-rank(data)&lt;=axis&lt;rank(data)，rank为张量的秩</p>
 </td>
 </tr>
 </tbody>
@@ -8146,7 +8146,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="37.286271372862714%" headers="mcps1.2.6.1.4 "><p id="p174988410177"><a name="p174988410177"></a><a name="p174988410177"></a>指定沿着哪个轴进行连接。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.807619238076192%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>规格约束：-rank(data)≤axis<rank(data)，rank为张量的秩</p>
+<td class="cellrowborder" valign="top" width="23.807619238076192%" headers="mcps1.2.6.1.5 "><p id="p1525013286014"><a name="p1525013286014"></a><a name="p1525013286014"></a>规格约束：-rank(data)≤axis&lt;rank(data)，rank为张量的秩</p>
 </td>
 </tr>
 </tbody>
@@ -8724,8 +8724,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="30.556944305569438%" headers="mcps1.2.6.1.4 "><p id="p576810417443"><a name="p576810417443"></a><a name="p576810417443"></a>指定各输入维度填充范围。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p18895954132310"><a name="p18895954132310"></a><a name="p18895954132310"></a>规格约束：pads为离线常量，pads[i]<input_dim[i]</p>
-<p id="p2490184017266"><a name="p2490184017266"></a><a name="p2490184017266"></a>pads[i]非负</p>
+<td class="cellrowborder" valign="top" width="25.497450254974503%" headers="mcps1.2.6.1.5 "><p id="p18895954132310"><a name="p18895954132310"></a><a name="p18895954132310"></a>规格约束：pads为离线常量，pads[i]&lt;input_dim[i]，pads[i]非负</p>
 </td>
 </tr>
 <tr id="row274274614198"><td class="cellrowborder" valign="top" width="16.8983101689831%" headers="mcps1.2.6.1.1 "><p id="p5742114621912"><a name="p5742114621912"></a><a name="p5742114621912"></a>constant_value</p>
@@ -9026,7 +9025,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="28.777122287771224%" headers="mcps1.2.6.1.4 "><p id="p18141820435"><a name="p18141820435"></a><a name="p18141820435"></a>被压缩的轴列表。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(tensor) <= axis <  Rank(tensor)</p>
+<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(tensor) &le; axis &lt;  Rank(tensor)</p>
 </td>
 </tr>
 </tbody>
@@ -9092,7 +9091,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="28.777122287771224%" headers="mcps1.2.6.1.4 "><p id="p18141820435"><a name="p18141820435"></a><a name="p18141820435"></a>被扩展的轴列表。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(expanded) <= axis <  Rank(expanded)</p>
+<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(expanded) &le; axis &lt;  Rank(expanded)</p>
 </td>
 </tr>
 </tbody>
@@ -9158,7 +9157,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="28.777122287771224%" headers="mcps1.2.6.1.4 "><p id="p714153362912"><a name="p714153362912"></a><a name="p714153362912"></a>展平终止维度 (不包括），默认为1。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(tensor) <= axis <=  Rank(tensor)</p>
+<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p458116104314"><a name="p458116104314"></a><a name="p458116104314"></a>-Rank(tensor) &le; axis &le;  Rank(tensor)</p>
 </td>
 </tr>
 </tbody>
@@ -9799,7 +9798,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="28.777122287771224%" headers="mcps1.2.6.1.4 "><p id="p11474181735514"><a name="p11474181735514"></a><a name="p11474181735514"></a>用于指定归一化的维度（默认-1）。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p7178121810585"><a name="p7178121810585"></a><a name="p7178121810585"></a>规格约束：-Rank(input) <= axis <  Rank(input)</p>
+<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p7178121810585"><a name="p7178121810585"></a><a name="p7178121810585"></a>规格约束：-Rank(input) &le; axis &lt;  Rank(input)</p>
 </td>
 </tr>
 </tbody>
@@ -9876,7 +9875,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="28.777122287771224%" headers="mcps1.2.6.1.4 "><p id="p11474181735514"><a name="p11474181735514"></a><a name="p11474181735514"></a>用于指定归一化的维度（默认-1）。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p7178121810585"><a name="p7178121810585"></a><a name="p7178121810585"></a>规格约束：-Rank(input) <= axis <  Rank(input)</p>
+<td class="cellrowborder" valign="top" width="23.747625237476253%" headers="mcps1.2.6.1.5 "><p id="p7178121810585"><a name="p7178121810585"></a><a name="p7178121810585"></a>规格约束：-Rank(input) &le; axis &lt;  Rank(input)</p>
 </td>
 </tr>
 </tbody>
@@ -10199,7 +10198,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="32.93%" headers="mcps1.2.6.1.4 "><p id="p15598130122515"><a name="p15598130122515"></a><a name="p15598130122515"></a><span>指定在张量中执行计算逻辑</span>的维度。</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.46%" headers="mcps1.2.6.1.5 "><p id="p125981130162518"><a name="p125981130162518"></a><a name="p125981130162518"></a>规格约束：-rank(value)<=axis<rank(value)，rank为张量的秩。默认为0</p>
+<td class="cellrowborder" valign="top" width="28.46%" headers="mcps1.2.6.1.5 "><p id="p125981130162518"><a name="p125981130162518"></a><a name="p125981130162518"></a>规格约束：-rank(value)&lt;=axis&lt;rank(value)，rank为张量的秩。默认为0</p>
 </td>
 </tr>
 <tr id="row3838183521112"><td class="cellrowborder" valign="top" width="13.22%" headers="mcps1.2.6.1.1 "><p id="p58391835121118"><a name="p58391835121118"></a><a name="p58391835121118"></a>keepdims</p>
@@ -10283,7 +10282,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </td>
 <td class="cellrowborder" valign="top" width="32.93%" headers="mcps1.2.6.1.4 "><p id="p15598130122515"><a name="p15598130122515"></a><a name="p15598130122515"></a><span>指定在张量中执行计算逻辑</span>的维度。</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.46%" headers="mcps1.2.6.1.5 "><p id="p125981130162518"><a name="p125981130162518"></a><a name="p125981130162518"></a>规格约束：-rank(value)<=axis<rank(value)，rank为张量的秩。默认为0</p>
+<td class="cellrowborder" valign="top" width="28.46%" headers="mcps1.2.6.1.5 "><p id="p125981130162518"><a name="p125981130162518"></a><a name="p125981130162518"></a>规格约束：-rank(value)&lt;=axis&lt;rank(value)，rank为张量的秩。默认为0</p>
 </td>
 </tr>
 <tr id="row3838183521112"><td class="cellrowborder" valign="top" width="13.22%" headers="mcps1.2.6.1.1 "><p id="p58391835121118"><a name="p58391835121118"></a><a name="p58391835121118"></a>keepdims</p>
@@ -10464,60 +10463,60 @@ BitShift以X作为被移位数据、Y作为移位位数，逐元素执行无符�
 **表 1**  BitShift参数概览
 
 <a name="table3090100001"></a>
-<table><thead align="left"><tr id="row3090100001"><th class="cellrowborder" valign="top" width="13.22%" id="bitshift1"><p id="p30901000011"><a name="p30901000011"></a><a name="p30901000011"></a>参数名</p>
+<table><thead align="left"><tr id="row3090100001"><th class="cellrowborder" valign="top" width="12.5%" id="bitshift1"><p id="p30901000011"><a name="p30901000011"></a><a name="p30901000011"></a>参数名</p>
 </th>
-<th class="cellrowborder" valign="top" width="13.01%" id="bitshift2"><p id="p30901000012"><a name="p30901000012"></a><a name="p30901000012"></a>参数/输入输出</p>
+<th class="cellrowborder" valign="top" width="11.6%" id="bitshift2"><p id="p30901000012"><a name="p30901000012"></a><a name="p30901000012"></a>参数/输入输出</p>
 </th>
-<th class="cellrowborder" valign="top" width="12.38%" id="bitshift3"><p id="p30901000013"><a name="p30901000013"></a><a name="p30901000013"></a>数据类型</p>
+<th class="cellrowborder" valign="top" width="17.8%" id="bitshift3"><p id="p30901000013"><a name="p30901000013"></a><a name="p30901000013"></a>数据类型</p>
 </th>
-<th class="cellrowborder" valign="top" width="32.93%" id="bitshift4"><p id="p30901000014"><a name="p30901000014"></a><a name="p30901000014"></a>参数含义</p>
+<th class="cellrowborder" valign="top" width="30.0%" id="bitshift4"><p id="p30901000014"><a name="p30901000014"></a><a name="p30901000014"></a>参数含义</p>
 </th>
-<th class="cellrowborder" valign="top" width="28.46%" id="bitshift5"><p id="p30901000015"><a name="p30901000015"></a><a name="p30901000015"></a>配置范围及规格约束说明</p>
+<th class="cellrowborder" valign="top" width="28.1%" id="bitshift5"><p id="p30901000015"><a name="p30901000015"></a><a name="p30901000015"></a>配置范围及规格约束说明</p>
 </th>
 </tr>
 </thead>
-<tbody><tr id="row3090100002"><td class="cellrowborder" valign="top" width="13.22%" headers="bitshift1"><p id="p30901000021"><a name="p30901000021"></a><a name="p30901000021"></a>X</p>
+<tbody><tr id="row3090100002"><td class="cellrowborder" valign="top" width="12.5%" headers="bitshift1"><p id="p30901000021"><a name="p30901000021"></a><a name="p30901000021"></a>X</p>
 </td>
-<td class="cellrowborder" valign="top" width="13.01%" headers="bitshift2"><p id="p30901000022"><a name="p30901000022"></a><a name="p30901000022"></a>input</p>
+<td class="cellrowborder" valign="top" width="11.6%" headers="bitshift2"><p id="p30901000022"><a name="p30901000022"></a><a name="p30901000022"></a>input</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.38%" headers="bitshift3"><p id="p30901000023"><a name="p30901000023"></a><a name="p30901000023"></a>tensor（uint8/uint16/uint32/uint64）</p>
+<td class="cellrowborder" valign="top" width="17.8%" headers="bitshift3"><p id="p30901000023"><a name="p30901000023"></a><a name="p30901000023"></a>tensor（uint8/uint16/uint32/uint64）</p>
 </td>
-<td class="cellrowborder" valign="top" width="32.93%" headers="bitshift4"><p id="p30901000024"><a name="p30901000024"></a><a name="p30901000024"></a>被移位的输入张量。</p>
+<td class="cellrowborder" valign="top" width="30.0%" headers="bitshift4"><p id="p30901000024"><a name="p30901000024"></a><a name="p30901000024"></a>被移位的输入张量。</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.46%" headers="bitshift5"><p id="p30901000025"><a name="p30901000025"></a><a name="p30901000025"></a>必须为静态shape，rank小于16，数据类型必须与Y一致。shape必须与Y满足多方向广播规则。</p>
-</td>
-</tr>
-<tr id="row3090100003"><td class="cellrowborder" valign="top" width="13.22%" headers="bitshift1"><p id="p30901000031"><a name="p30901000031"></a><a name="p30901000031"></a>Y</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.01%" headers="bitshift2"><p id="p30901000032"><a name="p30901000032"></a><a name="p30901000032"></a>input</p>
-</td>
-<td class="cellrowborder" valign="top" width="12.38%" headers="bitshift3"><p id="p30901000033"><a name="p30901000033"></a><a name="p30901000033"></a>tensor（uint8/uint16/uint32/uint64）</p>
-</td>
-<td class="cellrowborder" valign="top" width="32.93%" headers="bitshift4"><p id="p30901000034"><a name="p30901000034"></a><a name="p30901000034"></a>移位位数输入张量，每个元素表示对应数据需要移动的位数。</p>
-</td>
-<td class="cellrowborder" valign="top" width="28.46%" headers="bitshift5"><p id="p30901000035"><a name="p30901000035"></a><a name="p30901000035"></a>必须为静态shape，rank小于16，数据类型必须与X一致。shape必须与X满足多方向广播规则。移位位数大于或等于数据类型位宽时，对应输出为0。</p>
+<td class="cellrowborder" valign="top" width="28.1%" headers="bitshift5"><p id="p30901000025"><a name="p30901000025"></a><a name="p30901000025"></a>必须为静态shape，rank小于16，数据类型必须与Y一致。shape必须与Y满足多方向广播规则。</p>
 </td>
 </tr>
-<tr id="row3090100004"><td class="cellrowborder" valign="top" width="13.22%" headers="bitshift1"><p id="p30901000041"><a name="p30901000041"></a><a name="p30901000041"></a>Z</p>
+<tr id="row3090100003"><td class="cellrowborder" valign="top" width="12.5%" headers="bitshift1"><p id="p30901000031"><a name="p30901000031"></a><a name="p30901000031"></a>Y</p>
 </td>
-<td class="cellrowborder" valign="top" width="13.01%" headers="bitshift2"><p id="p30901000042"><a name="p30901000042"></a><a name="p30901000042"></a>output</p>
+<td class="cellrowborder" valign="top" width="11.6%" headers="bitshift2"><p id="p30901000032"><a name="p30901000032"></a><a name="p30901000032"></a>input</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.38%" headers="bitshift3"><p id="p30901000043"><a name="p30901000043"></a><a name="p30901000043"></a>tensor（uint8/uint16/uint32/uint64）</p>
+<td class="cellrowborder" valign="top" width="17.8%" headers="bitshift3"><p id="p30901000033"><a name="p30901000033"></a><a name="p30901000033"></a>tensor（uint8/uint16/uint32/uint64）</p>
 </td>
-<td class="cellrowborder" valign="top" width="32.93%" headers="bitshift4"><p id="p30901000044"><a name="p30901000044"></a><a name="p30901000044"></a>逐元素位移后的输出张量。</p>
+<td class="cellrowborder" valign="top" width="30.0%" headers="bitshift4"><p id="p30901000034"><a name="p30901000034"></a><a name="p30901000034"></a>移位位数输入张量，每个元素表示对应数据需要移动的位数。</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.46%" headers="bitshift5"><p id="p30901000045"><a name="p30901000045"></a><a name="p30901000045"></a>数据类型与X、Y一致，shape为X和Y广播后的shape。</p>
+<td class="cellrowborder" valign="top" width="28.1%" headers="bitshift5"><p id="p30901000035"><a name="p30901000035"></a><a name="p30901000035"></a>必须为静态shape，rank小于16，数据类型必须与X一致。shape必须与X满足多方向广播规则。移位位数大于或等于数据类型位宽时，对应输出为0。</p>
 </td>
 </tr>
-<tr id="row3090100005"><td class="cellrowborder" valign="top" width="13.22%" headers="bitshift1"><p id="p30901000051"><a name="p30901000051"></a><a name="p30901000051"></a>direction</p>
+<tr id="row3090100004"><td class="cellrowborder" valign="top" width="12.5%" headers="bitshift1"><p id="p30901000041"><a name="p30901000041"></a><a name="p30901000041"></a>Z</p>
 </td>
-<td class="cellrowborder" valign="top" width="13.01%" headers="bitshift2"><p id="p30901000052"><a name="p30901000052"></a><a name="p30901000052"></a>attribute</p>
+<td class="cellrowborder" valign="top" width="11.6%" headers="bitshift2"><p id="p30901000042"><a name="p30901000042"></a><a name="p30901000042"></a>output</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.38%" headers="bitshift3"><p id="p30901000053"><a name="p30901000053"></a><a name="p30901000053"></a>string</p>
+<td class="cellrowborder" valign="top" width="17.8%" headers="bitshift3"><p id="p30901000043"><a name="p30901000043"></a><a name="p30901000043"></a>tensor（uint8/uint16/uint32/uint64）</p>
 </td>
-<td class="cellrowborder" valign="top" width="32.93%" headers="bitshift4"><p id="p30901000054"><a name="p30901000054"></a><a name="p30901000054"></a>指定位移方向。</p>
+<td class="cellrowborder" valign="top" width="30.0%" headers="bitshift4"><p id="p30901000044"><a name="p30901000044"></a><a name="p30901000044"></a>逐元素位移后的输出张量。</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.46%" headers="bitshift5"><p id="p30901000055"><a name="p30901000055"></a><a name="p30901000055"></a>必选。LEFT表示左移，RIGHT表示右移。</p>
+<td class="cellrowborder" valign="top" width="28.1%" headers="bitshift5"><p id="p30901000045"><a name="p30901000045"></a><a name="p30901000045"></a>数据类型与X、Y一致，shape为X和Y广播后的shape。</p>
+</td>
+</tr>
+<tr id="row3090100005"><td class="cellrowborder" valign="top" width="12.5%" headers="bitshift1"><p id="p30901000051"><a name="p30901000051"></a><a name="p30901000051"></a>direction</p>
+</td>
+<td class="cellrowborder" valign="top" width="11.6%" headers="bitshift2"><p id="p30901000052"><a name="p30901000052"></a><a name="p30901000052"></a>attribute</p>
+</td>
+<td class="cellrowborder" valign="top" width="17.8%" headers="bitshift3"><p id="p30901000053"><a name="p30901000053"></a><a name="p30901000053"></a>string</p>
+</td>
+<td class="cellrowborder" valign="top" width="30.0%" headers="bitshift4"><p id="p30901000054"><a name="p30901000054"></a><a name="p30901000054"></a>指定位移方向。</p>
+</td>
+<td class="cellrowborder" valign="top" width="28.1%" headers="bitshift5"><p id="p30901000055"><a name="p30901000055"></a><a name="p30901000055"></a>必选。LEFT表示左移，RIGHT表示右移。</p>
 </td>
 </tr>
 </tbody>
@@ -11455,7 +11454,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </td>
 <td class="cellrowborder" valign="top" width="32.940000000000005%" headers="mcps1.2.6.1.4 "><p id="p10558802416"><a name="p10558802416"></a><a name="p10558802416"></a>输入张量，维度为1D。</p>
 </td>
-<td class="cellrowborder" valign="top" width="28.46%" headers="mcps1.2.6.1.5 "><p id="p25511814243"><a name="p25511814243"></a><a name="p25511814243"></a>数据类型仅支持int32，每个数据均满足0<=seq_len<=input_shape[time_axis]</p>
+<td class="cellrowborder" valign="top" width="28.46%" headers="mcps1.2.6.1.5 "><p id="p25511814243"><a name="p25511814243"></a><a name="p25511814243"></a>数据类型仅支持int32，每个数据均满足0&le;seq_len&le;input_shape[time_axis]</p>
 </td>
 </tr>
 <tr id="row163619594919"><td class="cellrowborder" valign="top" width="13.22%" headers="mcps1.2.6.1.1 "><p id="p106376574912"><a name="p106376574912"></a><a name="p106376574912"></a>output</p>
@@ -12485,7 +12484,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </td>
 <td class="cellrowborder" valign="top" width="29.73%" headers="mcps1.2.6.1.4 "><p id="p13561016515"><a name="p13561016515"></a><a name="p13561016515"></a>重新按照元素取索引的轴。</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.76%" headers="mcps1.2.6.1.5 "><p id="p6356418510"><a name="p6356418510"></a><a name="p6356418510"></a>-rank(input) <= axis < rank(input)</p>
+<td class="cellrowborder" valign="top" width="23.76%" headers="mcps1.2.6.1.5 "><p id="p6356418510"><a name="p6356418510"></a><a name="p6356418510"></a>-rank(input) &le; axis &lt; rank(input)</p>
 </td>
 </tr>
 </tbody>
@@ -12558,7 +12557,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 
 **参数说明<a name="section1542812396314"></a>**
 
-**表 1**  GatherElements参数概览
+**表 1**  ReduceLogSumExp参数概览
 
 <a name="table39806321816"></a>
 <table><thead align="left"><tr id="row159801532115"><th class="cellrowborder" valign="top" width="17.07%" id="mcps1.2.6.1.1"><p id="p369065912564"><a name="p369065912564"></a><a name="p369065912564"></a>参数名</p>
@@ -12787,7 +12786,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </td>
 <td class="cellrowborder" valign="top" width="31.71%" headers="mcps1.2.6.1.4 "><p id="p1564612213546"><a name="p1564612213546"></a><a name="p1564612213546"></a>从深度维度重组到空间维度的基础块尺寸。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.95%" headers="mcps1.2.6.1.5 "><p id="p196467225548"><a name="p196467225548"></a><a name="p196467225548"></a>规格约束：blocksize>=2， C%blocksize^2 == 0</p>
+<td class="cellrowborder" valign="top" width="25.95%" headers="mcps1.2.6.1.5 "><p id="p196467225548"><a name="p196467225548"></a><a name="p196467225548"></a>规格约束：blocksize&gt;=2， C%blocksize^2 == 0</p>
 </td>
 </tr>
 <tr id="row63381758105712"><td class="cellrowborder" valign="top" width="17.51%" headers="mcps1.2.6.1.1 "><p id="p10339165818575"><a name="p10339165818575"></a><a name="p10339165818575"></a>mode</p>
@@ -12857,7 +12856,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </td>
 <td class="cellrowborder" valign="top" width="31.71%" headers="mcps1.2.6.1.4 "><p id="p1564612213546"><a name="p1564612213546"></a><a name="p1564612213546"></a>从空间维度重组到深度维度的基础块尺寸。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.95%" headers="mcps1.2.6.1.5 "><p id="p196467225548"><a name="p196467225548"></a><a name="p196467225548"></a>规格约束：blocksize>=2， H%blocksize == 0，W%blocksize == 0</p>
+<td class="cellrowborder" valign="top" width="25.95%" headers="mcps1.2.6.1.5 "><p id="p196467225548"><a name="p196467225548"></a><a name="p196467225548"></a>规格约束：blocksize&gt;=2， H%blocksize == 0，W%blocksize == 0</p>
 </td>
 </tr>
 </tbody>
@@ -13061,7 +13060,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </td>
 <td class="cellrowborder" valign="top" width="14.96850314968503%" headers="mcps1.2.6.1.3 "><p id="p12320812132911"><a name="p12320812132911"></a><a name="p12320812132911"></a>int</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p113752491276"><a name="p113752491276"></a><a name="p113752491276"></a>区分GRU候选隐藏层状态计算范式：值为1代表先对隐藏层做线性变换再与重置门相乘否则咸鱼重置门相乘再做线性变换。</p>
+<td class="cellrowborder" valign="top" width="29.027097290270977%" headers="mcps1.2.6.1.4 "><p id="p113752491276"><a name="p113752491276"></a><a name="p113752491276"></a>区分GRU候选隐藏层状态计算范式：值为1代表先对隐藏层做线性变换再与重置门相乘，否则先与重置门相乘再做线性变换。</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.357664233576642%" headers="mcps1.2.6.1.5 "><p id="p2037554982712"><a name="p2037554982712"></a><a name="p2037554982712"></a>配置范围：0或1</p>
 </td>
@@ -13390,7 +13389,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 根据indices中的多维坐标，从data中收集元素或切片。设索引深度为D=indices.shape[-1]，输出shape为indices.shape[:-1]+data.shape[D:]，输出数据类型与data一致。
 
-该算子仅支持ONNX格式和RISCV Micro目标，source entry为ONNX GatherND，转换后映射为GatherNd。支持FP32、INT32、BOOL数据通路；float32模型可通过全量化生成INT8数据通路。
+该算子为ONNX规格，支持RISCV Micro目标和x86目标，source entry为ONNX GatherND，转换后映射为GatherNd。支持FP32、INT32、BOOL数据通路；float32模型可通过全量化生成INT8数据通路。
 
 **参数说明<a name="section3200115802b"></a>**
 
@@ -13458,7 +13457,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 先复制data得到输出，再将indices最后一维表示的K维坐标作为目标位置，使用updates覆盖对应元素或完整尾部切片。updates.shape必须等于indices.shape[:-1]+data.shape[K:]。
 
-该算子仅支持ONNX格式和RISCV Micro目标，支持ONNX Opset 11及以上版本，支持FP32和全量化INT8通路。转换时映射为ScatterNdUpdate及其Micro实现。
+该算子为ONNX规格，支持RISCV Micro目标和x86目标，支持ONNX Opset 11及以上版本，支持FP32和全量化INT8通路。转换时映射为ScatterNdUpdate及其Micro实现。
 
 **参数说明<a name="section3170115802b"></a>**
 
@@ -14216,7 +14215,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </td>
 <td class="cellrowborder" valign="top" width="31.39%" headers="mcps1.2.6.1.4 "><p id="p2026082101r2d"><a name="p2026082101r2d"></a><a name="p2026082101r2d"></a>指定选取最大值的维度（默认-1，即最后一维）。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.11%" headers="mcps1.2.6.1.5 "><p id="p2026082101r2e"><a name="p2026082101r2e"></a><a name="p2026082101r2e"></a>规格约束：-r<=axis<=r-1，r为输入张量的秩。默认为-1</p>
+<td class="cellrowborder" valign="top" width="26.11%" headers="mcps1.2.6.1.5 "><p id="p2026082101r2e"><a name="p2026082101r2e"></a><a name="p2026082101r2e"></a>规格约束：-r≤axis≤r-1，r为输入张量的秩。默认为-1</p>
 </td>
 </tr>
 <tr id="row2026082101r3"><td class="cellrowborder" valign="top" width="17.68%" headers="mcps1.2.6.1.1 "><p id="p2026082101r3a"><a name="p2026082101r3a"></a><a name="p2026082101r3a"></a>Y</p>
@@ -14945,7 +14944,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </td>
 <td class="cellrowborder" valign="top" width="31.39%" headers="mcps2026082902.4 "><p id="p2026082902r2d"><a name="p2026082902r2d"></a><a name="p2026082902r2d"></a>权重initializer。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082902.5 "><p id="p2026082902r2e"><a name="p2026082902r2e"></a><a name="p2026082902r2e"></a>规格约束：形状为[C_in, C_out/group, kH, kW]</p>
+<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082902.5 "><p id="p2026082902r2e"><a name="p2026082902r2e"></a><a name="p2026082902r2e"></a>规格约束：形状为[iC, oC/group, kH, kW]</p>
 </td>
 </tr>
 <tr id="row2026082902r3"><td class="cellrowborder" valign="top" width="17.68%" headers="mcps2026082902.1 "><p id="p2026082902r3a"><a name="p2026082902r3a"></a><a name="p2026082902r3a"></a>B</p>
@@ -14956,7 +14955,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </td>
 <td class="cellrowborder" valign="top" width="31.39%" headers="mcps2026082902.4 "><p id="p2026082902r3d"><a name="p2026082902r3d"></a><a name="p2026082902r3d"></a>可选偏置输入，默认无。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082902.5 "><p id="p2026082902r3e"><a name="p2026082902r3e"></a><a name="p2026082902r3e"></a>规格约束：形状为[C_out]，存在时节点为三输入</p>
+<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082902.5 "><p id="p2026082902r3e"><a name="p2026082902r3e"></a><a name="p2026082902r3e"></a>规格约束：形状为[oC]，存在时节点为三输入</p>
 </td>
 </tr>
 <tr id="row2026082902r4"><td class="cellrowborder" valign="top" width="17.68%" headers="mcps2026082902.1 "><p id="p2026082902r4a"><a name="p2026082902r4a"></a><a name="p2026082902r4a"></a>Y</p>
@@ -14967,7 +14966,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </td>
 <td class="cellrowborder" valign="top" width="31.39%" headers="mcps2026082902.4 "><p id="p2026082902r4d"><a name="p2026082902r4d"></a><a name="p2026082902r4d"></a>转置卷积输出张量。</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082902.5 "><p id="p2026082902r4e"><a name="p2026082902r4e"></a><a name="p2026082902r4e"></a>规格约束：形状为[N, C_out, oH, oW]，oH/oW按功能描述中的公式计算；支持FP32和全量化INT8转换</p>
+<td class="cellrowborder" valign="top" width="26.11%" headers="mcps2026082902.5 "><p id="p2026082902r4e"><a name="p2026082902r4e"></a><a name="p2026082902r4e"></a>规格约束：形状为[N, oC, oH, oW]，oH/oW按功能描述中的公式计算；支持FP32和全量化INT8转换</p>
 </td>
 </tr>
 <tr id="row2026082902r5"><td class="cellrowborder" valign="top" width="17.68%" headers="mcps2026082902.1 "><p id="p2026082902r5a"><a name="p2026082902r5a"></a><a name="p2026082902r5a"></a>auto_pad</p>
@@ -15418,7 +15417,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 <td class="cellrowborder" valign="top" width="25.725145029005798%" headers="mcps1.2.6.1.4 "><p id="p5776175813266"><a name="p5776175813266"></a><a name="p5776175813266"></a>输入张量，维度为3D或4D，格式为NCW/NCHW。</p>
 </td>
 <td class="cellrowborder" valign="top" width="38.34766953390678%" headers="mcps1.2.6.1.5 "><p id="p573518356592"><a name="p573518356592"></a><a name="p573518356592"></a>C在 [1, 8, 16, 32]列表中</p>
-<p id="p27351535105914"><a name="p27351535105914"></a><a name="p27351535105914"></a>H，W均满足 6<=H, W <= 32</p>
+<p id="p27351535105914"><a name="p27351535105914"></a><a name="p27351535105914"></a>H，W均满足 6&lt;=H, W &lt;= 32</p>
 </td>
 </tr>
 <tr id="row6971132912215"><td class="cellrowborder" valign="top" width="14.032806561312263%" headers="mcps1.2.6.1.1 "><p id="p19727413172119"><a name="p19727413172119"></a><a name="p19727413172119"></a>Y</p>
@@ -15430,7 +15429,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 <td class="cellrowborder" valign="top" width="25.725145029005798%" headers="mcps1.2.6.1.4 "><p id="p57261613112110"><a name="p57261613112110"></a><a name="p57261613112110"></a>输出张量，维度为3D或4D，格式为NCW/NCHW。</p>
 </td>
 <td class="cellrowborder" valign="top" width="38.34766953390678%" headers="mcps1.2.6.1.5 "><p id="p10324174213592"><a name="p10324174213592"></a><a name="p10324174213592"></a>C在 [1, 8, 16, 32]列表中</p>
-<p id="p193241942175913"><a name="p193241942175913"></a><a name="p193241942175913"></a>H，W均满足 6<=H, W <= 32</p>
+<p id="p193241942175913"><a name="p193241942175913"></a><a name="p193241942175913"></a>H，W均满足 6&lt;=H, W &lt;= 32</p>
 </td>
 </tr>
 <tr id="row13973529102110"><td class="cellrowborder" valign="top" width="14.032806561312263%" headers="mcps1.2.6.1.1 "><p id="p177785819261"><a name="p177785819261"></a><a name="p177785819261"></a>kernel_shape</p>
@@ -15495,7 +15494,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 <td class="cellrowborder" valign="top" width="25.480000000000004%" headers="mcps1.2.6.1.4 "><p id="p9421530351"><a name="p9421530351"></a><a name="p9421530351"></a>输入张量，维度为4D，格式为NHWC。</p>
 </td>
 <td class="cellrowborder" valign="top" width="38.35%" headers="mcps1.2.6.1.5 "><p id="p14237385316"><a name="p14237385316"></a><a name="p14237385316"></a>C在 [1, 8, 16, 32]列表中</p>
-<p id="p42375811311"><a name="p42375811311"></a><a name="p42375811311"></a>H，W均满足 6<=H, W <= 32</p>
+<p id="p42375811311"><a name="p42375811311"></a><a name="p42375811311"></a>H，W均满足 6&lt;=H, W &lt;= 32</p>
 </td>
 </tr>
 <tr id="row44831201652"><td class="cellrowborder" valign="top" width="13.120000000000001%" headers="mcps1.2.6.1.1 "><p id="p194831017511"><a name="p194831017511"></a><a name="p194831017511"></a>output</p>
@@ -15507,7 +15506,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 <td class="cellrowborder" valign="top" width="25.480000000000004%" headers="mcps1.2.6.1.4 "><p id="p13483801352"><a name="p13483801352"></a><a name="p13483801352"></a>输出张量，维度为4D，格式为NHWC。</p>
 </td>
 <td class="cellrowborder" valign="top" width="38.35%" headers="mcps1.2.6.1.5 "><p id="p2659101217314"><a name="p2659101217314"></a><a name="p2659101217314"></a>C在 [1, 8, 16, 32]列表中</p>
-<p id="p1465941219318"><a name="p1465941219318"></a><a name="p1465941219318"></a>H，W均满足 6<=H, W <= 32</p>
+<p id="p1465941219318"><a name="p1465941219318"></a><a name="p1465941219318"></a>H，W均满足 6&lt;=H, W &lt;= 32</p>
 </td>
 </tr>
 <tr id="row869245925620"><td class="cellrowborder" valign="top" width="13.120000000000001%" headers="mcps1.2.6.1.1 "><p id="p96921059125614"><a name="p96921059125614"></a><a name="p96921059125614"></a>padding</p>
@@ -15824,7 +15823,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </td>
 <td class="cellrowborder" valign="top" width="25.725145029005798%" headers="mcps1.2.6.1.4 "><p id="p15979114763915"><a name="p15979114763915"></a><a name="p15979114763915"></a><span id="ph189885813407"><a name="ph189885813407"></a><a name="ph189885813407"></a>kernel沿各轴的大小。</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="38.34766953390678%" headers="mcps1.2.6.1.5 "><p id="p20979164773916"><a name="p20979164773916"></a><a name="p20979164773916"></a><span id="ph14561167114115"><a name="ph14561167114115"></a><a name="ph14561167114115"></a>1 <= kernel_shape <=5</span></p>
+<td class="cellrowborder" valign="top" width="38.34766953390678%" headers="mcps1.2.6.1.5 "><p id="p20979164773916"><a name="p20979164773916"></a><a name="p20979164773916"></a><span id="ph14561167114115"><a name="ph14561167114115"></a><a name="ph14561167114115"></a>1 &lt;= kernel_shape &lt;=5</span></p>
 </td>
 </tr>
 <tr id="row4613111544115"><td class="cellrowborder" valign="top" width="14.032806561312263%" headers="mcps1.2.6.1.1 "><p id="p36136152412"><a name="p36136152412"></a><a name="p36136152412"></a><span id="ph23589202418"><a name="ph23589202418"></a><a name="ph23589202418"></a>pads</span></p>
@@ -15857,7 +15856,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </td>
 <td class="cellrowborder" valign="top" width="25.725145029005798%" headers="mcps1.2.6.1.4 "><p id="p14312111954212"><a name="p14312111954212"></a><a name="p14312111954212"></a><span id="ph07981031184214"><a name="ph07981031184214"></a><a name="ph07981031184214"></a>各个方向上kernel的移动步长。</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="38.34766953390678%" headers="mcps1.2.6.1.5 "><p id="p203121819124217"><a name="p203121819124217"></a><a name="p203121819124217"></a><span id="ph2811113444216"><a name="ph2811113444216"></a><a name="ph2811113444216"></a>1 <= strides <= 5</span></p>
+<td class="cellrowborder" valign="top" width="38.34766953390678%" headers="mcps1.2.6.1.5 "><p id="p203121819124217"><a name="p203121819124217"></a><a name="p203121819124217"></a><span id="ph2811113444216"><a name="ph2811113444216"></a><a name="ph2811113444216"></a>1 &lt;= strides &lt;= 5</span></p>
 </td>
 </tr>
 </tbody>
@@ -15910,7 +15909,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </td>
 <td class="cellrowborder" valign="top" width="30.959999999999997%" headers="mcps1.2.6.1.4 "><p id="p126911459165613"><a name="p126911459165613"></a><a name="p126911459165613"></a>在H方向上的过滤窗口大小。</p>
 </td>
-<td class="cellrowborder" valign="top" width="30.880000000000003%" headers="mcps1.2.6.1.5 "><p id="p1447651443920"><a name="p1447651443920"></a><a name="p1447651443920"></a>1<=filter_height<=5</p>
+<td class="cellrowborder" valign="top" width="30.880000000000003%" headers="mcps1.2.6.1.5 "><p id="p1447651443920"><a name="p1447651443920"></a><a name="p1447651443920"></a>1&lt;=filter_height&lt;=5</p>
 </td>
 </tr>
 <tr id="row1198393324510"><td class="cellrowborder" valign="top" width="13.120000000000001%" headers="mcps1.2.6.1.1 "><p id="p1169119595569"><a name="p1169119595569"></a><a name="p1169119595569"></a>filter_width</p>
@@ -15921,7 +15920,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </td>
 <td class="cellrowborder" valign="top" width="30.959999999999997%" headers="mcps1.2.6.1.4 "><p id="p1614615144496"><a name="p1614615144496"></a><a name="p1614615144496"></a>在W方向上的过滤窗口大小。</p>
 </td>
-<td class="cellrowborder" valign="top" width="30.880000000000003%" headers="mcps1.2.6.1.5 "><p id="p4868183464414"><a name="p4868183464414"></a><a name="p4868183464414"></a>1<=<span id="ph343635465210"><a name="ph343635465210"></a><a name="ph343635465210"></a>filter_width</span><=5</p>
+<td class="cellrowborder" valign="top" width="30.880000000000003%" headers="mcps1.2.6.1.5 "><p id="p4868183464414"><a name="p4868183464414"></a><a name="p4868183464414"></a>1&lt;=<span id="ph343635465210"><a name="ph343635465210"></a><a name="ph343635465210"></a>filter_width</span>&lt;=5</p>
 </td>
 </tr>
 <tr id="row993262644317"><td class="cellrowborder" valign="top" width="13.120000000000001%" headers="mcps1.2.6.1.1 "><p id="p793312260434"><a name="p793312260434"></a><a name="p793312260434"></a><span id="ph55381038194319"><a name="ph55381038194319"></a><a name="ph55381038194319"></a>fused_activation_function</span></p>
@@ -15954,7 +15953,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </td>
 <td class="cellrowborder" valign="top" width="30.959999999999997%" headers="mcps1.2.6.1.4 "><p id="p4855162916437"><a name="p4855162916437"></a><a name="p4855162916437"></a><span id="ph1832414270501"><a name="ph1832414270501"></a><a name="ph1832414270501"></a>filter在H方向上的移动步长。</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="30.880000000000003%" headers="mcps1.2.6.1.5 "><p id="p585520299434"><a name="p585520299434"></a><a name="p585520299434"></a><span id="ph172631628155319"><a name="ph172631628155319"></a><a name="ph172631628155319"></a>1<=stride_h<=5</span></p>
+<td class="cellrowborder" valign="top" width="30.880000000000003%" headers="mcps1.2.6.1.5 "><p id="p585520299434"><a name="p585520299434"></a><a name="p585520299434"></a><span id="ph172631628155319"><a name="ph172631628155319"></a><a name="ph172631628155319"></a>1&lt;=stride_h&lt;=5</span></p>
 </td>
 </tr>
 <tr id="row2232919114316"><td class="cellrowborder" valign="top" width="13.120000000000001%" headers="mcps1.2.6.1.1 "><p id="p52337195436"><a name="p52337195436"></a><a name="p52337195436"></a><span id="ph878018106502"><a name="ph878018106502"></a><a name="ph878018106502"></a>stride_w</span></p>
@@ -15965,7 +15964,7 @@ HiSpark.AI工具链对部分常用嵌入式AI的算子规格进行了RISC-V专�
 </td>
 <td class="cellrowborder" valign="top" width="30.959999999999997%" headers="mcps1.2.6.1.4 "><p id="p1923311196432"><a name="p1923311196432"></a><a name="p1923311196432"></a><span id="ph753092915020"><a name="ph753092915020"></a><a name="ph753092915020"></a>filter在W方向上的移动步长。</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="30.880000000000003%" headers="mcps1.2.6.1.5 "><p id="p18233161919436"><a name="p18233161919436"></a><a name="p18233161919436"></a><span id="ph129761031105317"><a name="ph129761031105317"></a><a name="ph129761031105317"></a>1<=stride_w<=5</span></p>
+<td class="cellrowborder" valign="top" width="30.880000000000003%" headers="mcps1.2.6.1.5 "><p id="p18233161919436"><a name="p18233161919436"></a><a name="p18233161919436"></a><span id="ph129761031105317"><a name="ph129761031105317"></a><a name="ph129761031105317"></a>1&lt;=stride_w&lt;=5</span></p>
 </td>
 </tr>
 </tbody>
