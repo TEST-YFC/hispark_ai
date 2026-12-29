@@ -1316,7 +1316,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p122392579555"><a name="p122392579555"></a><a name="p122392579555"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p12239857195512"><a name="p12239857195512"></a><a name="p12239857195512"></a>训练参数，仅端侧训练时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p12239857195512"><a name="p12239857195512"></a><a name="p12239857195512"></a>训练参数。配置了[train]段，converter就按训练模式转换，生成端侧训练Micro工程；不配置则按普通推理模型转换。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p16239145775520"><a name="p16239145775520"></a><a name="p16239145775520"></a>-</p>
     </td>
@@ -1327,7 +1327,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p442934316561"><a name="p442934316561"></a><a name="p442934316561"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p14429143115610"><a name="p14429143115610"></a><a name="p14429143115610"></a>训练模式，仅端侧训练时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p14429143115610"><a name="p14429143115610"></a><a name="p14429143115610"></a>训练模式，决定生成的训练工程类型。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p174291643165615"><a name="p174291643165615"></a><a name="p174291643165615"></a>量化训练配置qas_int8；FP32训练配置fp32</p>
     </td>
@@ -1338,7 +1338,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p926445165818"><a name="p926445165818"></a><a name="p926445165818"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p202649510581"><a name="p202649510581"></a><a name="p202649510581"></a>训练使用的loss函数，仅端侧训练时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p202649510581"><a name="p202649510581"></a><a name="p202649510581"></a>训练使用的loss函数。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p162641250587"><a name="p162641250587"></a><a name="p162641250587"></a>FP32训练支持mean_squared_error、cross_entropy、nll_loss、bce_with_logits、bce_loss和probability_nll_loss</p>
     </td>
@@ -1349,9 +1349,9 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p107819547587"><a name="p107819547587"></a><a name="p107819547587"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p678155405810"><a name="p678155405810"></a><a name="p678155405810"></a>标签张量名称，仅端侧训练时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p678155405810"><a name="p678155405810"></a><a name="p678155405810"></a>源模型中作为训练标签的输入张量名称（需与模型中的输入名完全一致）。转换时converter将该输入识别为训练标签，生成的训练工程在训练时向其喂入标签数据用于计算loss；该输入不参与推理。</p>
     </td>
-    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p1378145475810"><a name="p1378145475810"></a><a name="p1378145475810"></a>-</p>
+    <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p1378145475810"><a name="p1378145475810"></a><a name="p1378145475810"></a>源模型输入张量名称</p>
     </td>
     <td class="cellrowborder" valign="top" width="5.609999999999999%" headers="mcps1.2.6.1.5 "><p id="p1578117542581"><a name="p1578117542581"></a><a name="p1578117542581"></a>-</p>
     </td>
@@ -1360,7 +1360,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p8885329115920"><a name="p8885329115920"></a><a name="p8885329115920"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p138859294595"><a name="p138859294595"></a><a name="p138859294595"></a>权重更新使用的优化器，仅端侧训练时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p138859294595"><a name="p138859294595"></a><a name="p138859294595"></a>权重更新使用的优化器。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p1088513293597"><a name="p1088513293597"></a><a name="p1088513293597"></a>量化训练支持sgd_with_momentum；FP32训练还支持adam</p>
     </td>
@@ -1371,7 +1371,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p63642815016"><a name="p63642815016"></a><a name="p63642815016"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p9365281707"><a name="p9365281707"></a><a name="p9365281707"></a>学习率，仅端侧训练时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p9365281707"><a name="p9365281707"></a><a name="p9365281707"></a>训练的学习率，必须大于0。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p53612810012"><a name="p53612810012"></a><a name="p53612810012"></a>-</p>
     </td>
@@ -1382,7 +1382,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p88468596012"><a name="p88468596012"></a><a name="p88468596012"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p20846195910015"><a name="p20846195910015"></a><a name="p20846195910015"></a>动量大小，仅端侧训练时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p20846195910015"><a name="p20846195910015"></a><a name="p20846195910015"></a>动量，仅optimizer为sgd_with_momentum时生效。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p1684618592015"><a name="p1684618592015"></a><a name="p1684618592015"></a>-</p>
     </td>
@@ -1393,7 +1393,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </td>
     <td class="cellrowborder" valign="top" width="7.41%" headers="mcps1.2.6.1.2 "><p id="p1473043215114"><a name="p1473043215114"></a><a name="p1473043215114"></a>否</p>
     </td>
-    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p5730173219116"><a name="p5730173219116"></a><a name="p5730173219116"></a>训练数据批次大小，仅端侧训练时选择。</p>
+    <td class="cellrowborder" valign="top" width="46.1%" headers="mcps1.2.6.1.3 "><p id="p5730173219116"><a name="p5730173219116"></a><a name="p5730173219116"></a>训练数据批次大小，当前仅支持1。</p>
     </td>
     <td class="cellrowborder" valign="top" width="21.33%" headers="mcps1.2.6.1.4 "><p id="p19730032417"><a name="p19730032417"></a><a name="p19730032417"></a>只支持1</p>
     </td>
@@ -1402,7 +1402,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </tr>
     <tr><td class="cellrowborder">dump_training_graph</td>
     <td class="cellrowborder">否</td>
-    <td class="cellrowborder">是否输出训练图和内存规划信息，仅端侧训练时选择。</td>
+    <td class="cellrowborder">转换时是否导出训练图和内存规划信息文件（生成在转换输出目录中），用于检查训练图结构；不影响生成的端侧工程。</td>
     <td class="cellrowborder">true/false</td>
     <td class="cellrowborder">false</td>
     </tr>
@@ -1426,7 +1426,7 @@ converter\_lite参数概览如[表1](#table54678511574)所示，详细说明请�
     </tr>
     <tr><td class="cellrowborder">frozen_node</td>
     <td class="cellrowborder">否</td>
-    <td class="cellrowborder">冻结指定节点的可训练权重，仅端侧训练时选择。</td>
+    <td class="cellrowborder">训练时冻结指定节点的权重（不参与更新），填节点名，多个用逗号分隔。</td>
     <td class="cellrowborder">逗号分隔的节点名列表</td>
     <td class="cellrowborder">-</td>
     </tr>
