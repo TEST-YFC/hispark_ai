@@ -412,6 +412,9 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 
 **参数说明<a name="section3190115702b"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>TFLite Conv3D不支持dilation factor不为1的场景，不支持fused_activation_function不为NONE的场景。原生int8/int32输入模型不作为该规格支持范围；int8通路来自float32模型的全量化转换。
+
 **表 1**  Conv3D参数概览
 
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
@@ -428,9 +431,6 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | dilation_h_factor | attribute | int32 | filter在H方向上的扩张系数。 | 规格约束：仅支持1。 |
 | dilation_w_factor | attribute | int32 | filter在W方向上的扩张系数。 | 规格约束：仅支持1。 |
 | fused_activation_function | attribute | string | 融合的激活函数类型。 | 规格约束：仅支持NONE。 |
-
->![](public_sys-resources/icon-note.gif) **说明：**
->TFLite Conv3D不支持dilation factor不为1的场景，不支持fused_activation_function不为NONE的场景。原生int8/int32输入模型不作为该规格支持范围；int8通路来自float32模型的全量化转换。
 
 **训练支持规格**
 
@@ -558,7 +558,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 仅支持单输入、单输出的二维MaxPool，输入、输出及梯度均为FP32四维张量，且所有维度均为正数；池化仅改变空间维度，输出的batch和channel与输入保持一致；输入必须为非常量张量；非global模式下kernel和stride的H、W必须为正数；不支持动态Shape、MaxPool1D和MaxPool3D |
+| FP32 | 支持 | 仅支持单输入、单输出的二维MaxPool，输入、输出及梯度均为FP32静态四维张量，各维度为正数；池化仅改变空间维度，输出的batch和channel与输入保持一致；支持global pooling，非global模式下kernel和stride的H、W必须为正数；输入必须为非常量张量；不支持动态Shape、MaxPool1D和MaxPool3D |
 
 #### FullyConnected<a name="ZH-CN_TOPIC_0000002326344486" id="ZH-CN_TOPIC_0000002326344486"></a>
 
@@ -888,10 +888,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 
 **训练支持规格**
 
-| 训练模式 | 支持情况 | 规格约束 |
-|---|---|---|
-| QAS INT8 | 不支持 | - |
-| FP32 | 支持 | - |
+该算子不支持训练。
 
 #### Tanh<a name="ZH-CN_TOPIC_0000002474804265" id="ZH-CN_TOPIC_0000002474804265"></a>
 
@@ -1060,7 +1057,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 相比推理规格的额外限制：shape必须为int32离线常量，输出最多为4维（推理时shape为输入张量）；Squeeze、ExpandDims和Flatten在训练图中降级为RESHAPE |
+| FP32 | 支持 | 相比推理规格的额外限制：shape必须为int32离线常量，输出rank不超过4；推理时shape为输入张量；Squeeze、ExpandDims和Flatten在训练图中降级为RESHAPE |
 
 #### Mul<a name="ZH-CN_TOPIC_0000002421789214" id="ZH-CN_TOPIC_0000002421789214"></a>
 
@@ -1388,7 +1385,7 @@ float32模型可通过全量化生成int8数据通路，量化后权重为int8�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 相比推理规格的额外限制：indices必须为int32离线常量，不支持int64；索引越界在训练运行时报错 |
+| FP32 | 支持 | 相比推理规格的额外限制：indices必须为int32离线常量；索引越界在训练运行时报错 |
 
 #### Split<a name="ZH-CN_TOPIC_0000002455529089" id="ZH-CN_TOPIC_0000002455529089"></a>
 
@@ -2017,10 +2014,7 @@ Pad算子在TFLITE框架中包含tfl.Pad、tfl.PadV2、tfl.Mirror\_Pad等api，�
 
 **训练支持规格**
 
-| 训练模式 | 支持情况 | 规格约束 |
-|---|---|---|
-| QAS INT8 | 不支持 | - |
-| FP32 | 不支持 | - |
+该算子不支持训练。
 
 #### Resize<a name="ZH-CN_TOPIC_0000002513105415" id="ZH-CN_TOPIC_0000002513105415"></a>
 
@@ -3163,7 +3157,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正负stride（负stride表示逆序取元素）和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
+| FP32 | 支持 | 支持rank为1～4的FP32静态非空张量；支持begin_mask/end_mask（支持负begin）、正负stride（负stride表示逆序取元素，不支持stride=0）和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis_mask、new_axis_mask和空切片，命中不支持场景时转换失败。 |
 
 #### DepthwiseConv2D<a name="ZH-CN_TOPIC_0000002529736261" id="ZH-CN_TOPIC_0000002529736261"></a>
 
@@ -4056,6 +4050,9 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 
 **参数说明<a name="section63411171435"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>在量化过程中，PReLU算子的第二输入保留FP32格式，以保证负半轴计算精度。
+
 **表 1**  PRelu参数概览
 
 <a name="table95484381742"></a>
@@ -4106,9 +4103,6 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 </tr>
 </tbody>
 </table>
-
->![](public_sys-resources/icon-note.gif) **说明：** 
->在量化过程中，PReLU算子的第二输入保留FP32格式，以保证负半轴计算精度。
 
 #### CumSum<a name="ZH-CN_TOPIC_0000002599292569" id="ZH-CN_TOPIC_0000002599292569"></a>
 
@@ -5376,7 +5370,7 @@ Slice算子在TFLITE框架中包含tfl.slice、tfl.strided\_slice等api，其中
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 相比推理规格的额外限制：仅支持FP32通路（推理另有INT8通路，且INT8不支持X<0的输入） |
+| FP32 | 支持 | 相比推理规格的额外限制：仅支持FP32通路；两个输入支持静态shape右对齐广播；反向计算梯度时，将输出梯度沿广播的维度求和，恢复为各输入的形状；支持scalar（标量）输入；shape无法广播时转换报错 |
 
 #### TopK<a name="ZH-CN_TOPIC_0000003050115702" id="ZH-CN_TOPIC_0000003050115702"></a>
 
@@ -6287,6 +6281,9 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 
 **参数说明<a name="section3150115702b"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>TFLite ScatterND没有data输入，输出以0初始化；重复索引按TFLite语义累加。索引小于0或超出对应输出维度范围时运行失败。INT8通路使用per-tensor量化参数。
+
 **表 1**  ScatterND参数概览
 
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
@@ -6295,9 +6292,6 @@ Unpack算子用于沿指定的轴（axis）将一个高维张量拆分（解包�
 | updates | input | tensor (float32/int8) | 写入或累加到目标位置的元素或切片。 | 必须为静态形状，shape等于indices.shape[:-1]+shape[K:]；支持FP32和全量化INT8。 |
 | shape | input | tensor (int32) | 指定输出张量形状。 | 必须是转换时可确定的常量1D张量，元素个数等于输出rank，且内容与推导出的输出形状一致。 |
 | output | output | tensor (float32/int8) | 以全零张量为初值，按indices累加updates得到的结果。 | 数据类型与updates一致，必须为静态形状，rank为1~16。 |
-
->![](public_sys-resources/icon-note.gif) **说明：**
->TFLite ScatterND没有data输入，输出以0初始化；重复索引按TFLite语义累加。索引小于0或超出对应输出维度范围时运行失败。INT8通路使用per-tensor量化参数。
 
 #### LogSoftmax<a name="ZH-CN_TOPIC_0000002026082404" id="ZH-CN_TOPIC_0000002026082404"></a>
 
@@ -7016,6 +7010,11 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 
 **参数说明<a name="section3190115802b"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>ONNX Conv3D通过ONNX Conv的5D输入和5D权重识别，不是独立的ONNX算子名。pads按ONNX格式[D_begin, H_begin, W_begin, D_end, H_end, W_end]解析，支持逐维前后填充不同。
+>
+>不支持group大于1、dilations不等于[1, 1, 1]、auto_pad不等于NOTSET的场景，命中不支持规格时转换期报错，不生成模型。
+
 **表 1**  Conv3D参数概览
 
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
@@ -7030,11 +7029,6 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | kernel_shape | attribute | list(int) | kernel沿D/H/W轴的大小。 | 缺省时按权重空间维推导。 |
 | pads | attribute | list(int) | D/H/W三个空间轴前后填充零的个数。 | 支持对称与非对称pads；缺省为全0。 |
 | strides | attribute | list(int) | D/H/W三个方向上kernel的移动步长。 | 支持1或2；缺省为[1, 1, 1]。 |
-
->![](public_sys-resources/icon-note.gif) **说明：**
->ONNX Conv3D通过ONNX Conv的5D输入和5D权重识别，不是独立的ONNX算子名。pads按ONNX格式[D_begin, H_begin, W_begin, D_end, H_end, W_end]解析，支持逐维前后填充不同。
->
->不支持group大于1、dilations不等于[1, 1, 1]、auto_pad不等于NOTSET的场景，命中不支持规格时转换期报错，不生成模型。
 
 **训练支持规格**
 
@@ -7176,7 +7170,7 @@ float32模型可通过全量化生成int8数据通路。原生int8/int32模型�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 仅支持单输入、单输出的二维MaxPool，输入、输出及梯度均为FP32四维张量，且所有维度均为正数；池化仅改变空间维度，输出的batch和channel与输入保持一致；输入必须为非常量张量；非global模式下kernel和stride的H、W必须为正数；不支持动态Shape、MaxPool1D和MaxPool3D |
+| FP32 | 支持 | 仅支持单输入、单输出的二维MaxPool，输入、输出及梯度均为FP32静态四维张量，各维度为正数；池化仅改变空间维度，输出的batch和channel与输入保持一致；支持global pooling，非global模式下kernel和stride的H、W必须为正数；输入必须为非常量张量；不支持动态Shape、MaxPool1D和MaxPool3D |
 
 #### Gemm<a name="ZH-CN_TOPIC_0000002360071441" id="ZH-CN_TOPIC_0000002360071441"></a>
 
@@ -7484,10 +7478,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 
 **训练支持规格**
 
-| 训练模式 | 支持情况 | 规格约束 |
-|---|---|---|
-| QAS INT8 | 不支持 | - |
-| FP32 | 支持 | - |
+该算子不支持训练。
 
 #### Tan<a name="ZH-CN_TOPIC_0000003100115802" id="ZH-CN_TOPIC_0000003100115802"></a>
 
@@ -7726,7 +7717,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 相比推理规格的额外限制：shape必须为int64离线常量，输出最多为4维（推理时shape为输入张量） |
+| FP32 | 支持 | 相比推理规格的额外限制：shape必须为int64离线常量，输出rank不超过4；推理时shape为输入张量 |
 
 #### Mul<a name="ZH-CN_TOPIC_0000002455226053" id="ZH-CN_TOPIC_0000002455226053"></a>
 
@@ -8387,6 +8378,8 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >以下张量形状按ONNX LSTM的`layout=0`定义。`seq_length`表示序列长度，`batch_size`表示一个批次中的序列数量，`input_size`表示每个时间步的输入特征数，`hidden_size`表示隐藏状态特征数，`num_directions`表示方向数。单向时`num_directions=1`，双向时`num_directions=2`。
 
+>![](public_sys-resources/icon-note.gif) **说明：** LSTM推理需要同时保留并输出`Y`、`Y_h`和`Y_c`，不支持仅选择其中部分输出。
+
 **表 1**  LSTM参数概览
 
 <a name="table74161021105020"></a>
@@ -8613,8 +8606,6 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 </tr>
 </tbody>
 </table>
-
->![](public_sys-resources/icon-note.gif) **说明：** LSTM推理需要同时保留并输出`Y`、`Y_h`和`Y_c`，不支持仅选择其中部分输出。
 
 **训练支持规格**
 
@@ -9102,7 +9093,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 相比推理规格的额外限制：仅支持FP32静态非空张量，axis数量不超过4，输出rank不超过16，不支持动态Shape |
+| FP32 | 支持 | 相比推理规格的额外限制：仅支持FP32静态非空张量，axis数量不超过4，输出rank为1～4，不支持动态Shape |
 
 #### Flatten<a name="ZH-CN_TOPIC_0000002515124725" id="ZH-CN_TOPIC_0000002515124725"></a>
 
@@ -9978,7 +9969,7 @@ RISC-V Micro上使用INT8常量权重的二维MatMul，参见[分块反量化执
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 支持rank为1～8的FP32静态非空张量；支持begin/end mask、负begin、正负stride（负stride表示逆序取元素）和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis/new-axis等未实现mask、stride=0和空切片，命中不支持场景时转换失败。 |
+| FP32 | 支持 | 支持rank为1～4的FP32静态非空张量；支持begin_mask/end_mask（支持负begin）、正负stride（负stride表示逆序取元素，不支持stride=0）和shrink-axis，将输出梯度散射回输入位置，未选中位置梯度为0；不支持ellipsis_mask、new_axis_mask和空切片，命中不支持场景时转换失败。 |
 
 #### GlobalMaxPool<a name="ZH-CN_TOPIC_0000002497018654" id="ZH-CN_TOPIC_0000002497018654"></a>
 
@@ -10841,7 +10832,7 @@ BitShift以X作为被移位数据、Y作为移位位数，逐元素执行无符�
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 相比推理规格的额外限制：axes必须为int32常量，允许为空表示全维归约（推理不支持空axes），axes必须合法且唯一，仅支持FP32静态非空张量 |
+| FP32 | 支持 | 相比推理规格的额外限制：仅支持rank为1～4的FP32静态非空张量；axes必须为int32常量，各元素不重复且取值在[-rank, rank)范围内；axes允许为空，空时对所有维度归约；推理不支持空axes |
 
 #### ReduceSumSquare<a name="ZH-CN_TOPIC_0000003090100002" id="ZH-CN_TOPIC_0000003090100002"></a>
 
@@ -11277,6 +11268,9 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 
 **参数说明<a name="section63411171435"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>在量化过程中，PReLU 算子的第二输入保留 FP32 格式，以保证负半轴计算精度。
+
 **表 1**  PRelu参数概览
 
 <a name="table95484381742"></a>
@@ -11327,9 +11321,6 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tr>
 </tbody>
 </table>
-
->![](public_sys-resources/icon-note.gif) **说明：** 
->在量化过程中，PReLU 算子的第二输入保留 FP32 格式，以保证负半轴计算精度。
 
 #### CumSum<a name="ZH-CN_TOPIC_0000002568533372" id="ZH-CN_TOPIC_0000002568533372"></a>
 
@@ -11677,6 +11668,9 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 
 **参数说明<a name="section15195134816462"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>在ONNX Opset24以上才支持构造Swish算子，对应ONNX版本为1.19.0以上。
+
 **表 1**  Swish参数概览
 
 <a name="table1033212264218"></a>
@@ -11727,9 +11721,6 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tr>
 </tbody>
 </table>
-
->![](public_sys-resources/icon-note.gif) **说明：** 
->在ONNX Opset24以上才支持构造Swish算子，对应ONNX版本为1.19.0以上。
 
 #### And<a name="ZH-CN_TOPIC_0000002574578826" id="ZH-CN_TOPIC_0000002574578826"></a>
 
@@ -12296,6 +12287,9 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 
 **参数说明<a name="section138929514307"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：** 
+>暂不支持training\_mode为true，暂不支持ratio或training\_mode为运行时输入。
+
 **表 1**  Dropout参数概览
 
 <a name="table4396103964610"></a>
@@ -12368,9 +12362,6 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 </tr>
 </tbody>
 </table>
-
->![](public_sys-resources/icon-note.gif) **说明：** 
->暂不支持training\_mode为true，暂不支持ratio或training\_mode为运行时输入。
 
 #### Identity<a name="ZH-CN_TOPIC_0000002628696446" id="ZH-CN_TOPIC_0000002628696446"></a>
 
@@ -12672,7 +12663,7 @@ ReduceSumSquare先对data中的元素逐元素平方，再沿axes指定的维度
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | Expand在训练图中转换为BroadcastTo；输入和输出必须为FP32静态非空张量，输入rank为0～16、输出rank为1～16，输出rank不小于输入rank，且形状满足右对齐广播规则。shape必须为int64一维编译期离线常量，来源为initializer或Constant节点，各目标维度大于0；不支持运行时shape。反向仅计算数据输入梯度，将输出梯度沿广播轴累加；shape不参与求导。 |
+| FP32 | 支持 | Expand在训练图中转换为BroadcastTo；仅支持rank为1～4的FP32静态非空张量，输出rank不小于输入rank，且形状满足右对齐广播规则。shape必须为int64一维离线常量（转换时可确定的目标形状，不能依赖运行时计算），各元素大于0。反向仅计算数据输入梯度，将输出梯度沿广播轴累加；shape不参与求导。 |
 
 #### Elu<a name="ZH-CN_TOPIC_0000002660394575" id="ZH-CN_TOPIC_0000002660394575"></a>
 
@@ -13362,6 +13353,13 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 **参数说明<a name="section3130115802b"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>a、b和y仅支持INT8，不支持UINT8。所有scale和zero point必须在模型转换时可确定，且每组scale和zero point的元素个数必须一致。输入a和输出y仅支持per-tensor量化；输入b支持per-tensor或按输出列per-column量化。
+>
+>当模型使用QuantizeLinear和DequantizeLinear作为浮点网络与QLinearMatMul之间的边界时，边界算子仅支持常量标量float32 scale和常量标量int8 zero point，转换后分别作为FP32到INT8、INT8到FP32的QuantDTypeCast执行。
+>
+>QLinearMatMul源图已经包含量化参数，转换时不能再次启用全量化，否则转换器会按重复量化处理并终止转换。
+
 **表 1**  QLinearMatMul参数概览
 
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
@@ -13376,13 +13374,6 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | y_zero_point | input | tensor (int8) | 输出y的量化零点。 | 必须是常量标量。 |
 | y | output | tensor (int8) | 重新量化后的矩阵乘法结果。 | 仅支持INT8和2D/3D/4D静态形状。 |
 
->![](public_sys-resources/icon-note.gif) **说明：**
->a、b和y仅支持INT8，不支持UINT8。所有scale和zero point必须在模型转换时可确定，且每组scale和zero point的元素个数必须一致。输入a和输出y仅支持per-tensor量化；输入b支持per-tensor或按输出列per-column量化。
->
->当模型使用QuantizeLinear和DequantizeLinear作为浮点网络与QLinearMatMul之间的边界时，边界算子仅支持常量标量float32 scale和常量标量int8 zero point，转换后分别作为FP32到INT8、INT8到FP32的QuantDTypeCast执行。
->
->QLinearMatMul源图已经包含量化参数，转换时不能再次启用全量化，否则转换器会按重复量化处理并终止转换。
-
 #### GatherND<a name="ZH-CN_TOPIC_0000003200115802" id="ZH-CN_TOPIC_0000003200115802"></a>
 
 **功能描述<a name="section3200115802a"></a>**
@@ -13393,6 +13384,9 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 **参数说明<a name="section3200115802b"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>GatherND无属性。indices仅用于定位数据，不参与量化；INT8通路来自float32模型的全量化转换，不支持将indices量化。
+
 **表 1**  GatherND参数概览
 
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
@@ -13400,9 +13394,6 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | data | input | tensor (float32/int32/bool/int8) | 被收集元素或切片的数据张量。 | 必须为静态形状，rank不超过16；float32模型支持非量化和全量化INT8通路。 |
 | indices | input | tensor (int32/int64) | 多维索引张量，最后一维保存索引元组。 | 必须为静态形状；rank(indices)必须大于等于1且不超过16；D必须大于0且小于等于rank(data)；坐标值必须大于等于0且小于data对应维度大小。 |
 | output | output | tensor | 按索引元组收集得到的元素或切片，数据类型与data一致。 | 必须为静态形状；shape为indices.shape[:-1]+data.shape[D:]；输出元素数、步长和偏移量必须在有符号32位整数范围内。 |
-
->![](public_sys-resources/icon-note.gif) **说明：**
->GatherND无属性。indices仅用于定位数据，不参与量化；INT8通路来自float32模型的全量化转换，不支持将indices量化。
 
 #### Scatter<a name="ZH-CN_TOPIC_0000003150115802" id="ZH-CN_TOPIC_0000003150115802"></a>
 
@@ -13414,6 +13405,9 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 **参数说明<a name="section3150115802b"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>Scatter仅支持覆盖语义。负索引按对应维度从尾部计数；索引越界时运行失败。相同输出位置不应出现重复索引，否则最终覆盖值依赖更新顺序。
+
 **表 1**  Scatter参数概览
 
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
@@ -13424,9 +13418,6 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | axis | attribute | int | 指定执行离散更新的维度。 | 默认0，范围为[-rank(data), rank(data)-1]。 |
 | output | output | tensor (float32/int8) | 完成覆盖更新后的结果。 | 形状与data一致。 |
 
->![](public_sys-resources/icon-note.gif) **说明：**
->Scatter仅支持覆盖语义。负索引按对应维度从尾部计数；索引越界时运行失败。相同输出位置不应出现重复索引，否则最终覆盖值依赖更新顺序。
-
 #### ScatterElements<a name="ZH-CN_TOPIC_0000003160115802" id="ZH-CN_TOPIC_0000003160115802"></a>
 
 **功能描述<a name="section3160115802a"></a>**
@@ -13436,6 +13427,9 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 该算子仅支持ONNX格式和RISCV Micro目标，支持ONNX Opset 11及以上版本，支持FP32和全量化INT8通路。
 
 **参数说明<a name="section3160115802b"></a>**
+
+>![](public_sys-resources/icon-note.gif) **说明：**
+>ScatterElements仅支持reduction=none。负索引按对应维度从尾部计数；索引越界时运行失败。reduction=none时相同输出位置不应出现重复索引。
 
 **表 1**  ScatterElements参数概览
 
@@ -13448,9 +13442,6 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | reduction | attribute | string | 指定重复位置的归约方式。 | 仅支持none；不支持add、mul、max和min。 |
 | output | output | tensor (float32/int8) | 完成覆盖更新后的结果。 | 形状与data一致。 |
 
->![](public_sys-resources/icon-note.gif) **说明：**
->ScatterElements仅支持reduction=none。负索引按对应维度从尾部计数；索引越界时运行失败。reduction=none时相同输出位置不应出现重复索引。
-
 #### ScatterND<a name="ZH-CN_TOPIC_0000003170115802" id="ZH-CN_TOPIC_0000003170115802"></a>
 
 **功能描述<a name="section3170115802a"></a>**
@@ -13461,6 +13452,9 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 **参数说明<a name="section3170115802b"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>ONNX ScatterND包含data、indices和updates三个输入，与TFLite ScatterND的indices、updates、shape输入形式不同。负索引按对应维度从尾部计数；索引越界时运行失败。reduction=none时不应使用重复索引。INT8通路仅支持per-tensor量化。
+
 **表 1**  ScatterND参数概览
 
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
@@ -13470,9 +13464,6 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | updates | input | tensor (float32/int8) | 覆盖目标元素或尾部切片的新值。 | 数据类型通路与data一致，必须为静态形状，shape等于indices.shape[:-1]+data.shape[K:]。 |
 | reduction | attribute | string | 指定重复位置的归约方式。 | 仅支持none；不支持add、mul、max和min。 |
 | output | output | tensor (float32/int8) | 完成覆盖更新后的结果。 | 形状与data一致。 |
-
->![](public_sys-resources/icon-note.gif) **说明：**
->ONNX ScatterND包含data、indices和updates三个输入，与TFLite ScatterND的indices、updates、shape输入形式不同。负索引按对应维度从尾部计数；索引越界时运行失败。reduction=none时不应使用重复索引。INT8通路仅支持per-tensor量化。
 
 #### TopK<a name="ZH-CN_TOPIC_0000003050115802" id="ZH-CN_TOPIC_0000003050115802"></a>
 
@@ -13770,6 +13761,9 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 **参数说明<a name="section3180115802b"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>全量化INT8通路使用per-tensor输入和输出量化参数，在模型转换阶段生成覆盖全部INT8输入值的查找表。
+
 **表 1**  Selu参数概览
 
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
@@ -13778,9 +13772,6 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | alpha | attribute | float | 控制负值区间的指数缩放。 | 可选，默认值为1.6732631921768188。 |
 | gamma | attribute | float | 控制整体输出缩放。 | 可选，默认值为1.0507009873554805。 |
 | Y | output | tensor (float32/int8) | Selu激活结果。 | 数据类型和形状与对应执行通路的输入一致。 |
-
->![](public_sys-resources/icon-note.gif) **说明：**
->全量化INT8通路使用per-tensor输入和输出量化参数，在模型转换阶段生成覆盖全部INT8输入值的查找表。
 
 
 
@@ -13943,6 +13934,9 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 **参数说明<a name="section3100000082"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>必须且只能指定以上属性（value/value_float/value_floats/value_int/value_ints）中的一个来定义常量值。
+
 **表 1**  Constant参数概览
 
 <a name="table20263110101"></a>
@@ -14026,9 +14020,6 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 </tr>
 </tbody>
 </table>
-
->![](public_sys-resources/icon-note.gif) **说明：**
->必须且只能指定以上属性（value/value_float/value_floats/value_int/value_ints）中的一个来定义常量值。
 
 #### ConstantOfShape<a name="ZH-CN_TOPIC_0000003120115802" id="ZH-CN_TOPIC_0000003120115802"></a>
 
@@ -14463,6 +14454,13 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 
 **参数说明<a name="section3140115802b"></a>**
 
+>![](public_sys-resources/icon-note.gif) **说明：**
+>x、w和y仅支持INT8，不支持UINT8。所有scale和zero point必须在模型转换时可确定，且每组scale和zero point的元素个数必须一致。输入x和输出y仅支持per-tensor量化；权重w支持per-tensor或按输出通道per-output-channel量化。
+>
+>当模型使用QuantizeLinear和DequantizeLinear作为浮点网络与QLinearConv之间的边界时，边界算子仅支持常量标量float32 scale和常量标量int8 zero point，转换后分别作为FP32到INT8、INT8到FP32的QuantDTypeCast执行。
+>
+>QLinearConv源图已经包含量化参数，转换时不能再次启用全量化，否则转换器会按重复量化处理并终止转换。
+
 **表 1**  QLinearConv参数概览
 
 | 参数名 | 参数/输入输出 | 数据类型 | 参数含义 | 配置范围及规格约束说明 |
@@ -14483,13 +14481,6 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | kernel_shape | attribute | list(int) | 卷积核的空间尺寸。 | 包含2个元素，配置时必须与w的[kH, kW]一致；默认从w推导。 |
 | pads | attribute | list(int) | 输入空间维度各轴前后的填充量。 | 包含4个非负元素[top, left, bottom, right]；仅在auto_pad为NOTSET时生效，默认[0, 0, 0, 0]。 |
 | strides | attribute | list(int) | 卷积核在两个空间轴上的移动步长。 | 包含2个元素，每个元素大于等于1；默认[1, 1]。 |
-
->![](public_sys-resources/icon-note.gif) **说明：**
->x、w和y仅支持INT8，不支持UINT8。所有scale和zero point必须在模型转换时可确定，且每组scale和zero point的元素个数必须一致。输入x和输出y仅支持per-tensor量化；权重w支持per-tensor或按输出通道per-output-channel量化。
->
->当模型使用QuantizeLinear和DequantizeLinear作为浮点网络与QLinearConv之间的边界时，边界算子仅支持常量标量float32 scale和常量标量int8 zero point，转换后分别作为FP32到INT8、INT8到FP32的QuantDTypeCast执行。
->
->QLinearConv源图已经包含量化参数，转换时不能再次启用全量化，否则转换器会按重复量化处理并终止转换。
 
 #### OneHot<a name="ZH-CN_TOPIC_0000002026082105" id="ZH-CN_TOPIC_0000002026082105"></a>
 
@@ -14897,7 +14888,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 仅支持1个输入和1个输出，输入、输出及梯度均为FP32静态非空张量，rank为1～4且所有维度均为正数；axis取值范围为[-rank, rank-1]，支持正axis、0及负axis，负值在转换时归一化。不支持动态Shape |
+| FP32 | 支持 | 仅支持1个输入和1个输出，输入、输出及梯度均为FP32静态非空张量，rank为1～4且所有维度均为正数；-rank(input)&lt;=axis&lt;rank(input)，支持正axis、0及负axis，负值在转换时归一化。不支持动态Shape |
 
 #### ConvTranspose<a name="ZH-CN_TOPIC_0000002026082902" id="ZH-CN_TOPIC_0000002026082902"></a>
 
@@ -15373,7 +15364,7 @@ Trilu（Triangular Upper / Lower）算子用于提取输入张量的三角矩阵
 | 训练模式 | 支持情况 | 规格约束 |
 |---|---|---|
 | QAS INT8 | 不支持 | - |
-| FP32 | 支持 | 相比推理规格的额外限制：仅支持FP32通路（推理另有INT8通路，且INT8不支持X<0的输入） |
+| FP32 | 支持 | 相比推理规格的额外限制：仅支持FP32通路；两个输入支持静态shape右对齐广播；反向计算梯度时，将输出梯度沿广播的维度求和，恢复为各输入的形状；支持scalar（标量）输入；shape无法广播时转换报错 |
 
 ## 专题<a name="ZH-CN_TOPIC_0000002562713759" id="ZH-CN_TOPIC_0000002562713759"></a>
 
